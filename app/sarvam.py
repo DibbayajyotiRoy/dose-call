@@ -29,6 +29,7 @@ MAX_PURPOSE_CHARS = 40
 MORNING, AFTERNOON, EVENING, NIGHT = "08:00", "14:00", "18:00", "21:00"
 
 UNREADABLE = "Could not read the prescription. Try a sharper photo."
+NO_MEDICINES = "No medicines found in this photo. Is it the page that lists the medicines and when to take them?"
 BAD_KEY = "Sarvam rejected the API key. Check SARVAM_API_KEY or ~/.sarvam/credentials."
 
 
@@ -272,7 +273,7 @@ def extract_prescription(data: bytes, filename: str) -> list[dict]:
         job_id, time.monotonic() - started, len(medicines),
     )
     if not medicines:
-        raise SarvamError(UNREADABLE)
+        raise SarvamError(NO_MEDICINES)
     _suggest_purposes(medicines)
     return medicines
 

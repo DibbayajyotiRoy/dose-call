@@ -88,6 +88,7 @@ async def connect(channel: str) -> "EventsSocket":
         ws = await ws_connect(
             f"wss://{config.EVENTS_REALTIME}/event/realtime",
             subprotocols=["aws-appsync-event-ws", f"header-{header}"],
+            close_timeout=1,  # AppSync never completes the close handshake; the default waits 10 s
         )
         try:
             await ws.send(json.dumps({"type": "connection_init"}))

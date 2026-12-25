@@ -148,6 +148,26 @@ const json = (method: string, data?: unknown): RequestInit => ({
   body: data === undefined ? undefined : JSON.stringify(data),
 })
 
+const MAX_UPLOAD_BYTES = 3_000_000 // the hosted server refuses requests over about 4 MB
+const MAX_PHOTO_SIDE = 2400 // pixels: still easy to read a prescription at this size
+
+/** A big photo, redrawn smaller as a JPEG. Anything else (small files, PDFs) is sent as it is. */
+async function shrink(file: Blob): Promise<Blob> {
+  if (file.size <= MAX_UPLOAD_BYTES || !file.type.startsWith('image/')) return file
+  try {
+    const photo = await createImageBitmap(file)
+    const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(photo.width, photo.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(photo.width * scale)
+    canvas.height = Math.round(photo.height * scale)
+    canvas.getContext('2d')?.drawImage(photo, 0, 0, canvas.width, canvas.height)
+    const small = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.85))
+    return small ?? file
+  } catch {
+    return file // a format the browser cannot draw: let the server answer
+  }
+}
+
 function form(field: string, file: Blob, filename: string): RequestInit {
   const data = new FormData()
   data.append(field, file, filename)
@@ -160,8 +180,8 @@ export const api = {
 
   getSetup: () => request<Setup>('/api/setup'),
   saveSetup: (setup: SetupInput) => request<Setup>('/api/setup', json('PUT', setup)),
-  readPrescription: (file: Blob, filename: string) =>
-    request<{ medicines: Medicine[] }>('/api/prescription', form('file', file, filename)),
+  readPrescription: async (file: Blob, filename: string) =>
+    request<{ medicines: Medicine[] }>('/api/prescription', form('file', await shrink(file), filename)),
 
   week: () => request<{ calls: Call[] }>('/api/week'),
   callNow: () => request<{ call_id: number }>('/api/calls', json('POST')),

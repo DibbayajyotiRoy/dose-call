@@ -107,7 +107,7 @@ Resources:
       Code: code.zip # deploy.sh puts the zip next to a copy of this file
       Role: !GetAtt Role.Arn
       Timeout: 900
-      MemorySize: 512
+      MemorySize: 1024
       LoggingConfig: { LogGroup: !Ref LogGroup, LogFormat: JSON, ApplicationLogLevel: INFO }
       Environment:
         Variables:
@@ -141,7 +141,7 @@ Resources:
       Code: code.zip
       Role: !GetAtt Role.Arn
       Timeout: 60
-      MemorySize: 512
+      MemorySize: 1024
       LoggingConfig: { LogGroup: !Ref LogGroup, LogFormat: JSON, ApplicationLogLevel: INFO }
       Environment:
         Variables:
