@@ -1,0 +1,85 @@
+"""SQLite storage: one family, its medicines, the calls made to the parent and their timings."""
+import json
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+from app import config
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS family (
+    id INTEGER PRIMARY KEY CHECK (id = 1),   -- ponytail: single family; add accounts when needed
+    parent_name TEXT NOT NULL DEFAULT 'Ma',
+    lang TEXT NOT NULL DEFAULT 'hi-IN',      -- BCP-47, the parent's language
+    phone TEXT NOT NULL DEFAULT '',
+    setup_saved_at TEXT                      -- when a schedule was first saved
+);
+CREATE TABLE IF NOT EXISTS medicines (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    dose TEXT NOT NULL DEFAULT '',
+    purpose TEXT NOT NULL DEFAULT '',        -- what the family calls it, e.g. "blood pressure"
+    times TEXT NOT NULL DEFAULT '[]',        -- JSON list of "HH:MM" (24h, config.TIMEZONE)
+    notes TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS calls (
+    id INTEGER PRIMARY KEY,
+    date TEXT NOT NULL,                      -- YYYY-MM-DD
+    dose_time TEXT NOT NULL,                 -- "HH:MM" the call is about
+    medicines TEXT NOT NULL,                 -- "Amlodipine 5 mg, Metformin 500 mg"
+    items TEXT NOT NULL DEFAULT '[]',        -- JSON list of {"name", "dose", "purpose"}
+    status TEXT NOT NULL DEFAULT 'ringing',  -- ringing | active | done | unanswered
+    outcome TEXT,                            -- taken | not_yet | problem | unanswered
+    message TEXT,                            -- one English line for the child
+    transcript TEXT NOT NULL DEFAULT '[]',   -- JSON list of {"role", "text", "en"?}
+    callback_at TEXT,                        -- ISO datetime to ring again, or NULL
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL                 -- last activity; timeouts measure from it
+);
+CREATE TABLE IF NOT EXISTS call_events (
+    id INTEGER PRIMARY KEY,
+    call_id INTEGER,                         -- NULL outside a call (prescription extraction)
+    turn INTEGER NOT NULL DEFAULT 0,         -- 0 = the opening, or no turn
+    step TEXT NOT NULL,                      -- extract | opening_llm | tts | stt_final | llm | tts_first | turn_total[_silent] | client
+    ms INTEGER NOT NULL,
+    ok INTEGER NOT NULL DEFAULT 1,
+    detail TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS call_events_call ON call_events (call_id);
+INSERT OR IGNORE INTO family (id) VALUES (1);
+"""
+
+JSON_COLUMNS = ("times", "items", "transcript")
+
+
+def init() -> None:
+    """Create the tables. Called once at startup."""
+    with connect() as conn:
+        conn.executescript(SCHEMA)
+        # A database made before this column existed.
+        if "setup_saved_at" not in [row["name"] for row in conn.execute("PRAGMA table_info(family)")]:
+            conn.execute("ALTER TABLE family ADD COLUMN setup_saved_at TEXT")
+
+
+@contextmanager
+def connect() -> Iterator[sqlite3.Connection]:
+    """One transaction: commits on success, rolls back on error, always closes."""
+    conn = sqlite3.connect(config.DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
+
+
+def to_dict(row: sqlite3.Row | None) -> dict | None:
+    """Row -> dict with the JSON columns decoded."""
+    if row is None:
+        return None
+    record = dict(row)
+    for column in JSON_COLUMNS:
+        if column in record:
+            record[column] = json.loads(record[column])
+    return record

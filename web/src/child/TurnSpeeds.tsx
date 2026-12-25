@@ -1,0 +1,57 @@
+import type { CallEvent } from '../api'
+import { seconds } from '../ui/format'
+
+const STEPS = [
+  { step: 'stt_final', label: 'Heard in' },
+  { step: 'llm', label: 'Thought for' },
+  { step: 'tts_first', label: 'Started speaking after' },
+]
+
+/** How long the assistant took on each reply. The greeting is prepared while ringing, so it is left out. */
+export default function TurnSpeeds({ events }: { events: CallEvent[] }) {
+  const turns = [...new Set(events.map((event) => event.turn))]
+    .filter((turn) => turn > 0)
+    .sort((a, b) => a - b)
+    .map((turn) => {
+      const rows = events.filter((event) => event.turn === turn)
+      // a parent who pauses and goes on has two of each step: the last is the one they felt
+      const last = (step: string) => rows.findLast((event) => event.step === step && event.ok)
+      return {
+        turn,
+        total: last('turn_total')?.ms,
+        parts: STEPS.flatMap(({ step, label }) => {
+          const event = last(step)
+          return event ? [{ label, ms: event.ms }] : []
+        }),
+        failed: rows.some((event) => !event.ok),
+      }
+    })
+    .filter((turn) => turn.total !== undefined || turn.parts.length > 0 || turn.failed)
+
+  if (turns.length === 0) return null
+
+  return (
+    <section aria-label="How fast it answered">
+      <h3 className="mb-2 font-bold">How fast it answered</h3>
+      <ul className="divide-y divide-line rounded-2xl bg-surface px-4 ring-1 ring-line">
+        {turns.map(({ turn, total, parts, failed }) => (
+          <li key={turn} className="py-3">
+            <div className="flex justify-between gap-3 font-semibold">
+              <span>Reply {turn}</span>
+              {total !== undefined && <span className="tabular-nums">Total {seconds(total)}</span>}
+            </div>
+            <dl className="text-sm text-muted tabular-nums">
+              {parts.map(({ label, ms }) => (
+                <div key={label} className="flex justify-between gap-3">
+                  <dt>{label}</dt>
+                  <dd>{seconds(ms)}</dd>
+                </div>
+              ))}
+            </dl>
+            {failed && <p className="text-sm font-medium text-problem">Something went wrong on this reply.</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

@@ -1,0 +1,42 @@
+"""Rings the parent at dose times and at promised callback times."""
+import asyncio
+import logging
+from datetime import datetime, timedelta
+
+from app import calls, config
+
+log = logging.getLogger(__name__)
+
+
+def tick(now: datetime) -> None:
+    """Do everything that is due at `now`: expire stale calls, then start at most one new one."""
+    calls.expire_unanswered(now)
+    schedule = calls.dose_schedule()
+    # Oldest first. Looking back covers a busy line, a sleeping laptop or a restart; the date is
+    # that of the due minute, so 23:58 caught up after midnight still counts for yesterday.
+    for minutes_ago in range(config.CATCH_UP_MINUTES, -1, -1):
+        due = now - timedelta(minutes=minutes_ago)
+        date, clock = due.date().isoformat(), due.strftime("%H:%M")
+        if clock in schedule and not calls.has_call(date, clock):
+            _ring(clock, schedule[clock], date)
+    for call in calls.due_callbacks(now):
+        # original date: a callback after midnight must not count as tomorrow's dose
+        _ring(call["dose_time"], call["items"], call["date"], callback_of=call["id"])
+
+
+def _ring(dose_time: str, items: list[dict], date: str, callback_of: int | None = None) -> None:
+    try:
+        calls.start(dose_time, items, date=date, callback_of=callback_of)
+    except calls.WrongState as error:
+        log.info("not ringing dose_time=%s yet: %s", dose_time, error)
+
+
+async def run() -> None:
+    """Tick forever. A failing tick is logged and the loop carries on."""
+    log.info("scheduler started, every %ss", config.SCHEDULER_TICK_SECONDS)
+    while True:
+        try:
+            await asyncio.to_thread(tick, config.now())
+        except Exception:
+            log.exception("scheduler tick failed")
+        await asyncio.sleep(config.SCHEDULER_TICK_SECONDS)

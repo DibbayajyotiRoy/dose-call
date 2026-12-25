@@ -1,0 +1,29 @@
+{
+ "medicines": [
+  {
+   "name": "Vitamin D3",
+   "dose": "60000 IU",
+   "times": []
+  },
+  {
+   "name": "Paracetamol",
+   "dose": "650 mg",
+   "times": []
+  },
+  {
+   "name": "Metformin",
+   "dose": "500 mg",
+   "times": [
+    "08:00",
+    "21:00"
+   ]
+  },
+  {
+   "name": "Rosuvastatin",
+   "dose": "10 mg",
+   "times": [
+    "21:00"
+   ]
+  }
+ ]
+}

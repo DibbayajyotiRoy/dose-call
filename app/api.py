@@ -1,0 +1,219 @@
+"""HTTP routes. Handlers are sync so blocking Sarvam calls run in the threadpool."""
+import json
+import logging
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Path, UploadFile, WebSocket
+from pydantic import BaseModel, Field, StringConstraints, field_validator
+
+from app import calls, config, db, live, metrics, sarvam
+
+log = logging.getLogger(__name__)
+router = APIRouter(prefix="/api")
+
+
+def _text(max_length: int, min_length: int = 0, pattern: str | None = None):
+    return Annotated[str, StringConstraints(
+        strip_whitespace=True, min_length=min_length, max_length=max_length, pattern=pattern
+    )]
+
+
+ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+CallId = Annotated[int, Path(ge=1, le=2**62)]
+Measure = Annotated[float, Field(ge=0, le=1e9, allow_inf_nan=False)]  # browsers send fractions
+
+
+class Medicine(BaseModel):
+    """One prescribed medicine and when it is taken."""
+
+    name: _text(config.MAX_NAME_LENGTH, min_length=1)
+    dose: _text(config.MAX_DOSE_LENGTH) = ""
+    purpose: _text(config.MAX_PURPOSE_LENGTH) = ""
+    times: Annotated[list[ClockTime], Field(max_length=config.MAX_TIMES_PER_MEDICINE)] = []
+    notes: _text(config.MAX_NOTES_LENGTH) = ""
+
+    @field_validator("times")
+    @classmethod
+    def sort_times(cls, times: list[str]) -> list[str]:
+        """Sorted, without duplicates."""
+        return sorted(set(times))
+
+
+class Setup(BaseModel):
+    """Who to call, in which language, about what."""
+
+    parent_name: _text(config.MAX_PARENT_NAME_LENGTH, min_length=1)
+    lang: str
+    phone: _text(config.MAX_PHONE_LENGTH, pattern=r"^[0-9 +-]*$") = ""
+    medicines: Annotated[list[Medicine], Field(max_length=config.MAX_MEDICINES)]
+
+    @field_validator("lang")
+    @classmethod
+    def known_language(cls, lang: str) -> str:
+        """Only languages the app can call in."""
+        if lang not in config.LANGUAGES:
+            raise ValueError("unsupported language")
+        return lang
+
+
+class ClientTiming(BaseModel):
+    """What the browser measured for one turn."""
+
+    turn: Annotated[int, Field(ge=0, le=1000)]
+    record_ms: Measure
+    speech_detected: bool
+    audio_bytes: Measure
+    round_trip_ms: Measure
+    silence_to_audio_ms: Measure
+
+
+@router.get("/health")
+def health() -> dict:
+    """Is the server up and is a Sarvam key configured."""
+    return {"ok": True, "sarvam_key": config.has_sarvam_key()}
+
+
+@router.get("/languages")
+def languages() -> list[dict]:
+    """Languages the parent can be called in."""
+    return [{"code": code, "label": label} for code, label in config.LANGUAGES.items()]
+
+
+@router.post("/prescription")
+def read_prescription(file: UploadFile) -> dict:
+    """Extract medicines from a photo or PDF. Saves nothing."""
+    kind = file.content_type or ""
+    if not (kind.startswith("image/") or kind == "application/pdf"):
+        raise HTTPException(400, "Upload a photo or a PDF of the prescription.")
+    data = _read(file)
+    with metrics.timed("extract"):
+        medicines = sarvam.extract_prescription(data, file.filename or "prescription")
+    return {"medicines": [_fit(medicine) for medicine in medicines[:config.MAX_MEDICINES]]}
+
+
+@router.get("/setup")
+def get_setup() -> dict:
+    """The saved family and medicines."""
+    with db.connect() as conn:
+        family = conn.execute(
+            "SELECT parent_name, lang, phone, setup_saved_at FROM family WHERE id = 1"
+        ).fetchone()
+        rows = conn.execute(
+            "SELECT name, dose, purpose, times, notes FROM medicines ORDER BY id"
+        ).fetchall()
+    return {**dict(family), "medicines": [db.to_dict(row) for row in rows]}
+
+
+@router.put("/setup")
+def put_setup(setup: Setup) -> dict:
+    """Replace the family and medicines."""
+    with db.connect() as conn:
+        conn.execute(
+            "UPDATE family SET parent_name = ?, lang = ?, phone = ? WHERE id = 1",
+            (setup.parent_name, setup.lang, setup.phone),
+        )
+        if any(medicine.times for medicine in setup.medicines):
+            # The first save only: doses due before it were never going to be called.
+            conn.execute(
+                "UPDATE family SET setup_saved_at = COALESCE(setup_saved_at, ?) WHERE id = 1",
+                (config.now().strftime(config.TIMESTAMP),),
+            )
+        conn.execute("DELETE FROM medicines")
+        conn.executemany(
+            "INSERT INTO medicines (name, dose, purpose, times, notes) VALUES (?, ?, ?, ?, ?)",
+            [(m.name, m.dose, m.purpose, json.dumps(m.times), m.notes) for m in setup.medicines],
+        )
+    log.info("setup saved lang=%s medicines=%s", setup.lang, len(setup.medicines))
+    return get_setup()
+
+
+@router.post("/calls")
+def call_now() -> dict:
+    """Ring the parent now about every medicine that has a time."""
+    items = [calls.to_item(medicine) for medicine in get_setup()["medicines"] if medicine["times"]]
+    if not items:
+        raise HTTPException(400, "Add a medicine with a daily time and save before calling.")
+    return {"call_id": calls.start(config.now().strftime("%H:%M"), items)}
+
+
+@router.get("/parent/incoming")
+def incoming() -> dict:
+    """The ringing call, polled by the parent's phone."""
+    call = calls.ringing()
+    if call is None:
+        return {"call": None}
+    family = calls.family()
+    return {"call": {"id": call["id"], "parent_name": family["parent_name"], "lang": family["lang"]}}
+
+
+@router.websocket("/calls/{call_id}/live")
+async def live_call(socket: WebSocket, call_id: CallId) -> None:
+    """Pick up the call and talk, streaming both ways."""
+    await live.run(socket, call_id)
+
+
+@router.post("/calls/{call_id}/decline")
+def decline(call_id: CallId) -> dict:
+    """Reject the call."""
+    calls.decline(call_id)
+    return {"ok": True}
+
+
+@router.post("/calls/{call_id}/hangup")
+def hang_up(call_id: CallId) -> dict:
+    """End the call."""
+    calls.hang_up(call_id)
+    return {"ok": True}
+
+
+@router.post("/calls/{call_id}/client-timing")
+def client_timing(call_id: CallId, timing: ClientTiming) -> dict:
+    """Keep what the browser measured next to the server's own timings."""
+    calls.detail(call_id)  # 404 for an unknown call
+    rest = timing.model_dump(exclude={"turn", "silence_to_audio_ms"})
+    metrics.record(call_id, timing.turn, "client", timing.silence_to_audio_ms, detail=json.dumps(rest))
+    return {"ok": True}
+
+
+@router.get("/calls/{call_id}/trace")
+def trace(call_id: CallId) -> dict:
+    """Everything about one call: what was said and how long each step took."""
+    return {"call": calls.detail(call_id), "events": metrics.events(call_id)}
+
+
+@router.get("/metrics")
+def read_metrics() -> dict:
+    """Latency per step, recent failures and recent calls."""
+    return {
+        "steps": metrics.summary(),
+        "recent_errors": metrics.recent_errors(),
+        "recent_calls": calls.recent(config.METRICS_CALLS),
+    }
+
+
+@router.get("/week")
+def week() -> dict:
+    """The last 7 days of calls."""
+    return {"calls": calls.week()}
+
+
+def _fit(medicine: dict) -> dict:
+    """An extracted medicine cut to what PUT /api/setup accepts, so saving it cannot fail on length."""
+    return {
+        "name": medicine["name"][:config.MAX_NAME_LENGTH],
+        "dose": medicine.get("dose", "")[:config.MAX_DOSE_LENGTH],
+        "purpose": medicine.get("purpose", "")[:config.MAX_PURPOSE_LENGTH],
+        "times": medicine.get("times", [])[:config.MAX_TIMES_PER_MEDICINE],
+        "notes": medicine.get("notes", "")[:config.MAX_NOTES_LENGTH],
+    }
+
+
+def _read(upload: UploadFile) -> bytes:
+    # ponytail: Starlette has already spooled the body to disk; cap it at a proxy if exposed.
+    data = bytearray()
+    while chunk := upload.file.read(config.UPLOAD_CHUNK_BYTES):
+        data += chunk
+        if len(data) > config.MAX_UPLOAD_BYTES:
+            limit = config.MAX_UPLOAD_BYTES // (1024 * 1024)
+            raise HTTPException(400, f"That file is too large. The limit is {limit} MB.")
+    return bytes(data)

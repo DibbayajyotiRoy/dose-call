@@ -1,0 +1,32 @@
+{
+ "medicines": [
+  {
+   "name": "Losartan",
+   "dose": "50 mg",
+   "times": [
+    "08:00"
+   ]
+  },
+  {
+   "name": "Glimepiride",
+   "dose": "2 mg",
+   "times": [
+    "08:00"
+   ]
+  },
+  {
+   "name": "Aspirin",
+   "dose": "75 mg",
+   "times": [
+    "14:00"
+   ]
+  },
+  {
+   "name": "Atorvastatin",
+   "dose": "20 mg",
+   "times": [
+    "21:00"
+   ]
+  }
+ ]
+}

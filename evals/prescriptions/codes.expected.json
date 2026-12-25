@@ -1,0 +1,35 @@
+{
+ "medicines": [
+  {
+   "name": "Telmisartan",
+   "dose": "40 mg",
+   "times": [
+    "08:00"
+   ]
+  },
+  {
+   "name": "Paracetamol",
+   "dose": "650 mg",
+   "times": [
+    "08:00",
+    "14:00",
+    "21:00"
+   ]
+  },
+  {
+   "name": "Montelukast",
+   "dose": "10 mg",
+   "times": [
+    "21:00"
+   ]
+  },
+  {
+   "name": "Pantoprazole",
+   "dose": "40 mg",
+   "times": [
+    "08:00",
+    "21:00"
+   ]
+  }
+ ]
+}

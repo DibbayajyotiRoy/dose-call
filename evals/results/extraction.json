@@ -1,0 +1,246 @@
+[
+ {
+  "image": "codes.png",
+  "seconds": 5.9,
+  "error": null,
+  "retried": false,
+  "found": [
+   {
+    "name": "Telmisartan",
+    "dose": "40 mg",
+    "purpose": "blood pressure",
+    "times": [
+     "08:00"
+    ],
+    "notes": "before breakfast"
+   },
+   {
+    "name": "Paracetamol",
+    "dose": "650 mg",
+    "purpose": "fever",
+    "times": [
+     "08:00",
+     "14:00",
+     "21:00"
+    ],
+    "notes": "after food"
+   },
+   {
+    "name": "Montelukast",
+    "dose": "10 mg",
+    "purpose": "allergy",
+    "times": [
+     "21:00"
+    ],
+    "notes": ""
+   },
+   {
+    "name": "Pantoprazole",
+    "dose": "40 mg",
+    "purpose": "acidity",
+    "times": [
+     "08:00",
+     "21:00"
+    ],
+    "notes": "empty stomach"
+   }
+  ],
+  "fields": {
+   "name": [
+    4,
+    4
+   ],
+   "dose": [
+    4,
+    4
+   ],
+   "times": [
+    4,
+    4
+   ],
+   "not_daily": [
+    0,
+    0
+   ]
+  },
+  "wrong": []
+ },
+ {
+  "image": "photo.jpg",
+  "seconds": 6.0,
+  "error": null,
+  "retried": false,
+  "found": [
+   {
+    "name": "Losartan",
+    "dose": "50 mg",
+    "purpose": "blood pressure",
+    "times": [
+     "08:00"
+    ],
+    "notes": ""
+   },
+   {
+    "name": "Glimepiride",
+    "dose": "2 mg",
+    "purpose": "diabetes",
+    "times": [
+     "08:00"
+    ],
+    "notes": "before breakfast"
+   },
+   {
+    "name": "Aspirin",
+    "dose": "75 mg",
+    "purpose": "pain",
+    "times": [
+     "14:00"
+    ],
+    "notes": "after lunch"
+   },
+   {
+    "name": "Atorvastatin",
+    "dose": "20 mg",
+    "purpose": "cholesterol",
+    "times": [
+     "21:00"
+    ],
+    "notes": ""
+   }
+  ],
+  "fields": {
+   "name": [
+    4,
+    4
+   ],
+   "dose": [
+    4,
+    4
+   ],
+   "times": [
+    4,
+    4
+   ],
+   "not_daily": [
+    0,
+    0
+   ]
+  },
+  "wrong": []
+ },
+ {
+  "image": "sample.png",
+  "seconds": 3.8,
+  "error": null,
+  "retried": false,
+  "found": [
+   {
+    "name": "Amlodipine",
+    "dose": "5 mg",
+    "purpose": "blood pressure",
+    "times": [
+     "08:00"
+    ],
+    "notes": "after breakfast, Duration: 30 days"
+   },
+   {
+    "name": "Metformin",
+    "dose": "500 mg",
+    "purpose": "diabetes",
+    "times": [
+     "08:00",
+     "21:00"
+    ],
+    "notes": "after food, Duration: 30 days"
+   },
+   {
+    "name": "Atorvastatin",
+    "dose": "10 mg",
+    "purpose": "cholesterol",
+    "times": [
+     "21:00"
+    ],
+    "notes": "after dinner, Duration: 30 days"
+   }
+  ],
+  "fields": {
+   "name": [
+    3,
+    3
+   ],
+   "dose": [
+    3,
+    3
+   ],
+   "times": [
+    3,
+    3
+   ],
+   "not_daily": [
+    0,
+    0
+   ]
+  },
+  "wrong": []
+ },
+ {
+  "image": "weekly_sos.png",
+  "seconds": 4.7,
+  "error": null,
+  "retried": false,
+  "found": [
+   {
+    "name": "Vitamin D3",
+    "dose": "60000 IU",
+    "purpose": "bone health",
+    "times": [],
+    "notes": "after food, once a week"
+   },
+   {
+    "name": "Paracetamol",
+    "dose": "650 mg",
+    "purpose": "for fever",
+    "times": [],
+    "notes": "SOS"
+   },
+   {
+    "name": "Metformin",
+    "dose": "500 mg",
+    "purpose": "diabetes",
+    "times": [
+     "08:00",
+     "21:00"
+    ],
+    "notes": "after food"
+   },
+   {
+    "name": "Rosuvastatin",
+    "dose": "10 mg",
+    "purpose": "cholesterol",
+    "times": [
+     "21:00"
+    ],
+    "notes": ""
+   }
+  ],
+  "fields": {
+   "name": [
+    4,
+    4
+   ],
+   "dose": [
+    4,
+    4
+   ],
+   "times": [
+    4,
+    4
+   ],
+   "not_daily": [
+    2,
+    2
+   ]
+  },
+  "wrong": []
+ }
+]

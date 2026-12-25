@@ -1,0 +1,95 @@
+# Dose Call
+
+**Photograph your parent's prescription. It calls them at each dose in their language and tells you what they said.**
+
+Built for Sarvam's end-of-year hackathon, track *Call Family More*. Work in progress.
+
+| Set up from a photo | The call | What the child sees |
+|---|---|---|
+| ![Schedule read from a prescription](docs/images/child-setup.png) | ![A call in Bengali](docs/images/parent-call.png) | ![Messages and today's doses](docs/images/child-home.png) |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Child photographs<br>the prescription] --> B[Sarvam Vision reads<br>medicine, dose, timing]
+    B --> C[Child checks the schedule,<br>picks language]
+    C --> D{Dose time}
+    D --> E[Agent calls the parent<br>in their language]
+    E --> F[Taken / not yet / a problem]
+    F --> G[One line to the child<br>+ the week at a glance]
+```
+
+On the call the agent says it is an AI, asks about the medicine by what it is for ("your blood-pressure medicine"), and handles three answers: taken, not yet (it offers to call back), or a problem such as tablets running out. It never gives medical advice; it tells the child instead.
+
+## One turn of the call
+
+```mermaid
+sequenceDiagram
+    participant P as Parent's phone
+    participant S as Dose Call server
+    participant V as Sarvam
+    P->>S: microphone audio (live)
+    S->>V: Saaras v4 realtime speech-to-text
+    V-->>S: text, as they speak
+    S->>V: sarvam-105b-conversations
+    V-->>S: what was meant
+    S->>V: Bulbul v4 Flash streaming speech
+    V-->>P: the agent's voice, as it is made
+```
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/), Node.js, and a [Sarvam API key](https://indus.sarvam.ai/key-management).
+
+```bash
+export SARVAM_API_KEY=sk_...
+./run.sh
+```
+
+Open <http://localhost:8000>, tap **Try a sample prescription**, and save. Open <http://localhost:8000/parent> in a second window, tap **Turn on calls**, then tap **Call now** in the first window.
+
+## Measured, not guessed
+
+Numbers from real runs against Sarvam's live models (details in [evals/](evals/)).
+
+| | Result |
+|---|---|
+| Conversation scenarios passed (Bengali + Hindi, text) | 52 of 52 |
+| Medical advice spoken in any run | 0 |
+| Prescription fields read correctly (4 printed samples) | 15 of 15 |
+| Parent stops speaking → agent's voice starts (19 live turns) | 2.1 s median, 2.5 s max |
+| The same, before streaming | about 3.4 s median |
+
+Limits: the eval speech is synthetic, so a real elderly voice in a noisy room is untested. Lines outside Hindi and Bengali have had no native-speaker review.
+
+Every call is timed step by step; open <http://localhost:8000/debug>.
+
+## Sarvam models used
+
+| Job | Model |
+|---|---|
+| Read the prescription | Sarvam Vision (Document AI) |
+| Hear the parent | Saaras v4, realtime |
+| Understand the answer | sarvam-105b-conversations |
+| Speak | Bulbul v4 Flash, streaming |
+| English version for the child | Sarvam Translate |
+
+Prism and three Token Factory models were tested on the same scenarios and were not more accurate or faster, so they are not used. The comparison is in [evals/](evals/).
+
+## Code map
+
+| Path | What it holds |
+|---|---|
+| `app/sarvam.py`, `app/sarvam_stream.py` | Sarvam API clients |
+| `app/conversation.py` | What the agent says, and the safety rules |
+| `app/live.py` | One streamed call |
+| `app/calls.py`, `app/scheduler.py` | Call lifecycle, ringing at dose times |
+| `app/api.py`, `app/metrics.py` | HTTP routes, per-call timings |
+| `web/src/child`, `web/src/parent` | The child's app, the parent's call screen |
+| `evals/` | Evals and benchmarks against the live models |
+| `tests/` | Unit tests: `uv run pytest` |
+
+## Not built
+
+Accounts, more than one parent, pharmacy ordering, doctor integration.

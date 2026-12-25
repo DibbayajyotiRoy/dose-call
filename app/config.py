@@ -1,0 +1,108 @@
+"""Settings and constants. The only module that reads the environment."""
+import os
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).parent.parent
+WEB_DIST = ROOT / "web" / "dist"  # the built frontend
+DB_PATH = Path(os.environ.get("DOSE_CALL_DB", ROOT / "data.db"))
+LOG_LEVEL = os.environ.get("DOSE_CALL_LOG_LEVEL", "INFO")
+TIMEZONE = ZoneInfo(os.environ.get("DOSE_CALL_TZ", "Asia/Kolkata"))  # dose times are local to this
+TIMESTAMP = "%Y-%m-%d %H:%M:%S"
+
+SARVAM_BASE_URL = "https://api.sarvam.ai"
+SARVAM_CREDENTIALS = Path.home() / ".sarvam" / "credentials"
+
+# Languages the parent can be called in (BCP-47 code -> label shown to the child).
+LANGUAGES = {
+    "hi-IN": "Hindi",
+    "bn-IN": "Bengali",
+    "ta-IN": "Tamil",
+    "te-IN": "Telugu",
+    "mr-IN": "Marathi",
+    "gu-IN": "Gujarati",
+    "kn-IN": "Kannada",
+    "ml-IN": "Malayalam",
+    "pa-IN": "Punjabi",
+    "od-IN": "Odia",
+    "en-IN": "English",
+}
+
+RING_TIMEOUT_SECONDS = 60       # an unanswered ring becomes "unanswered"
+ACTIVE_TIMEOUT_SECONDS = 300    # a call with no activity for this long must not block later doses
+CATCH_UP_MINUTES = 10           # a dose missed by a busy line or a restart still rings this late
+DEFAULT_CALLBACK_MINUTES = 30   # "not yet" -> ring again after this long
+MAX_CALLBACK_MINUTES = 240
+CALLBACK_MAX_AGE_MINUTES = 120  # an older promised call back is no longer worth ringing
+MAX_AGENT_TURNS = 4             # the call is forced to end after this many agent turns
+SCHEDULER_TICK_SECONDS = 20
+
+# The live call (app/live.py)
+MIC_SAMPLE_RATE = 16000         # what the phone sends and Sarvam transcribes
+TTS_SAMPLE_RATE = 24000         # what the phone plays
+STT_SILENCE_MS = 700            # this much quiet ends the parent's turn
+NO_SPEECH_SECONDS = 8           # nothing said at all: ask again
+MAX_TURN_SECONDS = 15
+MAX_MUTED_SECONDS = 120         # a muted phone does not hold the line for ever
+STT_CONNECT_RETRIES = 1         # opening the STT session is tried once more
+STT_CONNECT_RETRY_SECONDS = 0.5
+STT_PING_SECONDS = 20           # Sarvam closes a session with no audio for 60 s
+FINAL_WAIT_SECONDS = 2          # for the transcript once a turn is forced to end
+REPLY_TIMEOUT_SECONDS = 30      # the phone gives up after 45 s of connecting or thinking
+START_TIMEOUT_SECONDS = 10
+PENDING_MESSAGE_SECONDS = 0.05
+PLAYBACK_GRACE_SECONDS = 10     # past the audio's length, stop waiting for `playback_done`
+FINAL_PLAYBACK_WAIT_SECONDS = 2
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+UPLOAD_CHUNK_BYTES = 64 * 1024
+MAX_MEDICINES = 20
+MAX_TIMES_PER_MEDICINE = 6
+MAX_NAME_LENGTH = 60            # medicine name
+MAX_DOSE_LENGTH = 40
+MAX_PURPOSE_LENGTH = 40
+MAX_NOTES_LENGTH = 200
+MAX_PARENT_NAME_LENGTH = 40
+MAX_PHONE_LENGTH = 20
+
+METRICS_EVENTS = 500            # /api/metrics summarises this many recent events
+METRICS_CALLS = 20
+METRICS_ERRORS = 20
+MAX_EVENT_DETAIL_LENGTH = 500
+
+
+def now() -> datetime:
+    """The wall-clock time in TIMEZONE, naive, as stored in the database."""
+    return datetime.now(TIMEZONE).replace(tzinfo=None)
+
+
+def has_sarvam_key() -> bool:
+    """Whether a Sarvam key is configured."""
+    try:
+        sarvam_api_key()
+    except RuntimeError:
+        return False
+    return True
+
+
+def sarvam_api_key() -> str:
+    """SARVAM_API_KEY from the environment, else `api_key = sk_...` in ~/.sarvam/credentials."""
+    key = os.environ.get("SARVAM_API_KEY", "").strip()
+    if key:
+        return key
+    if SARVAM_CREDENTIALS.exists():
+        for line in SARVAM_CREDENTIALS.read_text().splitlines():
+            name, _, value = line.partition("=")
+            if name.strip() == "api_key" and value.strip():
+                return value.strip()
+    raise RuntimeError(
+        "No Sarvam API key. Set SARVAM_API_KEY or put `api_key = sk_...` in ~/.sarvam/credentials."
+    )
+
+# Chat model for the conversation: "sarvam-*" on /v1, Token Factory open-weight models on /v2.
+CHAT_MODEL = os.environ.get("DOSE_CALL_CHAT_MODEL", "sarvam-105b-conversations")
+REASONING_OFF_MODELS = ("deepseek", "qwen")  # model-name prefixes sent reasoning_effort "none"
+SARVAM_429_RETRIES = 1            # REST calls rate limited by Sarvam are tried once more
+SARVAM_429_BACKOFF_SECONDS = 1.0  # wait when there is no Retry-After
+SARVAM_429_MAX_WAIT_SECONDS = 4.0  # never wait longer: someone is on the phone

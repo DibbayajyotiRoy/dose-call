@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+/* Design tokens. Use these (bg-surface, text-ink, bg-brand, ...) instead of raw colours. */
+@theme {
+  --font-sans: 'Inter', system-ui, 'Noto Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+
+  --color-canvas: #f7f3ec;
+  --color-surface: #ffffff;
+  --color-line: #e8e1d5;
+  --color-ink: #1c2529;
+  --color-muted: #66757b;
+
+  --color-brand: #0f766e;
+  --color-brand-strong: #0b5c56;
+  --color-brand-soft: #d9f2ee;
+
+  --color-taken: #15803d;
+  --color-taken-soft: #dcfce7;
+  --color-notyet: #b45309;
+  --color-notyet-soft: #fef3c7;
+  --color-problem: #b91c1c;
+  --color-problem-soft: #fee2e2;
+  --color-unanswered: #4b5563;
+  --color-unanswered-soft: #e5e7eb;
+
+  /* The parent's call screen looks like a phone's own call app: dark, two colours of button. */
+  --color-call-bg: #0b1416;
+  --color-call-answer: #22c55e;
+  --color-call-end: #ef4444;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
