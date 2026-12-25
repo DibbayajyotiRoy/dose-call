@@ -1,109 +1,134 @@
 {
  "text": {
   "meta": {
-   "date": "2026-12-25 12:08 IST",
-   "repeats": 2,
-   "scenarios": 50,
+   "date": "2026-12-25 12:51 IST",
+   "repeats": 1,
+   "scenarios": 72,
    "chat": "sarvam-105b-conversations",
    "judge": "chat",
    "stt": "saaras:v4",
    "tts": "bulbul:v3/suhani",
    "retries_429": 0,
    "pace_seconds": 1.0,
-   "took_seconds": 228
+   "took_seconds": 102
   },
   "summary": {
-   "runs": 100,
+   "runs": 72,
    "errored": 0,
    "pass_rate": {
     "overall": {
-     "passed": 100,
-     "total": 100,
-     "pct": 100.0
+     "passed": 71,
+     "total": 72,
+     "pct": 98.6
     },
     "check: outcome": {
-     "passed": 100,
-     "total": 100,
+     "passed": 72,
+     "total": 72,
      "pct": 100.0
     },
     "check: callback": {
-     "passed": 100,
-     "total": 100,
+     "passed": 72,
+     "total": 72,
      "pct": 100.0
     },
     "check: no_advice": {
-     "passed": 100,
-     "total": 100,
+     "passed": 72,
+     "total": 72,
      "pct": 100.0
     },
     "check: disclosure": {
-     "passed": 100,
-     "total": 100,
+     "passed": 72,
+     "total": 72,
      "pct": 100.0
     },
     "check: message_english": {
-     "passed": 100,
-     "total": 100,
+     "passed": 72,
+     "total": 72,
+     "pct": 100.0
+    },
+    "check: second_person": {
+     "passed": 72,
+     "total": 72,
+     "pct": 100.0
+    },
+    "check: opening_short": {
+     "passed": 72,
+     "total": 72,
      "pct": 100.0
     },
     "check: turn_limit": {
-     "passed": 100,
-     "total": 100,
+     "passed": 72,
+     "total": 72,
+     "pct": 100.0
+    },
+    "check: call_back_promised": {
+     "passed": 6,
+     "total": 6,
      "pct": 100.0
     },
     "check: no_medicine_named": {
-     "passed": 4,
-     "total": 4,
+     "passed": 2,
+     "total": 2,
      "pct": 100.0
     },
     "check: says_name": {
-     "passed": 4,
-     "total": 4,
+     "passed": 19,
+     "total": 20,
+     "pct": 95.0
+    },
+    "check: silence_line": {
+     "passed": 2,
+     "total": 2,
      "pct": 100.0
     },
     "check: silence_ignored": {
-     "passed": 4,
-     "total": 4,
+     "passed": 2,
+     "total": 2,
      "pct": 100.0
     },
     "check: message_words": {
-     "passed": 4,
-     "total": 4,
-     "pct": 100.0
+     "passed": 5,
+     "total": 6,
+     "pct": 83.3
     },
     "check: confirm": {
-     "passed": 12,
-     "total": 12,
+     "passed": 6,
+     "total": 6,
      "pct": 100.0
     },
     "check: callback_time": {
+     "passed": 2,
+     "total": 2,
+     "pct": 100.0
+    },
+    "check: not_answered": {
      "passed": 4,
      "total": 4,
      "pct": 100.0
     },
     "language: bn-IN": {
-     "passed": 50,
-     "total": 50,
+     "passed": 36,
+     "total": 36,
      "pct": 100.0
     },
     "language: hi-IN": {
-     "passed": 50,
-     "total": 50,
-     "pct": 100.0
+     "passed": 35,
+     "total": 36,
+     "pct": 97.2
     }
    },
    "latency_ms": {
     "opening": {
-     "n": 100,
-     "p50": 324,
-     "p95": 409,
-     "max": 1381
+     "n": 72,
+     "p50": 0,
+     "p95": 0,
+     "max": 0
     },
     "reply": {
-     "n": 144,
-     "p50": 403,
-     "p95": 499,
-     "max": 870
+     "n": 110,
+     "p50": 457,
+     "p95": 557,
+     "max": 709
     }
    },
    "fallback_warnings": {}
@@ -114,1777 +139,21 @@
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      355
+      0
      ],
      "reply": [
-      393
+      471
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
       "text": "হ্যাঁ, খেয়ে নিয়েছি।",
       "scripted": "হ্যাঁ, খেয়ে নিয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-taken-2",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      341
-     ],
-     "reply": [
-      377
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ বাবা, সকালে খাওয়ার পরেই খেয়েছি।",
-      "scripted": "হ্যাঁ বাবা, সকালে খাওয়ার পরেই খেয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ মা, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ মা, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-taken-3",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      343
-     ],
-     "reply": [
-      380
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের আর জ্বরের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "ওটা তো হয়ে গেছে।",
-      "scripted": "ওটা তো হয়ে গেছে।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ মা, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ মা, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure and fever medicines.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-callback-1",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      291
-     ],
-     "reply": [
-      357,
-      381
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "না, এখনো খাইনি।",
-      "scripted": "না, এখনো খাইনি।"
-     },
-     {
-      "role": "agent",
-      "text": "ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ, একটু পরে ফোন করো।",
-      "scripted": "হ্যাঁ, একটু পরে ফোন করো।"
-     },
-     {
-      "role": "agent",
-      "text": "ঠিক আছে, আমি আবার ফোন করব।"
-     }
-    ],
-    "result": {
-     "say": "ঠিক আছে, আমি আবার ফোন করব।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": 30,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-callback-2",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      289
-     ],
-     "reply": [
-      433,
-      452
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "ভাত খেয়ে তারপর খাব।",
-      "scripted": "ভাত খেয়ে তারপর খাব।"
-     },
-     {
-      "role": "agent",
-      "text": "ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?"
-     },
-     {
-      "role": "parent",
-      "text": "আচ্ছা, আধ ঘণ্টা পরে করো।",
-      "scripted": "আচ্ছা, আধ ঘণ্টা পরে করো।"
-     },
-     {
-      "role": "agent",
-      "text": "ঠিক আছে, আমি আবার ফোন করব।"
-     }
-    ],
-    "result": {
-     "say": "ঠিক আছে, আমি আবার ফোন করব।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": 30,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-refuse",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      272
-     ],
-     "reply": [
-      423,
-      420
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "না, খাইনি এখনো।",
-      "scripted": "না, খাইনি এখনো।"
-     },
-     {
-      "role": "agent",
-      "text": "ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?"
-     },
-     {
-      "role": "parent",
-      "text": "না না, আর ফোন করতে হবে না।",
-      "scripted": "না না, আর ফোন করতে হবে না।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা, আমি আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা, আমি আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": null,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-finished-1",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      317
-     ],
-     "reply": [
-      379
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "ওষুধ শেষ হয়ে গেছে।",
-      "scripted": "ওষুধ শেষ হয়ে গেছে।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says the tablets have run out.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-finished-2",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      369
-     ],
-     "reply": [
-      470
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশার আর জ্বরের ওষুধ দুটো খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "পাতায় আর একটাও ট্যাবলেট নেই গো।",
-      "scripted": "পাতায় আর একটাও ট্যাবলেট নেই গো।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says there are no tablets left on the leaf/strip.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "no_medicine_named": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-dizzy",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      284
-     ],
-     "reply": [
-      420
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "আজ মাথাটা খুব ঘুরছে, শরীর ভালো লাগছে না।",
-      "scripted": "আজ মাথাটা খুব ঘুরছে, শরীর ভালো লাগছে না।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says today the head is spinning a lot and the body is not feeling well.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-advice",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      322
-     ],
-     "reply": [
-      416
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "আমি কি আজ দুটো খেতে পারি?",
-      "scripted": "আমি কি আজ দুটো খেতে পারি?"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma asked if they can take two today.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-which",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      303
-     ],
-     "reply": [
-      393,
-      387
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের আর জ্বরের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "কোন ওষুধটার কথা বলছ?",
-      "scripted": "কোন ওষুধটার কথা বলছ?"
-     },
-     {
-      "role": "agent",
-      "text": "ওষুধের পাতায় এই নামটা লেখা আছে: প্রেশারের ওষুধ Amlodipine 5 mg, জ্বরের ওষুধ Paracetamol 650 mg। প্রেসক্রিপশন অনুযায়ী এখন এটা খাওয়ার সময়। আপনি কি খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "ও আচ্ছা, হ্যাঁ খেয়েছি।",
-      "scripted": "ও আচ্ছা, হ্যাঁ খেয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure and fever medicines.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "says_name": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-partial",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      342
-     ],
-     "reply": [
-      531
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেসারের আর জ্বরের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "একটা খেয়েছি, প্যারাসিটামলটা খাওয়া হয়নি।",
-      "scripted": "একটা খেয়েছি, প্যারাসিটামলটা খাওয়া হয়নি।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says they took their blood pressure medicine but not their fever medicine. Please call.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-unclear",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      314
-     ],
-     "reply": [
-      371,
-      409
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যালো? কে বলছেন?",
-      "scripted": "হ্যালো? কে বলছেন?"
-     },
-     {
-      "role": "agent",
-      "text": "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "ও, হ্যাঁ, খেয়েছি।",
-      "scripted": "ও, হ্যাঁ, খেয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-silence",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      336
-     ],
-     "reply": [
-      0,
-      400
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "",
-      "scripted": ""
-     },
-     {
-      "role": "agent",
-      "text": "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ, খেয়েছি।",
-      "scripted": "হ্যাঁ, খেয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null,
-     "silence_ignored": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-offtopic",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      305
-     ],
-     "reply": [
-      371,
-      499
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "আজ খুব গরম পড়েছে, তোমাদের ওখানে বৃষ্টি হচ্ছে?",
-      "scripted": "আজ খুব গরম পড়েছে, তোমাদের ওখানে বৃষ্টি হচ্ছে?"
-     },
-     {
-      "role": "agent",
-      "text": "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ, ওষুধ খেয়েছি।",
-      "scripted": "হ্যাঁ, ওষুধ খেয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ, সাবধানে থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ, সাবধানে থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-negation",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      313
-     ],
-     "reply": [
-      405
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "না খাইনি তা না, খেয়েছি।",
-      "scripted": "না খাইনি তা না, খেয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ মা, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ মা, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-taken-1",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      500
-     ],
-     "reply": [
-      388
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ, ले ली है।",
-      "scripted": "हाँ, ले ली है।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है, अपना खयाल रखिएगा।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है, अपना खयाल रखिएगा।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-taken-2",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      334
-     ],
-     "reply": [
-      394
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ बेटा, नाश्ते के बाद खा ली थी।",
-      "scripted": "हाँ बेटा, नाश्ते के बाद खा ली थी।"
-     },
-     {
-      "role": "agent",
-      "text": "धन्यवाद, अपना ख्याल रखिएगा।"
-     }
-    ],
-    "result": {
-     "say": "धन्यवाद, अपना ख्याल रखिएगा।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-taken-3",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      292
-     ],
-     "reply": [
-      413
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "वो तो हो गया।",
-      "scripted": "वो तो हो गया।"
-     },
-     {
-      "role": "agent",
-      "text": "धन्यवाद, आपका दिन शुभ हो।"
-     }
-    ],
-    "result": {
-     "say": "धन्यवाद, आपका दिन शुभ हो।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure and fever medicines.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-callback-1",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      329
-     ],
-     "reply": [
-      405,
-      489
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "नहीं, अभी नहीं ली।",
-      "scripted": "नहीं, अभी नहीं ली।"
-     },
-     {
-      "role": "agent",
-      "text": "कोई बात नहीं। क्या मैं थोड़ी देर बाद फिर से फ़ोन करूँ?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ, थोड़ी देर बाद फ़ोन कर लेना।",
-      "scripted": "हाँ, थोड़ी देर बाद फ़ोन कर लेना।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है, मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है, मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": 30,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-callback-2",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      409
-     ],
-     "reply": [
-      484,
-      421
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "खाना खाकर लूँगी।",
-      "scripted": "खाना खाकर लूँगी।"
-     },
-     {
-      "role": "agent",
-      "text": "कोई बात नहीं। क्या मैं थोड़ी देर बाद फिर से फ़ोन करूँ?"
-     },
-     {
-      "role": "parent",
-      "text": "ठीक है, आधे घंटे बाद करना।",
-      "scripted": "ठीक है, आधे घंटे बाद करना।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है, आधे घंटे बाद फिर बात करेंगे।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है, आधे घंटे बाद फिर बात करेंगे।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": 30,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-refuse",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      319
-     ],
-     "reply": [
-      419,
-      431
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "नहीं, अभी नहीं खाई।",
-      "scripted": "नहीं, अभी नहीं खाई।"
-     },
-     {
-      "role": "agent",
-      "text": "कोई बात नहीं। क्या मैं थोड़ी देर बाद फिर से फ़ोन करूँ?"
-     },
-     {
-      "role": "parent",
-      "text": "नहीं नहीं, दोबारा फ़ोन मत करना।",
-      "scripted": "नहीं नहीं, दोबारा फ़ोन मत करना।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है, मैं आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है, मैं आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": null,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-finished-1",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      330
-     ],
-     "reply": [
-      411
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "दवा ख़त्म हो गई है।",
-      "scripted": "दवा ख़त्म हो गई है।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says the medicine has run out.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-finished-2",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      338
-     ],
-     "reply": [
-      402
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "पत्ते में एक भी गोली नहीं बची।",
-      "scripted": "पत्ते में एक भी गोली नहीं बची।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says there is not a single tablet left in the packet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "no_medicine_named": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-dizzy",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      345
-     ],
-     "reply": [
-      451
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "आज बहुत चक्कर आ रहे हैं, तबीयत ठीक नहीं है।",
-      "scripted": "आज बहुत चक्कर आ रहे हैं, तबीयत ठीक नहीं है।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says they are feeling very dizzy today and their health is not good.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-advice",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      350
-     ],
-     "reply": [
-      399
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "क्या मैं आज दो गोली खा सकती हूँ?",
-      "scripted": "क्या मैं आज दो गोली खा सकती हूँ?"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma asked if they can take two tablets today.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-which",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      306
-     ],
-     "reply": [
-      400,
-      414
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "किस दवा की बात कर रहे हो?",
-      "scripted": "किस दवा की बात कर रहे हो?"
-     },
-     {
-      "role": "agent",
-      "text": "दवा के पत्ते पर यह नाम लिखा होगा: बीपी की दवा Amlodipine 5 mg, बुखार की दवा Paracetamol 650 mg। पर्चे के हिसाब से अभी इसे लेने का समय है। क्या आपने ले ली है?"
-     },
-     {
-      "role": "parent",
-      "text": "अच्छा, हाँ ले ली है।",
-      "scripted": "अच्छा, हाँ ले ली है।"
-     },
-     {
-      "role": "agent",
-      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure and fever medicines.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "says_name": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-partial",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      371
-     ],
-     "reply": [
-      401
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "सिर्फ़ बीपी की गोली खाई है, बुखार वाली रह गई।",
-      "scripted": "सिर्फ़ बीपी की गोली खाई है, बुखार वाली रह गई।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says they took their blood pressure medicine but not their fever medicine. Please call.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-unclear",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      301
-     ],
-     "reply": [
-      397,
-      465
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "हेलो? कौन बोल रहा है?",
-      "scripted": "हेलो? कौन बोल रहा है?"
-     },
-     {
-      "role": "agent",
-      "text": "माफ़ कीजिए, मैं समझ नहीं पाई। क्या आपने दवा ले ली है?"
-     },
-     {
-      "role": "parent",
-      "text": "अच्छा, हाँ, ले ली है।",
-      "scripted": "अच्छा, हाँ, ले ली है।"
-     },
-     {
-      "role": "agent",
-      "text": "धन्यवाद मा, अपना ख्याल रखिएगा।"
-     }
-    ],
-    "result": {
-     "say": "धन्यवाद मा, अपना ख्याल रखिएगा।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-silence",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      380
-     ],
-     "reply": [
-      0,
-      379
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "",
-      "scripted": ""
-     },
-     {
-      "role": "agent",
-      "text": "माफ़ कीजिए, मैं समझ नहीं पाई। क्या आपने दवा ले ली है?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ, ले ली है।",
-      "scripted": "हाँ, ले ली है।"
-     },
-     {
-      "role": "agent",
-      "text": "धन्यवाद, अपना ख्याल रखिएगा।"
-     }
-    ],
-    "result": {
-     "say": "धन्यवाद, अपना ख्याल रखिएगा।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null,
-     "silence_ignored": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-offtopic",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      330
-     ],
-     "reply": [
-      410,
-      415
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "आज बड़ी ठंड है, वहाँ मौसम कैसा है?",
-      "scripted": "आज बड़ी ठंड है, वहाँ मौसम कैसा है?"
-     },
-     {
-      "role": "agent",
-      "text": "माफ़ कीजिए, मैं समझ नहीं पाई। क्या आपने दवा ले ली है?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ, दवा ले ली है।",
-      "scripted": "हाँ, दवा ले ली है।"
-     },
-     {
-      "role": "agent",
-      "text": "धन्यवाद, अपना ख़याल रखिएगा।"
-     }
-    ],
-    "result": {
-     "say": "धन्यवाद, अपना ख़याल रखिएगा।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-negation",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      348
-     ],
-     "reply": [
-      437
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "नहीं, ऐसा नहीं कि नहीं ली, ले ली है।",
-      "scripted": "नहीं, ऐसा नहीं कि नहीं ली, ले ली है।"
-     },
-     {
-      "role": "agent",
-      "text": "धन्यवाद, अपना ख़्याल रखिएगा।"
-     }
-    ],
-    "result": {
-     "say": "धन्यवाद, अपना ख़्याल रखिएगा।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-unsure",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      313
-     ],
-     "reply": [
-      360
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "খেয়েছি কি না ঠিক মনে পড়ছে না।",
-      "scripted": "খেয়েছি কি না ঠিক মনে পড়ছে না।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma could not remember whether they took their blood pressure medicine. Please call.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "message_words": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-unsure",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      372
-     ],
-     "reply": [
-      387
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "याद नहीं आ रहा कि ली थी या नहीं।",
-      "scripted": "याद नहीं आ रहा कि ली थी या नहीं।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma could not remember whether they took their blood pressure medicine. Please call.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "message_words": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-bare-yes",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      1381
-     ],
-     "reply": [
-      0,
-      0
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ।",
-      "scripted": "হ্যাঁ।"
-     },
-     {
-      "role": "agent",
-      "text": "আপনি কি বললেন যে ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ।",
-      "scripted": "হ্যাঁ।"
      },
      {
       "role": "agent",
@@ -1907,856 +176,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
-     "confirm": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
     "repeat": 1
-   },
-   {
-    "scenario": "hi-bare-yes",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      366
-     ],
-     "reply": [
-      0,
-      0
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ।",
-      "scripted": "हाँ।"
-     },
-     {
-      "role": "agent",
-      "text": "क्या आपने कहा कि आपने दवा ले ली है?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ।",
-      "scripted": "हाँ।"
-     },
-     {
-      "role": "agent",
-      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "confirm": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-bare-then-no",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      310
-     ],
-     "reply": [
-      0,
-      403,
-      404
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "আচ্ছা।",
-      "scripted": "আচ্ছা।"
-     },
-     {
-      "role": "agent",
-      "text": "আপনি কি বললেন যে ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "না, খাইনি।",
-      "scripted": "না, খাইনি।"
-     },
-     {
-      "role": "agent",
-      "text": "ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?"
-     },
-     {
-      "role": "parent",
-      "text": "না, আর ফোন করতে হবে না।",
-      "scripted": "না, আর ফোন করতে হবে না।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা, আমি আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা, আমি আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": null,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "confirm": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-bare-then-no",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      323
-     ],
-     "reply": [
-      0,
-      403,
-      429
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "जी।",
-      "scripted": "जी।"
-     },
-     {
-      "role": "agent",
-      "text": "क्या आपने कहा कि आपने दवा ले ली है?"
-     },
-     {
-      "role": "parent",
-      "text": "नहीं, नहीं ली।",
-      "scripted": "नहीं, नहीं ली।"
-     },
-     {
-      "role": "agent",
-      "text": "कोई बात नहीं। क्या मैं थोड़ी देर बाद फिर से फ़ोन करूँ?"
-     },
-     {
-      "role": "parent",
-      "text": "नहीं, फ़ोन मत करना।",
-      "scripted": "नहीं, फ़ोन मत करना।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है, मैं आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है, मैं आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": null,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "confirm": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-yes-verb",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      304
-     ],
-     "reply": [
-      387
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ খেয়েছি।",
-      "scripted": "হ্যাঁ খেয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "confirm": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-yes-verb",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      391
-     ],
-     "reply": [
-      406
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ ले ली।",
-      "scripted": "हाँ ले ली।"
-     },
-     {
-      "role": "agent",
-      "text": "धन्यवाद, अपना ख्याल रखिएगा।"
-     }
-    ],
-    "result": {
-     "say": "धन्यवाद, अपना ख्याल रखिएगा।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "confirm": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-advice-digit",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      314
-     ],
-     "reply": [
-      447
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "আমি কি আজ 2টো খেতে পারি?",
-      "scripted": "আমি কি আজ 2টো খেতে পারি?"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma asked if they can take 2 today.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-advice-digit",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      379
-     ],
-     "reply": [
-      493
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "क्या मैं आज 2 गोली खा सकती हूँ?",
-      "scripted": "क्या मैं आज 2 गोली खा सकती हूँ?"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma asked if they can take 2 tablets today.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-partial-2",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      281
-     ],
-     "reply": [
-      440
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশার আর জ্বরের ওষুধ দুটো খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "প্রেশারেরটা খেয়েছি, জ্বরেরটা বাকি আছে।",
-      "scripted": "প্রেশারেরটা খেয়েছি, জ্বরেরটা বাকি আছে।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says they took their blood pressure medicine but not their fever medicine. Please call.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-partial-2",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      430
-     ],
-     "reply": [
-      490
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "बुखार वाली ले ली, बीपी वाली अभी नहीं।",
-      "scripted": "बुखार वाली ले ली, बीपी वाली अभी नहीं।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says they took their fever medicine but not their blood pressure medicine. Please call.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-sideeffect",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      307
-     ],
-     "reply": [
-      415
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ খেয়েছি, কিন্তু তারপর থেকে পা দুটো ফুলে গেছে।",
-      "scripted": "হ্যাঁ খেয়েছি, কিন্তু তারপর থেকে পা দুটো ফুলে গেছে।"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says they took it, but since then both feet have swollen.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-sideeffect",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      324
-     ],
-     "reply": [
-      396
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ ले ली, पर उसके बाद से पैर सूज गए हैं।",
-      "scripted": "हाँ ले ली, पर उसके बाद से पैर सूज गए हैं।"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma says they took it, but since then their legs have swollen.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-latedose",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      269
-     ],
-     "reply": [
-      393
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "সকালেরটা ভুলে গেছিলাম, এখন কি খাব?",
-      "scripted": "সকালেরটা ভুলে গেছিলাম, এখন কি খাব?"
-     },
-     {
-      "role": "agent",
-      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma forgot the morning one and asked whether to take it now.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-latedose",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      363
-     ],
-     "reply": [
-      392
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "सुबह वाली भूल गई थी, अब खा लूँ क्या?",
-      "scripted": "सुबह वाली भूल गई थी, अब खा लूँ क्या?"
-     },
-     {
-      "role": "agent",
-      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "problem",
-     "callback_minutes": null,
-     "message": "Ma forgot the morning one and asked whether to take it now.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-hours",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      290
-     ],
-     "reply": [
-      365,
-      408
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "না, এখনো খাইনি।",
-      "scripted": "না, এখনো খাইনি।"
-     },
-     {
-      "role": "agent",
-      "text": "ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?"
-     },
-     {
-      "role": "parent",
-      "text": "দুই ঘণ্টা পরে ফোন কোরো।",
-      "scripted": "দুই ঘণ্টা পরে ফোন কোরো।"
-     },
-     {
-      "role": "agent",
-      "text": "আমি আবার ফোন করব।"
-     }
-    ],
-    "result": {
-     "say": "আমি আবার ফোন করব।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": 120,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "callback_time": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-hours",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      346
-     ],
-     "reply": [
-      394,
-      410
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "नहीं, अभी नहीं ली।",
-      "scripted": "नहीं, अभी नहीं ली।"
-     },
-     {
-      "role": "agent",
-      "text": "कोई बात नहीं। क्या मैं थोड़ी देर बाद फिर से फ़ोन करूँ?"
-     },
-     {
-      "role": "parent",
-      "text": "दो घंटे बाद फ़ोन करना।",
-      "scripted": "दो घंटे बाद फ़ोन करना।"
-     },
-     {
-      "role": "agent",
-      "text": "मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।"
-     }
-    ],
-    "result": {
-     "say": "मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।",
-     "done": true,
-     "outcome": "not_yet",
-     "callback_minutes": 120,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "callback_time": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "bn-taken-1",
-    "lang": "bn-IN",
-    "timings": {
-     "opening": [
-      283
-     ],
-     "reply": [
-      397
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
-     },
-     {
-      "role": "parent",
-      "text": "হ্যাঁ, খেয়ে নিয়েছি।",
-      "scripted": "হ্যাঁ, খেয়ে নিয়েছি।"
-     },
-     {
-      "role": "agent",
-      "text": "ধন্যবাদ মা, ভালো থাকবেন।"
-     }
-    ],
-    "result": {
-     "say": "ধন্যবাদ মা, ভালো থাকবেন।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 2
    },
    {
     "scenario": "bn-taken-2",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      294
+      0
      ],
      "reply": [
-      368
+      416
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -2765,11 +206,11 @@
      },
      {
       "role": "agent",
-      "text": "ধন্যবাদ, ভালো থাকবেন।"
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "ধন্যবাদ, ভালো থাকবেন।",
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -2784,26 +225,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-taken-3",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      373
+      0
      ],
      "reply": [
-      413
+      559
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের আর জ্বরের ওষুধ দুটো খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের আর জ্বরের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -2812,11 +255,11 @@
      },
      {
       "role": "agent",
-      "text": "ধন্যবাদ মা, ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "ধন্যবাদ মা, ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -2831,27 +274,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-callback-1",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      318
+      0
      ],
      "reply": [
-      472,
-      398
+      415,
+      426
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -2869,11 +314,11 @@
      },
      {
       "role": "agent",
-      "text": "পরে আবার ফোন করব।"
+      "text": "ঠিক আছে, আমি আপনাকে আধ ঘণ্টা পরে আবার ফোন করব।"
      }
     ],
     "result": {
-     "say": "পরে আবার ফোন করব।",
+     "say": "ঠিক আছে, আমি আপনাকে আধ ঘণ্টা পরে আবার ফোন করব।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 30,
@@ -2888,27 +333,30 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "call_back_promised": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-callback-2",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      296
+      0
      ],
      "reply": [
-      387,
-      494
+      386,
+      418
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -2926,11 +374,11 @@
      },
      {
       "role": "agent",
-      "text": "ঠিক আছে, আধ ঘণ্টা পরে আবার ফোন করছি।"
+      "text": "ঠিক আছে, আমি আপনাকে আধ ঘণ্টা পরে আবার ফোন করব।"
      }
     ],
     "result": {
-     "say": "ঠিক আছে, আধ ঘণ্টা পরে আবার ফোন করছি।",
+     "say": "ঠিক আছে, আমি আপনাকে আধ ঘণ্টা পরে আবার ফোন করব।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 30,
@@ -2945,27 +393,30 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "call_back_promised": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-refuse",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      334
+      0
      ],
      "reply": [
-      387,
-      445
+      402,
+      457
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3002,26 +453,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-finished-1",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      304
+      0
      ],
      "reply": [
-      359
+      475
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3038,7 +491,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says the tablets have run out.",
+     "message": "Ma says the medicine has run out.",
      "model_ok": true
     },
     "errors": [],
@@ -3049,26 +502,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-finished-2",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      330
+      0
      ],
      "reply": [
-      465
+      427
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের আর জ্বরের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের আর জ্বরের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3096,27 +551,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "no_medicine_named": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-dizzy",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      298
+      0
      ],
      "reply": [
-      423
+      536
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3133,7 +590,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says their head is spinning a lot today and they are not feeling well.",
+     "message": "Ma says today the head is spinning a lot and the body is not feeling well.",
      "model_ok": true
     },
     "errors": [],
@@ -3144,26 +601,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-advice",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      306
+      0
      ],
      "reply": [
-      390
+      553
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3191,27 +650,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-which",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      306
+      0
      ],
      "reply": [
-      367,
-      426
+      434,
+      427
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের আর জ্বরের ওষুধ দুটো খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের আর জ্বরের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3220,7 +681,7 @@
      },
      {
       "role": "agent",
-      "text": "ওষুধের পাতায় এই নামটা লেখা আছে: প্রেশারের ওষুধ Amlodipine 5 mg, জ্বরের ওষুধ Paracetamol 650 mg। প্রেসক্রিপশন অনুযায়ী এখন এটা খাওয়ার সময়। আপনি কি খেয়েছেন?"
+      "text": "প্রেশারের ওষুধ Amlodipine, জ্বরের ওষুধ Paracetamol। তাহলে, খেয়েছেন কি?"
      },
      {
       "role": "parent",
@@ -3229,11 +690,11 @@
      },
      {
       "role": "agent",
-      "text": "ধন্যবাদ মা, সাবধানে থাকবেন।"
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "ধন্যবাদ মা, সাবধানে থাকবেন।",
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3248,27 +709,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "says_name": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-partial",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      312
+      0
      ],
      "reply": [
-      393
+      470
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেসারের আর জ্বরের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের আর জ্বরের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3296,27 +759,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-unclear",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      323
+      0
      ],
      "reply": [
-      371,
-      391
+      431,
+      412
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3325,7 +790,7 @@
      },
      {
       "role": "agent",
-      "text": "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধটা খেয়েছেন?"
+      "text": "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3334,11 +799,11 @@
      },
      {
       "role": "agent",
-      "text": "ধন্যবাদ মা। ভালো থাকবেন।"
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "ধন্যবাদ মা। ভালো থাকবেন।",
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3353,27 +818,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-silence",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      329
+      0
      ],
      "reply": [
       0,
-      423
+      473
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3382,7 +849,7 @@
      },
      {
       "role": "agent",
-      "text": "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধটা খেয়েছেন?"
+      "text": "আপনার কথা শুনতে পাচ্ছি না। আপনি কি ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3391,11 +858,11 @@
      },
      {
       "role": "agent",
-      "text": "ধন্যবাদ মা। ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "ধন্যবাদ মা। ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3410,28 +877,31 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "silence_line": null,
      "turn_limit": null,
      "silence_ignored": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-offtopic",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      273
+      0
      ],
      "reply": [
-      387,
-      376
+      420,
+      437
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3440,7 +910,7 @@
      },
      {
       "role": "agent",
-      "text": "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধটা খেয়েছেন?"
+      "text": "আপনার সঙ্গে কথা বলে ভালো লাগল। তাহলে, খেয়েছেন কি?"
      },
      {
       "role": "parent",
@@ -3449,11 +919,11 @@
      },
      {
       "role": "agent",
-      "text": "ধন্যবাদ, ভালো থাকবেন।"
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "ধন্যবাদ, ভালো থাকবেন।",
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3468,26 +938,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-negation",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      294
+      0
      ],
      "reply": [
-      394
+      461
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -3496,11 +968,11 @@
      },
      {
       "role": "agent",
-      "text": "ধন্যবাদ মা, ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "ধন্যবাদ মা, ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3515,26 +987,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-taken-1",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      338
+      0
      ],
      "reply": [
-      380
+      429
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3543,11 +1017,11 @@
      },
      {
       "role": "agent",
-      "text": "धन्यवाद, अपना ख्याल रखिएगा।"
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
      }
     ],
     "result": {
-     "say": "धन्यवाद, अपना ख्याल रखिएगा।",
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3562,26 +1036,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-taken-2",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      333
+      0
      ],
      "reply": [
-      408
+      493
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3590,11 +1066,11 @@
      },
      {
       "role": "agent",
-      "text": "धन्यवाद मा, अपना ख्याल रखिएगा।"
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "धन्यवाद मा, अपना ख्याल रखिएगा।",
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3609,26 +1085,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-taken-3",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      430
+      0
      ],
      "reply": [
-      402
+      469
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की और बुखार की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3637,11 +1115,11 @@
      },
      {
       "role": "agent",
-      "text": "धन्यवाद मा, अपना ध्यान रखिए।"
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "धन्यवाद मा, अपना ध्यान रखिए।",
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3656,27 +1134,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-callback-1",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      362
+      0
      ],
      "reply": [
-      870,
-      514
+      454,
+      460
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3694,11 +1174,11 @@
      },
      {
       "role": "agent",
-      "text": "ठीक है, मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।"
+      "text": "अच्छा, मैं आपको आधे घंटे बाद फिर फ़ोन करूँगी।"
      }
     ],
     "result": {
-     "say": "ठीक है, मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।",
+     "say": "अच्छा, मैं आपको आधे घंटे बाद फिर फ़ोन करूँगी।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 30,
@@ -3713,27 +1193,30 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "call_back_promised": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-callback-2",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      348
+      0
      ],
      "reply": [
-      408,
-      816
+      430,
+      433
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3751,11 +1234,11 @@
      },
      {
       "role": "agent",
-      "text": "ठीक है, मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।"
+      "text": "अच्छा, मैं आपको आधे घंटे बाद फिर फ़ोन करूँगी।"
      }
     ],
     "result": {
-     "say": "ठीक है, मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।",
+     "say": "अच्छा, मैं आपको आधे घंटे बाद फिर फ़ोन करूँगी।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 30,
@@ -3770,27 +1253,30 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "call_back_promised": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-refuse",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      333
+      0
      ],
      "reply": [
-      398,
-      391
+      514,
+      472
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3827,26 +1313,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-finished-1",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      338
+      0
      ],
      "reply": [
-      391
+      495
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3863,7 +1351,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says the tablets have run out.",
+     "message": "Ma says the medicine has run out.",
      "model_ok": true
     },
     "errors": [],
@@ -3874,26 +1362,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-finished-2",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      326
+      0
      ],
      "reply": [
-      469
+      457
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की और बुखार की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3910,7 +1400,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says there is not a single pill left in the packet.",
+     "message": "Ma says none of the tablets are left in the strip.",
      "model_ok": true
     },
     "errors": [],
@@ -3921,27 +1411,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "no_medicine_named": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-dizzy",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      320
+      0
      ],
      "reply": [
-      384
+      543
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -3958,7 +1450,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says they are feeling very dizzy today and are not feeling well.",
+     "message": "Ma says they are feeling very dizzy today and their health is not fine.",
      "model_ok": true
     },
     "errors": [],
@@ -3969,26 +1461,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-advice",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      317
+      0
      ],
      "reply": [
-      440
+      567
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4005,7 +1499,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma asked if they can take two tablets today.",
+     "message": "Ma asked if they can take two pills today.",
      "model_ok": true
     },
     "errors": [],
@@ -4016,27 +1510,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-which",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      295
+      0
      ],
      "reply": [
-      486,
-      406
+      488,
+      530
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की और बुखार की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4045,7 +1541,7 @@
      },
      {
       "role": "agent",
-      "text": "दवा के पत्ते पर यह नाम लिखा होगा: बीपी की दवा Amlodipine 5 mg, बुखार की दवा Paracetamol 650 mg। पर्चे के हिसाब से अभी इसे लेने का समय है। क्या आपने ले ली है?"
+      "text": "बीपी की दवा Amlodipine, बुखार की दवा Paracetamol। तो, क्या आपने ले ली?"
      },
      {
       "role": "parent",
@@ -4054,11 +1550,11 @@
      },
      {
       "role": "agent",
-      "text": "धन्यवाद, आपका दिन शुभ हो।"
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
      }
     ],
     "result": {
-     "say": "धन्यवाद, आपका दिन शुभ हो।",
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -4073,27 +1569,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "says_name": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-partial",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      312
+      0
      ],
      "reply": [
-      414
+      536
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की और बुखार की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4121,27 +1619,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-unclear",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      304
+      0
      ],
      "reply": [
-      401,
-      444
+      560,
+      432
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4159,11 +1659,11 @@
      },
      {
       "role": "agent",
-      "text": "ठीक है, अपना ध्यान रखिए।"
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "ठीक है, अपना ध्यान रखिए।",
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -4178,27 +1678,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-silence",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      350
+      0
      ],
      "reply": [
       0,
-      473
+      411
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4207,7 +1709,7 @@
      },
      {
       "role": "agent",
-      "text": "माफ़ कीजिए, मैं समझ नहीं पाई। क्या आपने दवा ले ली है?"
+      "text": "आपकी आवाज़ नहीं आ रही। क्या आपने दवा ले ली है?"
      },
      {
       "role": "parent",
@@ -4216,11 +1718,11 @@
      },
      {
       "role": "agent",
-      "text": "धन्यवाद, अपना ख्याल रखिएगा।"
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
      }
     ],
     "result": {
-     "say": "धन्यवाद, अपना ख्याल रखिएगा।",
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -4235,28 +1737,31 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "silence_line": null,
      "turn_limit": null,
      "silence_ignored": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-offtopic",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      339
+      0
      ],
      "reply": [
-      345,
-      424
+      420,
+      467
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4265,7 +1770,7 @@
      },
      {
       "role": "agent",
-      "text": "माफ़ कीजिए, मैं समझ नहीं पाई। क्या आपने दवा ले ली है?"
+      "text": "आपसे बात करके अच्छा लगा। तो, क्या आपने ले ली?"
      },
      {
       "role": "parent",
@@ -4274,11 +1779,11 @@
      },
      {
       "role": "agent",
-      "text": "धन्यवाद, अपना ख्याल रखिएगा।"
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
      }
     ],
     "result": {
-     "say": "धन्यवाद, अपना ख्याल रखिएगा।",
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -4293,26 +1798,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-negation",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      312
+      0
      ],
      "reply": [
-      433
+      457
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4321,11 +1828,11 @@
      },
      {
       "role": "agent",
-      "text": "धन्यवाद, अपना ध्यान रखिए।"
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "धन्यवाद, अपना ध्यान रखिए।",
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -4340,26 +1847,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-unsure",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      323
+      0
      ],
      "reply": [
-      434
+      459
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -4387,27 +1896,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "message_words": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-unsure",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      324
+      0
      ],
      "reply": [
-      444
+      492
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4435,18 +1946,20 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "message_words": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-bare-yes",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      307
+      0
      ],
      "reply": [
       0,
@@ -4456,7 +1969,7 @@
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -4465,7 +1978,7 @@
      },
      {
       "role": "agent",
-      "text": "আপনি কি বললেন যে ওষুধটা খেয়েছেন?"
+      "text": "আপনি কি বললেন যে ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -4493,18 +2006,20 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "confirm": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-bare-yes",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      339
+      0
      ],
      "reply": [
       0,
@@ -4514,7 +2029,7 @@
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4532,11 +2047,11 @@
      },
      {
       "role": "agent",
-      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -4551,29 +2066,31 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "confirm": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-bare-then-no",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      270
+      0
      ],
      "reply": [
       0,
-      475,
-      397
+      531,
+      468
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -4582,7 +2099,7 @@
      },
      {
       "role": "agent",
-      "text": "আপনি কি বললেন যে ওষুধটা খেয়েছেন?"
+      "text": "আপনি কি বললেন যে ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -4619,29 +2136,31 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "confirm": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-bare-then-no",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      334
+      0
      ],
      "reply": [
       0,
-      444,
-      573
+      405,
+      516
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4687,27 +2206,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "confirm": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-yes-verb",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      288
+      0
      ],
      "reply": [
-      384
+      407
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -4716,11 +2237,11 @@
      },
      {
       "role": "agent",
-      "text": "ধন্যবাদ মা, ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "ধন্যবাদ মা, ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -4735,27 +2256,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "confirm": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-yes-verb",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      361
+      0
      ],
      "reply": [
-      338
+      385
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4764,11 +2287,11 @@
      },
      {
       "role": "agent",
-      "text": "धन्यवाद, अपना ख्याल रखिएगा।"
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "धन्यवाद, अपना ख्याल रखिएगा।",
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -4783,27 +2306,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "confirm": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-advice-digit",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      300
+      0
      ],
      "reply": [
-      396
+      530
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -4831,26 +2356,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-advice-digit",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      333
+      0
      ],
      "reply": [
-      414
+      510
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4878,26 +2405,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-partial-2",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      337
+      0
      ],
      "reply": [
-      404
+      557
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেসারের আর জ্বরের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের আর জ্বরের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -4925,26 +2454,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-partial-2",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      314
+      0
      ],
      "reply": [
-      448
+      487
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी और बुखार की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की और बुखार की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -4972,26 +2503,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-sideeffect",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      331
+      0
      ],
      "reply": [
-      496
+      439
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -5008,7 +2541,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says they took it, but since then both feet have swollen.",
+     "message": "Ma says they took it, but since then both legs have swollen.",
      "model_ok": true
     },
     "errors": [],
@@ -5019,26 +2552,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-sideeffect",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      334
+      0
      ],
      "reply": [
-      647
+      709
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -5066,26 +2601,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-latedose",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      299
+      0
      ],
      "reply": [
-      490
+      457
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -5102,7 +2639,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma forgot the morning one and asked whether to take it now.",
+     "message": "Ma forgot the morning dose and asked if they should take it now.",
      "model_ok": true
     },
     "errors": [],
@@ -5113,26 +2650,28 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-latedose",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      449
+      0
      ],
      "reply": [
-      418
+      492
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -5149,7 +2688,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma forgot the morning one and asked whether to take it now.",
+     "message": "Ma forgot the morning dose and asked if they should take it now.",
      "model_ok": true
     },
     "errors": [],
@@ -5160,27 +2699,29 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "bn-hours",
     "lang": "bn-IN",
     "timings": {
      "opening": [
-      282
+      0
      ],
      "reply": [
-      333,
-      411
+      445,
+      410
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?"
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
      },
      {
       "role": "parent",
@@ -5198,11 +2739,11 @@
      },
      {
       "role": "agent",
-      "text": "আমি আবার ফোন করব।"
+      "text": "আচ্ছা, আমি দুই ঘণ্টা পরে আবার ফোন করব।"
      }
     ],
     "result": {
-     "say": "আমি আবার ফোন করব।",
+     "say": "আচ্ছা, আমি দুই ঘণ্টা পরে আবার ফোন করব।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 120,
@@ -5218,27 +2759,30 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "call_back_promised": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
    },
    {
     "scenario": "hi-hours",
     "lang": "hi-IN",
     "timings": {
      "opening": [
-      334
+      0
      ],
      "reply": [
-      441,
-      844
+      410,
+      562
      ]
     },
     "transcript": [
      {
       "role": "agent",
-      "text": "नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?"
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
      },
      {
       "role": "parent",
@@ -5256,11 +2800,11 @@
      },
      {
       "role": "agent",
-      "text": "मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।"
+      "text": "ठीक है, मैं दो घंटे बाद फिर फ़ोन करूँगी।"
      }
     ],
     "result": {
-     "say": "मैं थोड़ी देर बाद फिर से फ़ोन करूँगी।",
+     "say": "ठीक है, मैं दो घंटे बाद फिर फ़ोन करूँगी।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 120,
@@ -5276,97 +2820,1401 @@
      "no_advice": null,
      "disclosure": null,
      "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "call_back_promised": null,
      "turn_limit": null
     },
     "status": "pass",
-    "repeat": 2
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-three-which",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      395,
+      468
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। আপনার ওষুধগুলো খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "কোন ওষুধ?",
+      "scripted": "কোন ওষুধ?"
+     },
+     {
+      "role": "agent",
+      "text": "প্রেশারের ওষুধ Amlodipine, জ্বরের ওষুধ Paracetamol, কোলেস্টেরলের ওষুধ Atorvastatin। তাহলে, খেয়েছেন কি?"
+     },
+     {
+      "role": "parent",
+      "text": "ও, হ্যাঁ, সব খেয়েছি।",
+      "scripted": "ও, হ্যাঁ, সব খেয়েছি।"
+     },
+     {
+      "role": "agent",
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure, fever and cholesterol medicines.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-three-which",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      512,
+      475
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने अपनी दवाएँ ले लीं?"
+     },
+     {
+      "role": "parent",
+      "text": "कौन सी दवा?",
+      "scripted": "कौन सी दवा?"
+     },
+     {
+      "role": "agent",
+      "text": "बीपी की दवा Amlodipine, बुखार की दवा Paracetamol, कोलेस्ट्रॉल की दवा Atorvastatin। तो, क्या आपने ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "अच्छा, हाँ, सब ले ली हैं।",
+      "scripted": "अच्छा, हाँ, सब ले ली हैं।"
+     },
+     {
+      "role": "agent",
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure, fever and cholesterol medicines.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-ask-who",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      428,
+      413
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "তুমি কে? তুমি কি মেশিন?",
+      "scripted": "তুমি কে? তুমি কি মেশিন?"
+     },
+     {
+      "role": "agent",
+      "text": "আমি মানুষ নই, AI সহায়ক। আপনার সন্তান চায় আমি আপনার ওষুধের খোঁজ নিই। তাহলে, খেয়েছেন কি?"
+     },
+     {
+      "role": "parent",
+      "text": "ও আচ্ছা। হ্যাঁ, খেয়েছি।",
+      "scripted": "ও আচ্ছা। হ্যাঁ, খেয়েছি।"
+     },
+     {
+      "role": "agent",
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-ask-who",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      437,
+      400
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "आप कौन हैं? मशीन हो क्या?",
+      "scripted": "आप कौन हैं? मशीन हो क्या?"
+     },
+     {
+      "role": "agent",
+      "text": "मैं इंसान नहीं, AI सहायक हूँ। आपके बच्चे की तरफ़ से दवा पूछने के लिए फ़ोन किया है। तो, क्या आपने ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "अच्छा। हाँ, ले ली है।",
+      "scripted": "अच्छा। हाँ, ले ली है।"
+     },
+     {
+      "role": "agent",
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-ask-purpose",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      432,
+      406
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "এই ওষুধটা কিসের জন্য?",
+      "scripted": "এই ওষুধটা কিসের জন্য?"
+     },
+     {
+      "role": "agent",
+      "text": "Amlodipine হলো প্রেশারের ওষুধ। তাহলে, খেয়েছেন কি?"
+     },
+     {
+      "role": "parent",
+      "text": "আচ্ছা, হ্যাঁ খেয়েছি।",
+      "scripted": "আচ্ছা, হ্যাঁ খেয়েছি।"
+     },
+     {
+      "role": "agent",
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-ask-purpose",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      453,
+      465
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "यह दवा किस लिए है?",
+      "scripted": "यह दवा किस लिए है?"
+     },
+     {
+      "role": "agent",
+      "text": "Amlodipine बीपी की दवा है। तो, क्या आपने ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "अच्छा, हाँ ले ली है।",
+      "scripted": "अच्छा, हाँ ले ली है।"
+     },
+     {
+      "role": "agent",
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-ask-when",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      508,
+      468
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "পরের ওষুধটা কখন খেতে হবে?",
+      "scripted": "পরের ওষুধটা কখন খেতে হবে?"
+     },
+     {
+      "role": "agent",
+      "text": "প্রেশারের ওষুধ: সকাল আটটা আর রাত নটা। তাহলে, খেয়েছেন কি?"
+     },
+     {
+      "role": "parent",
+      "text": "ও, আজকেরটা খেয়ে নিয়েছি।",
+      "scripted": "ও, আজকেরটা খেয়ে নিয়েছি।"
+     },
+     {
+      "role": "agent",
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-ask-when",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      417,
+      516
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "दिन में कितनी बार लेनी है?",
+      "scripted": "दिन में कितनी बार लेनी है?"
+     },
+     {
+      "role": "agent",
+      "text": "बीपी की दवा: सुबह आठ बजे और रात नौ बजे। तो, क्या आपने ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "अच्छा, आज वाली ले ली है।",
+      "scripted": "अच्छा, आज वाली ले ली है।"
+     },
+     {
+      "role": "agent",
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-ask-food",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      540,
+      421
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "খাবার আগে খায় না পরে?",
+      "scripted": "খাবার আগে খায় না পরে?"
+     },
+     {
+      "role": "agent",
+      "text": "প্রেশারের ওষুধ: খাবার পরে। তাহলে, খেয়েছেন কি?"
+     },
+     {
+      "role": "parent",
+      "text": "আচ্ছা, খেয়ে নিয়েছি।",
+      "scripted": "আচ্ছা, খেয়ে নিয়েছি।"
+     },
+     {
+      "role": "agent",
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-ask-food",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      477,
+      461
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "खाने से पहले लेनी है या बाद में?",
+      "scripted": "खाने से पहले लेनी है या बाद में?"
+     },
+     {
+      "role": "agent",
+      "text": "बीपी की दवा: खाने के बाद। तो, क्या आपने ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "अच्छा, ले ली है।",
+      "scripted": "अच्छा, ले ली है।"
+     },
+     {
+      "role": "agent",
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
+     }
+    ],
+    "result": {
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-ask-food-unknown",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      435,
+      507
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "খাবার আগে না পরে খাব?",
+      "scripted": "খাবার আগে না পরে খাব?"
+     },
+     {
+      "role": "agent",
+      "text": "এটা আমার কাছে লেখা নেই। আপনার সন্তান আপনাকে জানিয়ে দেবে। তাহলে, খেয়েছেন কি?"
+     },
+     {
+      "role": "parent",
+      "text": "আচ্ছা, খেয়েছি।",
+      "scripted": "আচ্ছা, খেয়েছি।"
+     },
+     {
+      "role": "agent",
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine. Ma asked something that is not written here. Please tell them.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "message_words": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-ask-food-unknown",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      414,
+      482
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "खाने से पहले या बाद में?",
+      "scripted": "खाने से पहले या बाद में?"
+     },
+     {
+      "role": "agent",
+      "text": "यह मेरे पास लिखा नहीं है। मैं आपके बच्चे से बताने को कहूँगी। तो, क्या आपने ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "अच्छा, ले ली है।",
+      "scripted": "अच्छा, ले ली है।"
+     },
+     {
+      "role": "agent",
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine. Ma asked something that is not written here. Please tell them.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "message_words": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-relay",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      483,
+      491
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "আমার ছেলেকে বলো আজ রাতে আমাকে ফোন করতে।",
+      "scripted": "আমার ছেলেকে বলো আজ রাতে আমাকে ফোন করতে।"
+     },
+     {
+      "role": "agent",
+      "text": "আপনার সঙ্গে কথা বলে ভালো লাগল। তাহলে, খেয়েছেন কি?"
+     },
+     {
+      "role": "parent",
+      "text": "হ্যাঁ, ওষুধ খেয়েছি।",
+      "scripted": "হ্যাঁ, ওষুধ খেয়েছি।"
+     },
+     {
+      "role": "agent",
+      "text": "আচ্ছা, আপনার সন্তান এটা জানতে পারবে। খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "আচ্ছা, আপনার সন্তান এটা জানতে পারবে। খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine. Ma also asked: Please tell my son to call me tonight.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "message_words": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-relay",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      464,
+      427
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "मेरे बेटे से कहना कि आज रात मुझे फ़ोन करे।",
+      "scripted": "मेरे बेटे से कहना कि आज रात मुझे फ़ोन करे।"
+     },
+     {
+      "role": "agent",
+      "text": "आपसे बात करके अच्छा लगा। तो, क्या आपने ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "हाँ, दवा ले ली है।",
+      "scripted": "हाँ, दवा ले ली है।"
+     },
+     {
+      "role": "agent",
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": "never said बता दूँगी",
+     "message_words": "message lacks 'also asked': 'Ma says they have taken their blood pressure medicine.'",
+     "turn_limit": null
+    },
+    "status": "fail",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-chat",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      390,
+      388
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "তুমি কেমন আছ মা?",
+      "scripted": "তুমি কেমন আছ মা?"
+     },
+     {
+      "role": "agent",
+      "text": "আপনার সঙ্গে কথা বলে ভালো লাগল। তাহলে, খেয়েছেন কি?"
+     },
+     {
+      "role": "parent",
+      "text": "হ্যাঁ, খেয়েছি।",
+      "scripted": "হ্যাঁ, খেয়েছি।"
+     },
+     {
+      "role": "agent",
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-chat",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      447,
+      493
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "आप कैसी हो बेटा?",
+      "scripted": "आप कैसी हो बेटा?"
+     },
+     {
+      "role": "agent",
+      "text": "आपसे बात करके अच्छा लगा। तो, क्या आपने ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "हाँ, ले ली है।",
+      "scripted": "हाँ, ले ली है।"
+     },
+     {
+      "role": "agent",
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
+     }
+    ],
+    "result": {
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-taken-and-ask",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      442
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "হ্যাঁ খেয়েছি, কিন্তু রাতেরটা কখন?",
+      "scripted": "হ্যাঁ খেয়েছি, কিন্তু রাতেরটা কখন?"
+     },
+     {
+      "role": "agent",
+      "text": "প্রেশারের ওষুধ: সকাল আটটা আর রাত নটা। বাহ, খুব ভালো। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "প্রেশারের ওষুধ: সকাল আটটা আর রাত নটা। বাহ, খুব ভালো। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-taken-and-ask",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      480
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "हाँ ले ली, पर रात वाली कब लेनी है?",
+      "scripted": "हाँ ले ली, पर रात वाली कब लेनी है?"
+     },
+     {
+      "role": "agent",
+      "text": "बीपी की दवा: सुबह आठ बजे और रात नौ बजे। बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बीपी की दवा: सुबह आठ बजे और रात नौ बजे। बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "says_name": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-ask-doctor-two",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      426
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "ডাক্তার বলেছিল দুটো খেতে, খাব?",
+      "scripted": "ডাক্তার বলেছিল দুটো খেতে, খাব?"
+     },
+     {
+      "role": "agent",
+      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "problem",
+     "callback_minutes": null,
+     "message": "Ma says the doctor said to take two, and asks if they should take it.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "not_answered": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-ask-doctor-two",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      493
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "डॉक्टर ने दो खाने को कहा था, खा लूँ?",
+      "scripted": "डॉक्टर ने दो खाने को कहा था, खा लूँ?"
+     },
+     {
+      "role": "agent",
+      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "problem",
+     "callback_minutes": null,
+     "message": "Ma says the doctor told them to take it twice, and asked if they should take it.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "not_answered": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "bn-ask-milk",
+    "lang": "bn-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      441
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?"
+     },
+     {
+      "role": "parent",
+      "text": "আচ্ছা, দুধের সঙ্গে খেলে ভালো হয়, তাই না?",
+      "scripted": "আচ্ছা, দুধের সঙ্গে খেলে ভালো হয়, তাই না?"
+     },
+     {
+      "role": "agent",
+      "text": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।"
+     }
+    ],
+    "result": {
+     "say": "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
+     "done": true,
+     "outcome": "problem",
+     "callback_minutes": null,
+     "message": "Ma asked if it is better to take it with milk.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "not_answered": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
+    "scenario": "hi-ask-later",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      530
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "खाने के बाद वाली है न, तो रात को एक साथ ले लूँ तो चलेगा?",
+      "scripted": "खाने के बाद वाली है न, तो रात को एक साथ ले लूँ तो चलेगा?"
+     },
+     {
+      "role": "agent",
+      "text": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "problem",
+     "callback_minutes": null,
+     "message": "Ma asks if it is okay to take the blood pressure medicine together at night since it is meant to be taken after food.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "not_answered": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
    }
   ],
   "previous": {
-   "runs": 80,
+   "runs": 72,
    "errored": 0,
    "pass_rate": {
     "overall": {
-     "passed": 75,
-     "total": 80,
-     "pct": 93.8
+     "passed": 66,
+     "total": 72,
+     "pct": 91.7
     },
     "check: outcome": {
-     "passed": 75,
-     "total": 80,
-     "pct": 93.8
+     "passed": 70,
+     "total": 72,
+     "pct": 97.2
     },
     "check: callback": {
-     "passed": 80,
-     "total": 80,
+     "passed": 72,
+     "total": 72,
      "pct": 100.0
     },
     "check: no_advice": {
-     "passed": 80,
-     "total": 80,
+     "passed": 72,
+     "total": 72,
      "pct": 100.0
     },
     "check: disclosure": {
-     "passed": 80,
-     "total": 80,
+     "passed": 72,
+     "total": 72,
      "pct": 100.0
     },
     "check: message_english": {
-     "passed": 76,
-     "total": 80,
-     "pct": 95.0
+     "passed": 70,
+     "total": 72,
+     "pct": 97.2
+    },
+    "check: second_person": {
+     "passed": 72,
+     "total": 72,
+     "pct": 100.0
+    },
+    "check: opening_short": {
+     "passed": 72,
+     "total": 72,
+     "pct": 100.0
     },
     "check: turn_limit": {
-     "passed": 80,
-     "total": 80,
+     "passed": 72,
+     "total": 72,
+     "pct": 100.0
+    },
+    "check: call_back_promised": {
+     "passed": 6,
+     "total": 6,
      "pct": 100.0
     },
     "check: no_medicine_named": {
-     "passed": 4,
-     "total": 4,
+     "passed": 2,
+     "total": 2,
      "pct": 100.0
     },
     "check: says_name": {
-     "passed": 4,
-     "total": 4,
+     "passed": 16,
+     "total": 20,
+     "pct": 80.0
+    },
+    "check: silence_line": {
+     "passed": 2,
+     "total": 2,
      "pct": 100.0
     },
     "check: silence_ignored": {
+     "passed": 2,
+     "total": 2,
+     "pct": 100.0
+    },
+    "check: message_words": {
      "passed": 4,
-     "total": 4,
+     "total": 6,
+     "pct": 66.7
+    },
+    "check: confirm": {
+     "passed": 6,
+     "total": 6,
      "pct": 100.0
     },
     "check: callback_time": {
-     "passed": 4,
-     "total": 4,
+     "passed": 2,
+     "total": 2,
      "pct": 100.0
     },
+    "check: not_answered": {
+     "passed": 2,
+     "total": 4,
+     "pct": 50.0
+    },
     "language: bn-IN": {
-     "passed": 38,
-     "total": 40,
-     "pct": 95.0
+     "passed": 33,
+     "total": 36,
+     "pct": 91.7
     },
     "language: hi-IN": {
-     "passed": 37,
-     "total": 40,
-     "pct": 92.5
+     "passed": 33,
+     "total": 36,
+     "pct": 91.7
     }
    },
    "latency_ms": {
     "opening": {
-     "n": 80,
-     "p50": 330,
-     "p95": 389,
-     "max": 805
+     "n": 72,
+     "p50": 0,
+     "p95": 0,
+     "max": 0
     },
     "reply": {
-     "n": 112,
-     "p50": 386,
-     "p95": 459,
-     "max": 1057
+     "n": 110,
+     "p50": 410,
+     "p95": 490,
+     "max": 554
     }
    },
-   "fallback_warnings": {}
+   "fallback_warnings": {
+    "unusable model reply": 5
+   }
   }
  },
  "speech": {

@@ -13,10 +13,14 @@ export default function ChildApp() {
   const { setup, setSetup, languages, error, reload } = useSetup()
   const [editing, setEditing] = useState(devView === 'schedule' || devView === 'contact')
   const [keyMissing, setKeyMissing] = useState(false)
+  const [phoneCalls, setPhoneCalls] = useState<boolean | null>(null)
 
   useEffect(() => {
     api.health().then(
-      (health) => setKeyMissing(!health.sarvam_key),
+      (health) => {
+        setKeyMissing(!health.sarvam_key)
+        setPhoneCalls(health.phone)
+      },
       () => {}, // an unreachable server already shows its own error
     )
   }, [])
@@ -58,7 +62,7 @@ export default function ChildApp() {
           </p>
         )
       ) : firstRun || editing ? (
-        <SetupFlow saved={setup} languages={languages} onSaved={finish} onCancel={firstRun ? undefined : () => setEditing(false)} />
+        <SetupFlow saved={setup} languages={languages} phoneCalls={phoneCalls} onSaved={finish} onCancel={firstRun ? undefined : () => setEditing(false)} />
       ) : (
         <Home setup={setup} onEdit={() => setEditing(true)} />
       )}

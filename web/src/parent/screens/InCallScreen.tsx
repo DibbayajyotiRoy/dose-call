@@ -40,7 +40,7 @@ export default function InCallScreen({ session }: { session: CallSession }) {
         </div>
       </header>
 
-      <p role="status" className={`mt-5 flex items-center gap-3 text-3xl leading-snug font-bold text-balance [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:text-2xl ${tone}`}>
+      <p role="status" className={`mt-5 flex items-center justify-center gap-3 text-3xl leading-snug font-bold text-balance [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:text-2xl ${tone}`}>
         <motion.span
           key={session.state}
           aria-hidden

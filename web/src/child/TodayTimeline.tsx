@@ -4,6 +4,7 @@ import { clock, dateKey, daysAgo } from '../ui/format'
 import { callState, type TagState } from '../ui/callState'
 import OutcomeTag from '../ui/OutcomeTag'
 import CallbackNote from './CallbackNote'
+import PhoneCallTag from './PhoneCallTag'
 
 interface Props {
   setup: Setup
@@ -52,6 +53,7 @@ export default function TodayTimeline({ setup, now, calls, onOpen }: Props) {
                     {byHand && <span className="block text-sm font-semibold text-brand-strong">Called by you</span>}
                     <span className="block truncate text-sm text-muted first-letter:uppercase">{what}</span>
                     {call && <CallbackNote call={call} now={now} />}
+                    {call && <PhoneCallTag channel={call.channel} />}
                   </span>
                   <OutcomeTag state={call ? callState(call) : stateOf(time)} />
                 </>

@@ -227,3 +227,9 @@ def test_english_is_skipped_or_left_out(agent, ring, say, monkeypatch, lang, tra
 def test_a_metrics_failure_never_breaks_a_call(agent, ring, monkeypatch):
     monkeypatch.setattr(metrics.db, "connect", _fail)
     metrics.record(1, 0, "stt", 5)  # does not raise
+
+
+def test_reply_is_given_the_time_and_the_childs_name(agent, ring, say):
+    say(_active(ring))
+    assert agent["seen"]["child_name"] == ""  # the test family has none
+    assert len(agent["seen"]["now"]) == 5 and agent["seen"]["now"][2] == ":"

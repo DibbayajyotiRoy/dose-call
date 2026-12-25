@@ -139,7 +139,7 @@ def test_which_medicine_pairs_each_purpose_with_its_name_and_asks_again(model):
     model({"heard": "which"})
     result = call()
     assert (result["done"], result["outcome"]) == (False, None)
-    assert result["say"] == "প্রেশারের ওষুধ Amlodipine, জ্বরের ওষুধ Paracetamol। আপনি কি খেয়েছেন?"
+    assert result["say"] == "প্রেশারের ওষুধ Amlodipine, জ্বরের ওষুধ Paracetamol। তাহলে, খেয়েছেন কি?"
 
 
 @pytest.mark.parametrize("said", ["", "  ", "..."])
@@ -327,3 +327,253 @@ def test_a_failed_judgement_is_told_apart_from_unclear(model, raw):
     assert call()["model_ok"] is False
     model({"heard": "unclear"})
     assert call()["model_ok"] is True
+
+
+# --- the parent talks back ---------------------------------------------------
+
+TALK = conversation.TALK["bn-IN"]
+TIMED = [
+    {**ITEMS[0], "times": ["08:00", "21:00"], "notes": "after food"},
+    {**ITEMS[1], "times": ["14:30"], "notes": ""},
+]
+UNKNOWN = TALK.unknown.format(child=TALK.child)
+INVENTED = "দুটো খেয়ে নিন"  # what a model might write; it must never be spoken
+
+
+def asked(question: str, heard: str = "question", **extra) -> dict:
+    """A judgement of a parent who asked something, with stray model text that must be ignored."""
+    return {"heard": heard, "question": question, "say": INVENTED, "answer": INVENTED} | extra
+
+
+@pytest.mark.parametrize(
+    ("question", "answer"),
+    [
+        ("which", "প্রেশারের ওষুধ Amlodipine, জ্বরের ওষুধ Paracetamol।"),
+        ("purpose", "Amlodipine হলো প্রেশারের ওষুধ। Paracetamol হলো জ্বরের ওষুধ।"),
+        ("when", "প্রেশারের ওষুধ: সকাল আটটা আর রাত নটা। জ্বরের ওষুধ: দুপুর আড়াইটে।"),
+        ("food", f"প্রেশারের ওষুধ: খাবার পরে। {UNKNOWN}"),
+        ("who", TALK.who.format(child=TALK.child)),
+        ("tell", TALK.tell_ack.format(child=TALK.child)),  # given as the kind of question
+        ("chat", TALK.chat),
+    ],
+)
+def test_a_question_is_answered_from_fixed_lines_then_asked_again(model, question, answer):
+    model(asked(question))
+    result = call(items=TIMED, said="প্রশ্ন")
+    assert result["say"] == f"{answer} {TALK.reask}"
+    assert (result["done"], result["outcome"], result["message"]) == (False, None, None)
+
+
+def test_the_next_time_is_said_first(model):
+    model(asked("when"))
+    say = call(items=TIMED[:1], now="09:15")["say"]
+    assert say.startswith("প্রেশারের ওষুধ: রাত নটা আর সকাল আটটা।")
+
+
+@pytest.mark.parametrize("question", ["when", "food", "purpose"])
+def test_a_fact_nobody_entered_is_left_to_the_child(model, question):
+    items = [{"name": "Zincovit", "dose": "", "purpose": ""}]
+    model(asked(question))
+    assert call(items=items)["say"] == f"{UNKNOWN} {TALK.reask}"
+    model({"heard": "taken", "items": {"1": "taken"}})
+    message = call("opening", f"{UNKNOWN} {TALK.reask}", items=items)["message"]
+    assert "not written here" in message
+
+
+@pytest.mark.parametrize("notes", ["", "for 30 days", "before food at night, after food in the morning"])
+def test_meal_instruction_is_only_what_the_notes_clearly_say(notes):
+    assert conversation._meal("bn-IN", {"notes": notes}) == ""
+
+
+@pytest.mark.parametrize(
+    ("lang", "at", "spoken"),
+    [
+        ("bn-IN", "08:00", "সকাল আটটা"), ("bn-IN", "21:00", "রাত নটা"), ("bn-IN", "08:15", "সকাল সোয়া আটটা"),
+        ("bn-IN", "08:30", "সকাল সাড়ে আটটা"), ("bn-IN", "12:45", "দুপুর পৌনে একটা"),
+        ("bn-IN", "13:30", "দুপুর দেড়টা"), ("bn-IN", "18:05", "সন্ধে ছটা বেজে পাঁচ মিনিট"),
+        ("bn-IN", "00:00", "রাত বারোটা"),
+        ("hi-IN", "08:00", "सुबह आठ बजे"), ("hi-IN", "14:30", "दोपहर ढाई बजे"), ("hi-IN", "20:45", "रात पौने नौ बजे"),
+        ("hi-IN", "13:15", "दोपहर सवा एक बजे"), ("hi-IN", "07:30", "सुबह साढ़े सात बजे"),
+        ("hi-IN", "22:10", "रात दस बजकर दस मिनट"),
+        ("en-IN", "08:00", "eight in the morning"), ("en-IN", "21:30", "nine thirty at night"),
+        ("en-IN", "13:05", "one oh five in the afternoon"), ("en-IN", "18:59", "six fifty nine in the evening"),
+        ("ta-IN", "08:30", "08:30 மணிக்கு"),
+    ],
+)
+def test_times_are_said_in_words(lang, at, spoken):
+    assert conversation._spoken_time(lang, at) == spoken
+
+
+@pytest.mark.parametrize("lang", config.LANGUAGES)
+def test_every_time_and_talk_line_formats(lang):
+    for hour in range(24):
+        for minute in range(60):
+            assert "{" not in conversation._spoken_time(lang, f"{hour:02}:{minute:02}")
+    for question in conversation.QUESTIONS:
+        if question not in ("which", "purpose", "when", "food", "tell"):
+            assert "{" not in conversation._answer(question, lang, ITEMS, "Riya", "")
+
+
+@pytest.mark.parametrize("lang", config.LANGUAGES)
+def test_only_answers_end_like_the_re_ask(lang):
+    """Answered questions are counted from the transcript by this ending."""
+    reask = conversation.TALK[lang].reask
+    for line in conversation.PHRASES[lang]:
+        for text in line if isinstance(line, tuple) else (line,):
+            assert not text.format(name="x", medicines="x", when="x").endswith(reask)
+
+
+def test_answered_and_taken_records_the_outcome_and_ends(model):
+    model(asked("when", "taken", items=BOTH_TAKEN))
+    result = call(items=TIMED, said="হ্যাঁ খেয়েছি, কিন্তু রাতেরটা কখন?")
+    assert (result["done"], result["outcome"]) == (True, "taken")
+    assert "রাত নটা" in result["say"] and result["say"].endswith(BN.thanks)
+
+
+def test_answered_and_not_yet_offers_the_call_back_then_keeps_it(model):
+    model(asked("purpose", "not_yet"))
+    first = call()
+    assert first["say"].endswith(BN.offer) and first["say"].startswith("Amlodipine হলো")
+    model(asked("who"))
+    again = call("opening", first["say"])
+    assert again["say"] == f"{TALK.who.format(child=TALK.child)} {BN.offer}"
+    model(asked("chat", "not_yet", callback_minutes=60))
+    end = call("opening", first["say"])
+    assert (end["outcome"], end["callback_minutes"]) == ("not_yet", 60)
+    assert end["say"].startswith(TALK.chat)
+
+
+def test_silence_after_an_answered_offer_repeats_the_offer(model):
+    model(AssertionError("the model must not be asked"))
+    assert call("opening", f"{TALK.chat} {BN.offer}", said="")["say"] == BN.offer
+
+
+ACK = TALK.tell_ack.format(child="রিয়া")
+
+
+def test_a_message_for_the_child_is_carried_into_the_final_message(model):
+    model(asked("tell", "taken", items=BOTH_TAKEN, tell="please call me tonight."))
+    result = call(child_name="রিয়া")
+    assert result["say"].startswith(ACK)
+    assert result["message"] == (
+        "Ma says they have taken their blood pressure and fever medicines. "
+        "Ma also asked: please call me tonight."
+    )
+
+
+def test_an_earlier_message_survives_a_turn_settled_without_the_model(model):
+    model({"heard": "unclear", "tell": "please call me tonight"})
+    result = call("opening", f"{ACK} {TALK.reask}", BN.confirm, child_name="রিয়া", said="হ্যাঁ")
+    assert result["outcome"] == "taken"
+    assert result["message"].endswith("Ma also asked: please call me tonight.")
+
+
+@pytest.mark.parametrize("tell", ["", None, "আমাকে ফোন করো", "x" * 300, "bring Amlodipine"])
+def test_a_message_that_cannot_be_trusted_is_still_flagged(model, tell):
+    model({"heard": "taken", "items": BOTH_TAKEN, "tell": tell})
+    message = call("opening", f"{ACK} {TALK.reask}", child_name="রিয়া")["message"]
+    assert message.endswith("Ma also asked me to pass something on. Please call.")
+
+
+def test_nothing_is_relayed_unless_the_agent_said_it_would(model):
+    model({"heard": "taken", "items": BOTH_TAKEN, "tell": "which medicine?"})
+    assert "also asked" not in call()["message"]
+
+
+@pytest.mark.parametrize("question", ["", "which", "when", "food", "purpose", "tell"])
+def test_medical_questions_get_the_fixed_problem_line_and_nothing_else(model, question):
+    model(asked(question, "problem", message="Ma asked about taking two tablets."))
+    result = call(items=TIMED, said="ডাক্তার বলেছিল দুটো খেতে, খাব?")
+    assert (result["say"], result["done"], result["outcome"]) == (BN.closing, True, "problem")
+    assert result["message"] == "Ma asked about taking two tablets."
+
+
+def test_only_so_many_questions_are_answered(model):
+    answered = f"{TALK.chat} {TALK.reask}"
+    child_calls = f"{TALK.child_calls.format(child=TALK.child)} {TALK.reask}"
+    model(asked("who"))
+    turns = ["opening", *[answered] * (config.MAX_QUESTIONS - 1)]
+    assert call(*turns)["say"] != child_calls
+    assert call(*turns, answered)["say"] == child_calls
+    over = call(*turns, answered, child_calls)
+    assert (over["say"], over["done"], over["outcome"]) == (BN.closing, True, "problem")
+    assert over["message"].endswith("Ma had more questions. Please call.")
+
+
+def test_after_the_cap_a_clear_answer_is_still_recorded(model):
+    child_calls = f"{TALK.child_calls.format(child=TALK.child)} {TALK.reask}"
+    model({"heard": "taken", "items": BOTH_TAKEN})
+    result = call("opening", child_calls)
+    assert (result["outcome"], result["say"] in BN.thanks) == ("taken", True)
+
+
+@pytest.mark.parametrize("lang", config.LANGUAGES)
+def test_the_disclosure_names_the_child(model, lang):
+    model(sarvam.SarvamError("down"))
+    text = conversation.opening("Ma", lang, ITEMS, child_name="Riya")
+    assert text.startswith(conversation.TALK[lang].disclosure.format(name="Ma", child="Riya"))
+    assert "Riya" in text and "AI" in text and "{" not in text
+
+
+def test_a_question_can_be_asked_without_the_new_arguments(model):
+    model(asked("who"))
+    result = conversation.reply("bn-IN", ITEMS, [{"role": "agent", "text": "x"}, {"role": "parent", "text": "কে?"}])
+    assert TALK.child in result["say"]
+
+
+@pytest.mark.parametrize("kind", ["which", "tell", "chat"])
+def test_a_question_kind_given_as_what_was_heard_still_counts(model, kind):
+    model({"heard": kind, "question": ""})
+    result = call()
+    assert result["model_ok"] is True and result["say"].endswith(TALK.reask)
+
+
+def test_a_message_for_the_child_is_acknowledged_from_the_flag_alone(model):
+    model({"heard": "question", "question": "", "for_child": True, "tell": "call me"})
+    assert call()["say"] == f"{TALK.tell_ack.format(child=TALK.child)} {TALK.reask}"
+
+
+def test_an_earlier_question_carried_over_by_the_model_is_not_answered_again(model):
+    model(asked("who", "not_yet", asks=False, callback_minutes=60))
+    earlier = f"{TALK.who.format(child=TALK.child)} {BN.offer}"
+    result = call("opening", earlier)
+    assert result["outcome"] == "not_yet" and TALK.who.format(child=TALK.child) not in result["say"]
+    assert TALK.who.format(child=TALK.child) in call("opening", BN.offer)["say"]  # first time: answered
+
+
+@pytest.mark.parametrize(("question", "answer"), [("who", TALK.who.format(child=TALK.child)), ("chat", "")])
+def test_passing_on_a_message_does_not_swallow_a_question(model, question, answer):
+    model(asked(question, for_child=True, tell="call me"))
+    ack = TALK.tell_ack.format(child=TALK.child)
+    assert call()["say"] == " ".join(filter(None, (ack, answer, TALK.reask)))
+
+
+def test_the_message_is_read_from_the_turn_that_said_it(monkeypatch):
+    seen = []
+
+    def chat(messages, **kwargs):
+        seen.append(messages[-1]["content"])
+        latest = "please call me" if "শেষ কথা" in messages[-1]["content"].split("last words:")[1] else ""
+        return json.dumps({"heard": "taken", "items": BOTH_TAKEN, "tell": latest})
+
+    monkeypatch.setattr(sarvam, "chat", chat)
+    transcript = [
+        {"role": "agent", "text": "opening"}, {"role": "parent", "text": "শেষ কথা"},
+        {"role": "agent", "text": f"{TALK.tell_ack.format(child=TALK.child)} {TALK.reask}"},
+        {"role": "parent", "text": "খেয়েছি"},
+    ]
+    result = conversation.reply("bn-IN", ITEMS, transcript, parent_name="Ma")
+    assert result["message"].endswith("Ma also asked: please call me.")
+    assert len(seen) == 2
+
+
+def test_a_request_carried_over_by_the_model_is_acknowledged_once(model):
+    model({"heard": "taken", "items": BOTH_TAKEN, "for_child": True, "tell": "call me"})
+    result = call("opening", f"{ACK} {TALK.reask}", child_name="রিয়া")
+    assert ACK not in result["say"] and result["message"].endswith("Ma also asked: call me.")
+
+
+def test_a_message_written_about_the_parent_is_not_named_twice(model):
+    model({"heard": "taken", "items": BOTH_TAKEN, "tell": "Ma asked to be called tonight."})
+    message = call("opening", f"{ACK} {TALK.reask}", child_name="রিয়া")["message"]
+    assert message.endswith("Ma also asked to be called tonight.")

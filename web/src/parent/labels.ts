@@ -34,6 +34,8 @@ export interface Labels extends Record<SetupProblem, string> {
   talk: string
   waiting: string
   problems: Record<Problem, string>
+  /** Only where the browser has no date names of its own (Chrome: Punjabi, Odia). Sunday first. */
+  calendar?: { days: string[]; months: string[] }
 }
 
 const en: Labels = {
@@ -144,7 +146,7 @@ const ta: Labels = {
   oneMoment: 'கொஞ்சம் இருங்க',
   done: 'பேசி முடிச்சுட்டேன்',
   mute: 'மைக் ஆஃப்',
-  muted: 'மைக் ஆஃப்ல இருக்கு',
+  muted: 'மைக் ஆஃப்',
   endCall: 'போன் வைங்க',
   callEnded: 'கால் முடிஞ்சது',
   youSaid: 'நீங்க சொன்னது',
@@ -354,6 +356,10 @@ const pa: Labels = {
     unavailable: 'ਹੁਣੇ ਫ਼ੋਨ ਨਹੀਂ ਹੋ ਰਿਹਾ। ਜ਼ਰਾ ਰੁਕੋ।',
     mic: 'ਮਾਈਕ ਨਹੀਂ ਚੱਲ ਰਿਹਾ।',
   },
+  calendar: {
+    days: ['ਐਤਵਾਰ', 'ਸੋਮਵਾਰ', 'ਮੰਗਲਵਾਰ', 'ਬੁੱਧਵਾਰ', 'ਵੀਰਵਾਰ', 'ਸ਼ੁੱਕਰਵਾਰ', 'ਸ਼ਨਿੱਚਰਵਾਰ'],
+    months: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'],
+  },
 }
 
 const od: Labels = {
@@ -385,6 +391,10 @@ const od: Labels = {
     connection: 'ଇଣ୍ଟରନେଟ୍ ନାହିଁ। ଟିକେ ରୁହନ୍ତୁ।',
     unavailable: 'ଏବେ ଫୋନ୍ ହେଉନାହିଁ। ଟିକେ ରୁହନ୍ତୁ।',
     mic: 'ମାଇକ୍ କାମ କରୁନାହିଁ।',
+  },
+  calendar: {
+    days: ['ରବିବାର', 'ସୋମବାର', 'ମଙ୍ଗଳବାର', 'ବୁଧବାର', 'ଗୁରୁବାର', 'ଶୁକ୍ରବାର', 'ଶନିବାର'],
+    months: ['ଜାନୁଆରୀ', 'ଫେବୃଆରୀ', 'ମାର୍ଚ୍ଚ', 'ଅପ୍ରେଲ', 'ମଇ', 'ଜୁନ୍', 'ଜୁଲାଇ', 'ଅଗଷ୍ଟ', 'ସେପ୍ଟେମ୍ବର', 'ଅକ୍ଟୋବର', 'ନଭେମ୍ବର', 'ଡିସେମ୍ବର'],
   },
 }
 

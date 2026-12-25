@@ -93,7 +93,23 @@ def test_tts_chunks_hold_whole_samples(monkeypatch):
     assert asked[0]["speaker"] == "roopa_bn_conversational"
     assert (asked[0]["output_audio_codec"], asked[0]["speech_sample_rate"]) == ("linear16", 24000)
     asyncio.run(_speak("ta-IN"))
-    assert (asked[1]["model"], asked[1]["speaker"]) == ("bulbul:v3", "suhani")
+    assert (asked[1]["model"], asked[1]["speaker"]) == config.TTS_VOICES["ta-IN"]
+
+
+def test_every_language_has_a_voice():
+    assert config.TTS_VOICES.keys() == config.LANGUAGES.keys()
+
+
+def test_odia_is_heard_as_or_in(monkeypatch):
+    urls = []
+
+    async def open_socket(url):
+        urls.append(url)
+        return Socket()
+
+    monkeypatch.setattr(sarvam_stream, "_open", open_socket)
+    asyncio.run(sarvam_stream.RealtimeStt.connect("od-IN"))
+    assert "language_code=or-IN&" in urls[0]
 
 
 @pytest.mark.parametrize("status, chunks", [(429, [b"slow down"]), (200, [])])

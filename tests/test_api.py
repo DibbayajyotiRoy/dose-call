@@ -9,9 +9,9 @@ from app.main import app
 client = TestClient(app, raise_server_exceptions=False)
 
 MEDICINE = {"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure", "times": ["08:00"], "notes": ""}
-SETUP = {"parent_name": "Ma", "lang": "hi-IN", "phone": "+91 98300-00000", "medicines": [MEDICINE]}
+SETUP = {"parent_name": "Ma", "child_name": "Riya", "lang": "hi-IN", "phone": "+91 98300-00000", "medicines": [MEDICINE]}
 CALL_KEYS = {
-    "id", "date", "dose_time", "medicines", "status", "outcome", "message", "callback_at", "created_at",
+    "id", "date", "dose_time", "medicines", "status", "outcome", "message", "callback_at", "created_at", "channel",
 }
 EVENT_KEYS = {"id", "call_id", "turn", "step", "ms", "ok", "detail", "created_at"}
 TIMING = {
@@ -27,6 +27,8 @@ def test_full_call(agent, say, clock):
     assert saved["medicines"] == [MEDICINE | {"times": ["08:00", "21:00"]}]
     assert saved["setup_saved_at"] == "2026-03-10 08:00:00"
     assert client.get("/api/setup").json() == saved
+    assert saved["child_name"] == "Riya"
+    assert client.get("/api/health").json()["phone"] is False
     clock.tick(hours=1)
     assert client.put("/api/setup", json=SETUP).json()["setup_saved_at"] == "2026-03-10 08:00:00"
 
@@ -141,6 +143,7 @@ def test_extraction_is_timed_and_fits_the_setup_limits(monkeypatch):
         {"parent_name": "p" * 41},
         {"phone": "9" * 21},
         {"phone": "call me"},
+        {"child_name": "c" * 41},
         {"medicines": [MEDICINE] * 21},
         {"medicines": [MEDICINE | {"name": "  "}]},
         {"medicines": [MEDICINE | {"name": "n" * 61}]},

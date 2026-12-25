@@ -13,6 +13,7 @@ export interface Medicine {
 
 /** What the child saves. */
 export interface SetupInput {
+  child_name: string // what the call says it's from, e.g. "Riya"; "" when blank
   parent_name: string
   lang: string // BCP-47, e.g. "bn-IN"
   phone: string
@@ -30,6 +31,7 @@ export interface Language {
 
 export interface Call {
   id: number
+  channel: 'browser' | 'phone'
   date: string // YYYY-MM-DD
   dose_time: string // HH:MM
   medicines: string
@@ -96,6 +98,7 @@ export interface Metrics {
 export interface Health {
   ok: boolean
   sarvam_key: boolean
+  phone: boolean // true when the server can ring the parent's phone number
 }
 
 const BASE = import.meta.env.VITE_API_URL ?? ''

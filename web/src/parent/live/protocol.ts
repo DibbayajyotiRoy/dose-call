@@ -24,10 +24,12 @@ export interface LiveTimings {
 export type ErrorCode = 'busy' | 'connection' | 'unavailable'
 
 export type ServerMessage =
-  | { type: 'ready'; audio: PcmFormat; mic: PcmFormat }
+  | { type: 'ready'; audio: PcmFormat; mic: PcmFormat; barge_in: boolean }
   | { type: 'agent'; turn: number; text: string; final: boolean }
   | { type: 'audio_end'; turn: number; timings: LiveTimings }
   | { type: 'listening'; turn: number }
+  /** The parent talked over agent line `turn`: drop the rest of it. */
+  | { type: 'interrupt'; turn: number }
   | { type: 'speech_start' }
   | { type: 'partial'; text: string }
   | { type: 'parent'; turn: number; text: string }

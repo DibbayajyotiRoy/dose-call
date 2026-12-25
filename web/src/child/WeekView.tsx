@@ -3,6 +3,7 @@ import Card from '../ui/Card'
 import { clock, dateKey, dayName, daysAgo } from '../ui/format'
 import CallbackNote from './CallbackNote'
 import CallChip from './CallChip'
+import PhoneCallTag from './PhoneCallTag'
 
 const DAYS = 7
 
@@ -32,6 +33,7 @@ export default function WeekView({ calls, now, onOpen }: { calls: Call[]; now: D
                     <li key={call.id} className="flex flex-col gap-1">
                       <CallChip call={call} label={clock(call.dose_time)} onOpen={onOpen} />
                       <CallbackNote call={call} now={now} />
+                      <PhoneCallTag channel={call.channel} />
                     </li>
                   ))}
                 </ul>

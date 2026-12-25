@@ -25,17 +25,10 @@ import httpx
 import websockets
 
 from app import config
-from app.sarvam import BAD_KEY, STT_MODEL, TTS_MODEL, TTS_PACE, TTS_SPEAKER, SarvamError
+from app.sarvam import BAD_KEY, STT_MODEL, TTS_PACE, SarvamError
 
 log = logging.getLogger(__name__)
 
-FAST_TTS_MODEL = "bulbul:v4-flash"
-# One warm female persona (the fixed lines use feminine verbs); other languages stay on bulbul:v3.
-FAST_SPEAKERS = {
-    "bn-IN": "roopa_bn_conversational",
-    "hi-IN": "roopa_hi_conversational",
-    "en-IN": "roopa_en_conversational",
-}
 STT_LANGUAGE_CODES = {"od-IN": "or-IN"}
 BYTES_PER_SECOND = config.MIC_SAMPLE_RATE * 2
 FRAME_BYTES = BYTES_PER_SECOND // 10  # 100 ms; the fast stream refuses frames over 500 ms
@@ -185,7 +178,7 @@ class RealtimeStt:
 # --- text to speech ------------------------------------------------------------
 
 def _speech_request(text: str, lang: str) -> dict:
-    model, speaker = (FAST_TTS_MODEL, FAST_SPEAKERS[lang]) if lang in FAST_SPEAKERS else (TTS_MODEL, TTS_SPEAKER)
+    model, speaker = config.TTS_VOICES[lang]
     return {
         "url": f"{config.SARVAM_BASE_URL}/text-to-speech/stream",
         "headers": _headers(),

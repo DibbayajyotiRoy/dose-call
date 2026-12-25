@@ -44,6 +44,7 @@ class Setup(BaseModel):
 
     parent_name: _text(config.MAX_PARENT_NAME_LENGTH, min_length=1)
     lang: str
+    child_name: _text(config.MAX_CHILD_NAME_LENGTH) = ""
     phone: _text(config.MAX_PHONE_LENGTH, pattern=r"^[0-9 +-]*$") = ""
     medicines: Annotated[list[Medicine], Field(max_length=config.MAX_MEDICINES)]
 
@@ -69,8 +70,8 @@ class ClientTiming(BaseModel):
 
 @router.get("/health")
 def health() -> dict:
-    """Is the server up and is a Sarvam key configured."""
-    return {"ok": True, "sarvam_key": config.has_sarvam_key()}
+    """Is the server up, is a Sarvam key configured and can it ring telephones."""
+    return {"ok": True, "sarvam_key": config.has_sarvam_key(), "phone": config.phone_enabled()}
 
 
 @router.get("/languages")
@@ -96,7 +97,7 @@ def get_setup() -> dict:
     """The saved family and medicines."""
     with db.connect() as conn:
         family = conn.execute(
-            "SELECT parent_name, lang, phone, setup_saved_at FROM family WHERE id = 1"
+            "SELECT parent_name, child_name, lang, phone, setup_saved_at FROM family WHERE id = 1"
         ).fetchone()
         rows = conn.execute(
             "SELECT name, dose, purpose, times, notes FROM medicines ORDER BY id"
@@ -109,8 +110,8 @@ def put_setup(setup: Setup) -> dict:
     """Replace the family and medicines."""
     with db.connect() as conn:
         conn.execute(
-            "UPDATE family SET parent_name = ?, lang = ?, phone = ? WHERE id = 1",
-            (setup.parent_name, setup.lang, setup.phone),
+            "UPDATE family SET parent_name = ?, child_name = ?, lang = ?, phone = ? WHERE id = 1",
+            (setup.parent_name, setup.child_name, setup.lang, setup.phone),
         )
         if any(medicine.times for medicine in setup.medicines):
             # The first save only: doses due before it were never going to be called.
@@ -138,7 +139,7 @@ def call_now() -> dict:
 
 @router.get("/parent/incoming")
 def incoming() -> dict:
-    """The ringing call, polled by the parent's phone."""
+    """The call ringing the browser page, polled by it. Telephone calls are not listed."""
     call = calls.ringing()
     if call is None:
         return {"call": None}
@@ -150,6 +151,13 @@ def incoming() -> dict:
 async def live_call(socket: WebSocket, call_id: CallId) -> None:
     """Pick up the call and talk, streaming both ways."""
     await live.run(socket, call_id)
+
+
+@router.post("/phone/webhook")
+def phone_webhook(payload: dict, token: str = "") -> dict:
+    """Sarvam reports how a telephone call went."""
+    calls.phone_result(token, payload)
+    return {"ok": True}
 
 
 @router.post("/calls/{call_id}/decline")

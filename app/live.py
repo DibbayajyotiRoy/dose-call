@@ -1,8 +1,11 @@
 """One live call over a WebSocket: speak, listen, think, repeat.
 
-opening -> (speaking -> listening <-> drafting)* -> speaking -> ended. Microphone audio is forwarded
-while `listening` and `drafting`, that is until `agent` is sent. Everything stored about the call goes
-through app.calls.
+opening -> (speaking -> listening <-> drafting)* -> speaking -> ended. Everything stored about the
+call goes through app.calls.
+
+Full duplex (config.BARGE_IN): microphone audio is also forwarded while `speaking`. Real words that are
+not an echo of the agent's own line stop the line (`interrupt`) and become the next turn. A goodbye
+is saved as the call's result only once it has been said, or when the call ends some other way.
 
 The reply is drafted as soon as the parent pauses. If they start talking again before any of it has
 been sent, the draft is thrown away and both parts are judged as one.
@@ -13,13 +16,14 @@ import asyncio
 import json
 import logging
 import time
+import unicodedata
 from collections.abc import AsyncIterator
 from contextlib import aclosing
 from dataclasses import dataclass
 
 from fastapi import WebSocket, WebSocketDisconnect
 
-from app import calls, config, metrics, sarvam, sarvam_stream
+from app import calls, config, conversation, metrics, sarvam, sarvam_stream
 
 log = logging.getLogger(__name__)
 
@@ -92,7 +96,6 @@ async def _pick_up(socket: WebSocket, call_id: int) -> dict | None:
             return await asyncio.to_thread(calls.answer, call_id)
     except TimeoutError:
         calls.ring_again(call_id)  # the thread cannot be stopped; this makes its late save fail
-        message = SLOW
         error: Exception = sarvam_stream.StreamError(SLOW, "busy")
     except Exception as exc:
         error = exc
@@ -110,6 +113,7 @@ async def _get_ready(socket: WebSocket, call_id: int) -> sarvam_stream.RealtimeS
             type="ready",
             audio={"encoding": "pcm_s16le", "sample_rate": config.TTS_SAMPLE_RATE, "channels": 1},
             mic={"encoding": "pcm_s16le", "sample_rate": config.MIC_SAMPLE_RATE},
+            barge_in=config.BARGE_IN,
         )
         ready = True
         return stt
@@ -211,6 +215,11 @@ class _Session:
         self.played = -1  # the last turn the phone finished playing
         self.playback = asyncio.Event()
         self.heard: asyncio.Queue[dict] = asyncio.Queue()  # STT events, "done speaking", mute changes
+        self.held: list[dict] = []  # the parent's words from while the agent spoke, for the next turn
+        self.echo_of = ""  # the agent's line, while an utterance that began during it is still open
+        self.ending: dict | None = None  # a goodbye reply whose result is not saved yet
+        self.unsaved = ""  # the parent's latest words that are not in the transcript
+        self.held_words = ""  # what the parent said over the current line
 
     async def run(self) -> None:
         """Run until the conversation ends, the parent hangs up or something breaks."""
@@ -230,6 +239,7 @@ class _Session:
             self.state = "ended"
             # Whatever happened, the line must not stay busy. No-op once the call is over.
             # Before any await: a cancelled connection does not get past one.
+            self._settle()
             calls.cut_off(self.call_id, self.family["parent_name"])
             calls.translate_later(self.call_id)
             for task in tasks:
@@ -243,7 +253,7 @@ class _Session:
             message = await _receive(self.socket)
             kind = message.get("type")
             if kind == "audio":
-                if self.state in ("listening", "drafting"):
+                if self.state in ("listening", "drafting") or (self.state == "speaking" and config.BARGE_IN):
                     await self.stt.send_audio(message["data"])
             elif kind == "playback_done" and message.get("turn") == self.turn:
                 self.played = self.turn
@@ -255,6 +265,7 @@ class _Session:
                 log.info("call %s muted=%s", self.call_id, self.muted)
                 self.heard.put_nowait({"type": "mute"})
             elif kind == "hangup":
+                self._settle()  # hanging up on the goodbye keeps its result
                 _hang_up(self.call_id)
                 return
 
@@ -279,7 +290,7 @@ class _Session:
         await self._speak(self.opening["agent_text"], self.opening["pcm"], None, False, timings, self.started)
 
     async def _take_turn(self) -> bool:
-        """Hear the parent out and answer. True when the answer was the goodbye."""
+        """Hear the parent out and answer. True when the answer was a goodbye said to the end."""
         async with aclosing(self._utterances()) as utterances:
             async for text, ended_at, forced in utterances:
                 since = ended_at or time.monotonic()
@@ -307,8 +318,6 @@ class _Session:
 
         "" and None mean nothing was said. The timers run across yields.
         """
-        while not self.heard.empty():
-            self.heard.get_nowait()  # left over from the previous turn
         self.talking = 0
         self.turn += 1
         self.state = "listening"
@@ -350,6 +359,8 @@ class _Session:
                     spoke = paused = True
                     continue
                 event = {"type": "done"}
+            if self._own_voice(event):
+                continue
             kind = event["type"]
             if kind == "speech_start":
                 spoke = True
@@ -357,6 +368,7 @@ class _Session:
                 await _send(self.socket, type="speech_start")
             elif kind == "partial":
                 spoke, partial = True, event["text"]
+                self.unsaved = _join(*parts, partial)
                 await _send(self.socket, type="partial", text=_join(*parts, partial))
             elif kind == "final":
                 self.talking = max(0, self.talking - 1)
@@ -364,6 +376,7 @@ class _Session:
                     continue  # noise before anything was said
                 parts.append(event["text"] or partial)
                 partial = ""
+                self.unsaved = _join(*parts)
                 if self.talking and not final_until:
                     continue  # they were already talking again when this arrived
                 yield _join(*parts), event["speech_ended_at"] or forced_at or None, bool(final_until)
@@ -412,7 +425,10 @@ class _Session:
         return True
 
     async def _commit(self, task: asyncio.Task, text: str, stt_ms: int | None, since: float) -> bool:
-        """Keep the drafted reply and say it. From here the parent can no longer add to their words."""
+        """Keep the drafted reply and say it. From here the parent can no longer add to their words.
+
+        True when it was the goodbye and nothing cut it short.
+        """
         self.state = "speaking"
         if stt_ms is not None:
             metrics.record(self.call_id, self.turn, "stt_final", stt_ms)
@@ -421,11 +437,20 @@ class _Session:
         except sarvam.SarvamError as error:
             metrics.record(self.call_id, self.turn, "llm", _ms_since(since), False, str(error))
             calls.note_heard(self.call_id, text)  # their words survive the failure
+            self.unsaved = ""
             raise
         reply = draft.reply
         ok = reply.get("model_ok", True)
         metrics.record(self.call_id, self.turn, "llm", reply["llm_ms"], ok, "" if ok else "fallback line used")
-        calls.commit(self.call_id, text, reply)
+        done = reply["done"]
+        if done:
+            if self.ending and self.ending["outcome"] == "problem" and reply["outcome"] != "problem":
+                # A reported problem is not talked away by what was said over the goodbye.
+                reply = {**reply, "outcome": "problem", "message": self.ending["message"], "callback_minutes": None}
+            self.ending, self.unsaved = reply, text
+        else:
+            calls.commit(self.call_id, text, reply)
+            self.unsaved = ""
         step = "turn_total" if text else "turn_total_silent"  # silence must not skew the latency
         if draft.error:
             metrics.record(self.call_id, self.turn, "tts_first", draft.tts_ms, False, str(draft.error))
@@ -433,20 +458,59 @@ class _Session:
             raise draft.error
         metrics.record(self.call_id, self.turn, "tts_first", draft.tts_ms)
         timings = {"stt_ms": stt_ms or 0, "llm_ms": reply["llm_ms"], "tts_first_ms": draft.tts_ms}
-        await self._speak(reply["say"], draft.first, draft.speech, reply["done"], timings, since, step)
-        return reply["done"]
+        cut_in = await self._speak(reply["say"], draft.first, draft.speech, done, timings, since, step)
+        if done:
+            calls.commit(self.call_id, text, {**reply, "done": not cut_in})
+            if cut_in:  # `ending` stays: it is the result if the call drops before there is a new one
+                self.unsaved = self.held_words
+            else:
+                self.ending = None
+        return done and not cut_in
 
     async def _speak(
         self, text: str, first: bytes, rest: AsyncIterator[bytes] | None, final: bool,
         timings: dict, since: float, step: str = "",
-    ) -> None:
-        """Stream one line to the phone and wait until it has been played (briefly, for the last one).
+    ) -> bool:
+        """Say one line. True if the parent cut in, which stops it.
 
         `step` names the latency event of a reply; the opening has none, it was timed when made.
         """
         self.state = "speaking"
         self.playback.clear()
+        self._drain()  # left over from the turn before
+        self.echo_of = self.held_words = ""
+        started = time.monotonic()
         await _send(self.socket, type="agent", turn=self.turn, text=text, final=final)
+        delivery = asyncio.create_task(self._deliver(first, rest, final, timings, since, step))
+        watch = asyncio.create_task(self._watch(text, final))
+        try:
+            await asyncio.wait([delivery, watch], return_when=asyncio.FIRST_COMPLETED)
+            cut_in = watch.done()
+            (watch if cut_in else delivery).result()
+        finally:
+            delivery.cancel()
+            watch.cancel()
+            await asyncio.gather(delivery, watch, return_exceptions=True)
+            if rest is not None:
+                await rest.aclose()
+        for event in self._drain():  # heard but not looked at yet
+            if cut_in:
+                self.held.append(event)
+            else:
+                cut_in = self._overheard(event, text, final)
+        for event in self.held:
+            self.heard.put_nowait(event)
+        self.held = []
+        if cut_in:
+            metrics.record(self.call_id, self.turn, "barge_in", _ms_since(started), detail=self.held_words)
+            await _send(self.socket, type="interrupt", turn=self.turn)
+        return cut_in
+
+    async def _deliver(
+        self, first: bytes, rest: AsyncIterator[bytes] | None, final: bool,
+        timings: dict, since: float, step: str,
+    ) -> None:
+        """Stream the line's audio and wait until the phone has played it."""
         await _send_audio(self.socket, first)
         timings["total_ms"] = _ms_since(since)
         if step:
@@ -461,10 +525,11 @@ class _Session:
                 metrics.record(self.call_id, self.turn, "tts_first", timings["tts_first_ms"], False, str(error))
                 raise
         await _send(self.socket, type="audio_end", turn=self.turn, timings=timings)
-        wait = (
-            config.FINAL_PLAYBACK_WAIT_SECONDS if final
-            else sent / SPEECH_BYTES_PER_SECOND + config.PLAYBACK_GRACE_SECONDS
-        )
+        length = sent / SPEECH_BYTES_PER_SECOND
+        if not final:
+            wait = length + config.PLAYBACK_GRACE_SECONDS
+        else:  # the goodbye can be interrupted for as long as it is playing
+            wait = config.FINAL_PLAYBACK_WAIT_SECONDS + (length if config.BARGE_IN else 0)
         try:
             async with asyncio.timeout(wait):
                 while self.played != self.turn:
@@ -473,8 +538,65 @@ class _Session:
             if not final:
                 log.warning("call %s turn %s no playback_done", self.call_id, self.turn)
 
+    async def _watch(self, line: str, final: bool) -> None:
+        """Return once the parent is heard talking over `line`."""
+        while not self._overheard(await self.heard.get(), line, final):
+            pass
+
+    def _overheard(self, event: dict, line: str, final: bool) -> bool:
+        """Weigh one thing heard while `line` was being said. True if the parent is really talking.
+
+        Words that are not the agent's own are kept for the next turn even when too few to
+        interrupt: a short "হ্যাঁ" over the end of a question is still the answer. `final` marks a
+        goodbye, which a mere "okay" does not reopen.
+        """
+        kind = event["type"]
+        if not config.BARGE_IN:
+            return False
+        if kind == "speech_start":
+            self.echo_of = line
+        if kind not in ("partial", "final"):
+            return False
+        text = event["text"]
+        if kind == "final":
+            self.echo_of = ""
+        if _is_echo(text, line) or (final and _is_filler(text)):
+            return False
+        real = len(_letters(text)) >= config.BARGE_IN_MIN_CHARS
+        if real or kind == "final":
+            self.echo_of = ""
+            if kind == "final":
+                event = {**event, "speech_ended_at": None}  # timing it would count the agent's talking
+            self.held += [{"type": "speech_start"}, event]
+            self.held_words = text
+        return real
+
+    def _own_voice(self, event: dict) -> bool:
+        """True for the late transcript of the agent's own voice, picked up while it was speaking."""
+        if not self.echo_of:
+            return False
+        kind = event["type"]
+        echo = kind in ("partial", "final") and _is_echo(event["text"], self.echo_of)
+        if kind in ("speech_start", "final"):
+            self.echo_of = ""
+        return echo
+
+    def _drain(self) -> list[dict]:
+        return [self.heard.get_nowait() for _ in range(self.heard.qsize())]
+
+    def _settle(self) -> None:
+        """Save a goodbye that was never heard out, so a call that ends now keeps its result."""
+        if self.ending is None:
+            return
+        reply, self.ending = self.ending, None
+        try:
+            calls.commit(self.call_id, self.unsaved, reply)
+        except (calls.UnknownCall, calls.WrongState) as error:
+            log.warning("call %s goodbye not saved: %s", self.call_id, error)
+
     async def _fail(self, error: Exception) -> None:
         """Close the call as cut off (a finished one is kept) and tell the browser."""
+        self._settle()
         calls.cut_off(self.call_id, self.family["parent_name"])
         try:
             await _send_error(self.socket, self.call_id, error)
@@ -503,6 +625,30 @@ async def _discard(task: asyncio.Task) -> None:
     [draft] = await asyncio.gather(task, return_exceptions=True)
     if isinstance(draft, _Draft):
         await draft.speech.aclose()
+
+
+def _letters(text: str) -> str:
+    """Only the letters, vowel signs and digits of any script: no spaces or punctuation."""
+    plain = unicodedata.normalize("NFC", text).casefold()
+    return "".join(char for char in plain if unicodedata.category(char)[0] in "LMN")
+
+
+def _is_echo(heard: str, line: str) -> bool:
+    """True if `heard` could be the microphone picking up `line` (nothing heard counts too).
+
+    ponytail: text only. A parent who repeats the agent's own words over it is taken for echo; a
+    badly transcribed echo may pass. Tune config.BARGE_IN_ECHO_OVERLAP on real loudspeakers.
+    """
+    heard, line = _letters(heard), _letters(line)
+    if heard in line:
+        return True
+    grams = [heard[at : at + 3] for at in range(len(heard) - 2)]
+    return bool(grams) and sum(gram in line for gram in grams) / len(grams) >= config.BARGE_IN_ECHO_OVERLAP
+
+
+def _is_filler(text: str) -> bool:
+    """Only "yes", "okay", "hmm" and the like."""
+    return conversation.FILLER_WORDS.issuperset(filter(None, map(_letters, text.split())))
 
 
 def _join(*parts: str) -> str:

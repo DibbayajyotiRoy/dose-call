@@ -108,6 +108,9 @@ def run_checks(scenario: dict, parent_name: str, agent_lines: list[str], result:
     if scenario["must_say"]:
         said = scenario["must_say"].casefold() in " ".join(agent_lines[1:]).casefold()
         failures["says_name"] = None if said else f"never said {scenario['must_say']}"
+    if scenario["never_say"]:
+        answered = [line for line in agent_lines[1:] if scenario["never_say"] in line]
+        failures["not_answered"] = f"answered with {answered[0]!r}" if answered else None
     if scenario["confirm"] is not None:
         asked = conversation.PHRASES[scenario["lang"]].confirm in agent_lines
         failures["confirm"] = None if asked == scenario["confirm"] else (
@@ -131,8 +134,11 @@ def _demo() -> None:
         for field in phrases[1:]:  # everything but the disclosure
             for line in field if isinstance(field, tuple) else (field,):
                 for when in conversation.WHEN.get(lang, {None: ""}).values():
-                    said = line.format(medicines="Amlodipine 5 mg", when=when)
+                    said = line.format(medicines="Amlodipine 5 mg", when=when, child="Riya")
                     assert not advice_in(said, items), said
+        for line in conversation.TALK[lang]:
+            said = line.format(name="Amlodipine", medicine="medicine", child="Riya", time="08:00")
+            assert not advice_in(said, items), said
     assert THIRD_PERSON.search(_nfc("ওষুধগুলো খেয়েছে তো?"))
     assert not THIRD_PERSON.search(_nfc("ওষুধ খেয়েছেন?"))
     print("checks ok")

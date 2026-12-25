@@ -9,31 +9,38 @@ import Field from '../../ui/Field'
 import { contactErrors } from './draft'
 import StepHeading from './StepHeading'
 
-type Contact = Pick<SetupInput, 'parent_name' | 'lang' | 'phone'>
+type Contact = Pick<SetupInput, 'child_name' | 'parent_name' | 'lang' | 'phone'>
 
 interface Props {
   contact: Contact
   languages: Language[]
   medicines: Medicine[]
+  phoneCalls: boolean | null // from /api/health; null until it has loaded
   onChange: (contact: Contact) => void
   onSaved: (setup: Setup) => void
 }
 
-export default function ContactStep({ contact, languages, medicines, onChange, onSaved }: Props) {
+export default function ContactStep({ contact, languages, medicines, phoneCalls, onChange, onSaved }: Props) {
   const [checked, setChecked] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const errors = checked ? contactErrors(contact.parent_name, contact.phone) : {}
+  const errors = checked ? contactErrors(contact.parent_name, contact.phone, phoneCalls) : {}
   const name = contact.parent_name.trim()
+  const phoneHint =
+    phoneCalls === null
+      ? undefined
+      : phoneCalls
+        ? 'Calls go to this phone number. Include the country code, e.g. +91 98765 43210.'
+        : "Phone calling isn't set up on this server yet, so calls ring the Dose Call page on their phone instead."
 
   async function save(event: FormEvent) {
     event.preventDefault()
     setChecked(true)
-    if (Object.keys(contactErrors(contact.parent_name, contact.phone)).length > 0) return
+    if (Object.keys(contactErrors(contact.parent_name, contact.phone, phoneCalls)).length > 0) return
     setSaving(true)
     setError('')
     try {
-      onSaved(await api.saveSetup({ ...contact, parent_name: name, phone: contact.phone.trim(), medicines }))
+      onSaved(await api.saveSetup({ ...contact, child_name: contact.child_name.trim(), parent_name: name, phone: contact.phone.trim(), medicines }))
     } catch (failure) {
       setError((failure as Error).message)
       setSaving(false)
@@ -44,6 +51,9 @@ export default function ContactStep({ contact, languages, medicines, onChange, o
     <form onSubmit={save} noValidate className="space-y-5">
       <StepHeading title="Who should we call?" text="We'll speak to them in their own language and say we're an AI calling for you." />
       <Card className="space-y-5">
+        <Field label="Your name" hint={'So the call can say who it\'s from, e.g. "I\'m Riya\'s AI assistant". Optional.'}>
+          {(control) => <input {...control} value={contact.child_name} maxLength={40} autoComplete="off" onChange={(e) => onChange({ ...contact, child_name: e.target.value })} />}
+        </Field>
         <Field label="What do you call them?" hint="For example Ma, Papa or Dadi." error={errors.parent_name}>
           {(control) => <input {...control} value={contact.parent_name} maxLength={40} autoComplete="off" onChange={(e) => onChange({ ...contact, parent_name: e.target.value })} />}
         </Field>
@@ -58,7 +68,7 @@ export default function ContactStep({ contact, languages, medicines, onChange, o
             </select>
           )}
         </Field>
-        <Field label="Their phone number (optional)" error={errors.phone}>
+        <Field label="Their phone number (optional)" hint={phoneHint} error={errors.phone}>
           {(control) => <input {...control} type="tel" inputMode="tel" value={contact.phone} maxLength={20} placeholder="+91 98765 43210" onChange={(e) => onChange({ ...contact, phone: e.target.value })} />}
         </Field>
       </Card>

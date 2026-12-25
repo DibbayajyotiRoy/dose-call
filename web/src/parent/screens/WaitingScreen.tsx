@@ -9,6 +9,10 @@ import type { CallSession } from '../useCallSession'
 export default function WaitingScreen({ session }: { session: CallSession }) {
   const now = useNow(1000)
   const still = useReducedMotion()
+  const { lang, calendar } = session.labels
+  const date = calendar
+    ? `${calendar.days[now.getDay()]}, ${now.getDate()} ${calendar.months[now.getMonth()]}`
+    : now.toLocaleDateString(`${lang}-IN-u-nu-latn`, { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
     <>
@@ -17,7 +21,7 @@ export default function WaitingScreen({ session }: { session: CallSession }) {
           {now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[ap]m$/i, '')}
         </p>
         <p className="text-xl text-white/75">
-          {now.toLocaleDateString(`${session.labels.lang}-IN-u-nu-latn`, { weekday: 'long', day: 'numeric', month: 'long' })}
+          {date}
         </p>
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-5">

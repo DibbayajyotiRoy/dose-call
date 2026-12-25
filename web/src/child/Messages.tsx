@@ -9,6 +9,7 @@ import { clock, dayName } from '../ui/format'
 import { callState } from '../ui/callState'
 import OutcomeTag from '../ui/OutcomeTag'
 import CallbackNote from './CallbackNote'
+import PhoneCallTag from './PhoneCallTag'
 
 const SHOWN = 3
 
@@ -44,6 +45,7 @@ export default function Messages({ calls, now, onOpen }: { calls: Call[]; now: D
                     <CallbackNote call={call} now={now} />
                     <div className="mt-3 flex items-center gap-2 text-sm text-muted">
                       <OutcomeTag state={callState(call)} />
+                      <PhoneCallTag channel={call.channel} />
                       <span className="flex-1 tabular-nums">
                         {dayName(call.date)}, {clock(call.dose_time)}
                       </span>

@@ -13,6 +13,7 @@ import ScheduleStep from './ScheduleStep'
 interface Props {
   saved: Setup
   languages: Language[]
+  phoneCalls: boolean | null
   onSaved: (setup: Setup) => void
   onCancel?: () => void // absent on first run: there is nowhere to go back to
 }
@@ -20,10 +21,10 @@ interface Props {
 const DEV_STEPS: Record<string, number> = { first: 0, schedule: 1, contact: 2 }
 
 /** Three short steps: prescription, schedule, who to call. */
-export default function SetupFlow({ saved, languages, onSaved, onCancel }: Props) {
+export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCancel }: Props) {
   const [step, setStep] = useState(() => DEV_STEPS[devView ?? ''] ?? (saved.medicines.length > 0 ? 1 : 0))
   const [medicines, setMedicines] = useState(() => (devView === 'first' ? [] : saved.medicines.map(toDraft)))
-  const [contact, setContact] = useState({ parent_name: saved.parent_name, phone: saved.phone, lang: saved.lang || languages[0]?.code || 'hi-IN' })
+  const [contact, setContact] = useState({ child_name: saved.child_name, parent_name: saved.parent_name, phone: saved.phone, lang: saved.lang || languages[0]?.code || 'hi-IN' })
   const reduced = useReducedMotion()
 
   function go(next: number) {
@@ -71,7 +72,7 @@ export default function SetupFlow({ saved, languages, onSaved, onCancel }: Props
         >
           {step === 0 && <PrescriptionStep onRead={review} onByHand={byHand} />}
           {step === 1 && <ScheduleStep medicines={medicines} parent={contact.parent_name || 'your parent'} onChange={setMedicines} onDone={() => go(2)} onRescan={() => go(0)} />}
-          {step === 2 && <ContactStep contact={contact} languages={languages} medicines={medicines.map(cleanMedicine)} onChange={setContact} onSaved={onSaved} />}
+          {step === 2 && <ContactStep contact={contact} languages={languages} medicines={medicines.map(cleanMedicine)} phoneCalls={phoneCalls} onChange={setContact} onSaved={onSaved} />}
         </motion.div>
       </AnimatePresence>
     </main>

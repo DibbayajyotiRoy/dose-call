@@ -29,7 +29,7 @@ export default function SetupScreen({ session }: { session: CallSession }) {
           whileTap={{ scale: 0.96 }}
           className="flex min-h-24 w-full items-center justify-center gap-4 rounded-full px-6 py-3 leading-snug text-balance bg-call-answer text-2xl font-bold text-call-bg"
         >
-          <Phone aria-hidden className="size-9 fill-current" />
+          <Phone aria-hidden className="size-9 shrink-0 fill-current" />
           {session.labels.turnOn}
         </motion.button>
       </div>

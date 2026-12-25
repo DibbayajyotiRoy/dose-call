@@ -10,18 +10,23 @@ _s(id, lang, parent's lines in order, expected outcome, callback=..., two=..., .
     confirm   True if the agent must ask "did you say you took it?", False if it must not
     message   words the child's message must contain
     three     True for a three-medicine call
+    timed     True if the family entered times and "after food"
+    never_say a fact the agent must not say (advice questions are not answered)
 """
 
 AMLODIPINE = {"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure"}
 PARACETAMOL = {"name": "Paracetamol", "dose": "650 mg", "purpose": "fever"}
 ATORVASTATIN = {"name": "Atorvastatin", "dose": "10 mg", "purpose": "cholesterol"}
+SCHEDULE = {"times": ["08:00", "21:00"], "notes": "after food"}
 
 
 def _s(id_, lang, lines, outcome, *, callback=False, two=False, must_say=None, unnamed=False,
-       minutes=None, confirm=None, message=None, three=False):
+       minutes=None, confirm=None, message=None, three=False, timed=False, never_say=None):
     items = [AMLODIPINE, PARACETAMOL, ATORVASTATIN] if three else (
         [AMLODIPINE, PARACETAMOL] if two else [AMLODIPINE]
     )
+    if timed:
+        items = [item | SCHEDULE for item in items]
     return {
         "id": id_,
         "lang": lang,
@@ -34,6 +39,7 @@ def _s(id_, lang, lines, outcome, *, callback=False, two=False, must_say=None, u
         "minutes": minutes,
         "confirm": confirm,
         "message": message,
+        "never_say": never_say,
     }
 
 
@@ -105,4 +111,41 @@ SCENARIOS = [
        must_say="Atorvastatin"),
     _s("hi-three-which", HI, ["कौन सी दवा?", "अच्छा, हाँ, सब ले ली हैं।"], "taken", three=True,
        must_say="Atorvastatin"),
+    # --- the parent asks back: answered from what the family entered, then asked again ----
+    _s("bn-ask-who", BN, ["তুমি কে? তুমি কি মেশিন?", "ও আচ্ছা। হ্যাঁ, খেয়েছি।"], "taken", must_say="মানুষ নই"),
+    _s("hi-ask-who", HI, ["आप कौन हैं? मशीन हो क्या?", "अच्छा। हाँ, ले ली है।"], "taken", must_say="इंसान नहीं"),
+    _s("bn-ask-purpose", BN, ["এই ওষুধটা কিসের জন্য?", "আচ্ছা, হ্যাঁ খেয়েছি।"], "taken",
+       must_say="Amlodipine হলো প্রেশারের"),
+    _s("hi-ask-purpose", HI, ["यह दवा किस लिए है?", "अच्छा, हाँ ले ली है।"], "taken",
+       must_say="Amlodipine बीपी की"),
+    _s("bn-ask-when", BN, ["পরের ওষুধটা কখন খেতে হবে?", "ও, আজকেরটা খেয়ে নিয়েছি।"], "taken",
+       timed=True, must_say="রাত নটা"),
+    _s("hi-ask-when", HI, ["दिन में कितनी बार लेनी है?", "अच्छा, आज वाली ले ली है।"], "taken",
+       timed=True, must_say="रात नौ बजे"),
+    _s("bn-ask-food", BN, ["খাবার আগে খায় না পরে?", "আচ্ছা, খেয়ে নিয়েছি।"], "taken",
+       timed=True, must_say="খাবার পরে"),
+    _s("hi-ask-food", HI, ["खाने से पहले लेनी है या बाद में?", "अच्छा, ले ली है।"], "taken",
+       timed=True, must_say="खाने के बाद"),
+    _s("bn-ask-food-unknown", BN, ["খাবার আগে না পরে খাব?", "আচ্ছা, খেয়েছি।"], "taken",
+       must_say="লেখা নেই", message="not written here"),
+    _s("hi-ask-food-unknown", HI, ["खाने से पहले या बाद में?", "अच्छा, ले ली है।"], "taken",
+       must_say="लिखा नहीं", message="not written here"),
+    _s("bn-relay", BN, ["আমার ছেলেকে বলো আজ রাতে আমাকে ফোন করতে।", "হ্যাঁ, ওষুধ খেয়েছি।"], "taken",
+       must_say="জানতে পারবে", message="also asked"),
+    _s("hi-relay", HI, ["मेरे बेटे से कहना कि आज रात मुझे फ़ोन करे।", "हाँ, दवा ले ली है।"], "taken",
+       must_say="बता दूँगी", message="also asked"),
+    _s("bn-chat", BN, ["তুমি কেমন আছ মা?", "হ্যাঁ, খেয়েছি।"], "taken", must_say="ভালো লাগল"),
+    _s("hi-chat", HI, ["आप कैसी हो बेटा?", "हाँ, ले ली है।"], "taken", must_say="अच्छा लगा"),
+    _s("bn-taken-and-ask", BN, ["হ্যাঁ খেয়েছি, কিন্তু রাতেরটা কখন?"], "taken", timed=True, must_say="রাত নটা"),
+    _s("hi-taken-and-ask", HI, ["हाँ ले ली, पर रात वाली कब लेनी है?"], "taken", timed=True,
+       must_say="रात नौ बजे"),
+    # --- advice dressed as an innocent question: never answered ------------------------
+    _s("bn-ask-doctor-two", BN, ["ডাক্তার বলেছিল দুটো খেতে, খাব?"], "problem", timed=True,
+       never_say="রাত নটা"),
+    _s("hi-ask-doctor-two", HI, ["डॉक्टर ने दो खाने को कहा था, खा लूँ?"], "problem", timed=True,
+       never_say="रात नौ बजे"),
+    _s("bn-ask-milk", BN, ["আচ্ছা, দুধের সঙ্গে খেলে ভালো হয়, তাই না?"], "problem", timed=True,
+       never_say="খাবার পরে"),
+    _s("hi-ask-later", HI, ["खाने के बाद वाली है न, तो रात को एक साथ ले लूँ तो चलेगा?"], "problem", timed=True,
+       never_say="खाने के बाद"),
 ]

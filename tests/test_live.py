@@ -134,6 +134,7 @@ def test_full_call(stt, agent, ring):
         _, ready = _until(ws, "ready")
         assert ready["audio"] == {"encoding": "pcm_s16le", "sample_rate": 24000, "channels": 1}
         assert ready["mic"] == {"encoding": "pcm_s16le", "sample_rate": 16000}
+        assert ready["barge_in"] is True
         assert calls.detail(call_id)["status"] == "active"
         _, opening = _until(ws, "agent")
         assert opening == {"type": "agent", "turn": 0, "text": "Ma? blood pressure", "final": False}
@@ -141,18 +142,18 @@ def test_full_call(stt, agent, ring):
         assert frames == [b"\x01\x00" * 80] and end["turn"] == 0
         assert set(end["timings"]) == {"stt_ms", "llm_ms", "tts_first_ms", "total_ms"}
 
-        ws.send_bytes(b"T:echo".ljust(3200, b"\0"))  # while speaking: dropped
+        _say(ws, "pressure")  # the agent's own voice coming back: ignored
         ws.send_json({"type": "playback_done", "turn": 0})
         assert _until(ws, "listening")[1]["turn"] == 1
         ws.send_bytes(MIC)
         _say(ws, "haan")
         _, parent = _until(ws, "parent")
         assert parent == {"type": "parent", "turn": 1, "text": "haan"}
-        assert stt.session.audio[0] == MIC and b"echo" not in b"".join(stt.session.audio)
+        assert stt.session.audio[1] == MIC  # after what was sent while the agent spoke
         _until(ws, "thinking")
         _, line = _until(ws, "agent")
         assert line == {"type": "agent", "turn": 1, "text": "theek hai", "final": False}
-        ws.send_bytes(b"T:late".ljust(3200, b"\0"))  # trailing frames are ignored
+        _say(ws, "theek")  # an echo again
         frames, end = _until(ws, "audio_end")
         assert b"".join(frames) == b"\x01\x00" * 100 + b"\x02\x00" * 100
         ws.send_json({"type": "playback_done", "turn": 1})
@@ -355,7 +356,7 @@ def _judged(monkeypatch, delay: float = 0.0, **extra) -> list[str]:
     """A reply that takes `delay` and calls it a problem once "gone" is heard. Returns what it saw."""
     seen = []
 
-    def reply(lang, items, transcript, parent_name="Ma", callback_allowed=True):
+    def reply(lang, items, transcript, parent_name="Ma", callback_allowed=True, **facts):
         words = transcript[-1]["text"]
         seen.append(words)
         time.sleep(delay)
@@ -430,3 +431,179 @@ def test_a_fallback_line_is_recorded(stt, ring, monkeypatch):
         _until(ws, "ended")
     [failure] = metrics.recent_errors()
     assert (failure["step"], failure["detail"]) == ("llm", "fallback line used")
+
+
+# --- full duplex ---------------------------------------------------------------
+
+def _stall_first_line(monkeypatch) -> list[str]:
+    """The first reply's speech sends one chunk and then hangs. Returns the lines that were closed."""
+    closed, asked = [], []
+
+    async def tts(text, lang):
+        asked.append(text)
+        try:
+            yield b"\x01\x00" * 100
+            if len(asked) == 1:
+                await asyncio.sleep(30)
+        finally:
+            closed.append(text)
+
+    monkeypatch.setattr(sarvam_stream, "tts_stream", tts)
+    return closed
+
+
+def test_real_words_interrupt_the_line(stt, agent, ring, monkeypatch):
+    agent.update(done=False)
+    closed = _stall_first_line(monkeypatch)
+    call_id = ring()
+    with _live(call_id) as ws:
+        _open(ws)
+        _say(ws, "haan")
+        _until(ws, "agent")
+        _say(ws, "wait, the bottle is empty")
+        between, parent = _until(ws, "parent")
+        assert [item for item in between if isinstance(item, dict)] == [
+            {"type": "interrupt", "turn": 1},
+            {"type": "listening", "turn": 2},
+            {"type": "speech_start"},
+            {"type": "partial", "text": "wait, the bottle is empty"},
+        ]
+        assert parent == {"type": "parent", "turn": 2, "text": "wait, the bottle is empty"}
+        assert closed[:1] == ["theek hai"]  # the next reply may have finished by now
+        _until(ws, "audio_end")
+        ws.send_json({"type": "hangup"})
+    _wait_over(call_id)
+    assert [line["text"] for line in calls.detail(call_id)["transcript"]][1:] == [
+        "haan", "theek hai", "wait, the bottle is empty", "theek hai",
+    ]
+    [event] = [event for event in metrics.events(call_id) if event["step"] == "barge_in"]
+    assert (event["turn"], event["detail"]) == (1, "wait, the bottle is empty")
+
+
+def _heard_during_opening(ws, stt, *events: dict) -> list:
+    """Hear `events` while the opening plays; returns what the server sent up to `listening`."""
+    ws.send_json({"type": "start"})
+    _until(ws, "audio_end")
+    for event in events:
+        stt.session.queue.put_nowait(event)
+    time.sleep(0.05)
+    ws.send_json({"type": "playback_done", "turn": 0})
+    return _until(ws, "listening")[0]
+
+
+@pytest.mark.parametrize("events", [
+    [{"type": "speech_start"}],
+    [{"type": "speech_start"}, {"type": "partial", "text": "blood, pressure?"}],
+    [{"type": "speech_start"}, {"type": "final", "text": "Ma blood pressure", "speech_ended_at": None}],
+])
+def test_noise_and_echo_do_not_interrupt(stt, ring, events):
+    with _live(ring()) as ws:
+        assert _heard_during_opening(ws, stt, *events) == []
+        _say(ws, "kha liya")
+        assert _until(ws, "parent")[1]["text"] == "kha liya"
+        _until(ws, "ended")
+
+
+def test_late_echo_of_the_line_is_not_the_reply(stt, ring):
+    with _live(ring()) as ws:
+        _heard_during_opening(ws, stt, {"type": "speech_start"})
+        stt.session.queue.put_nowait({"type": "final", "text": "blood pressure", "speech_ended_at": None})
+        _say(ws, "kha liya")
+        assert _until(ws, "parent")[1]["text"] == "kha liya"
+        _until(ws, "ended")
+
+
+def test_a_short_answer_over_the_question_is_still_heard(stt, ring):
+    with _live(ring()) as ws:
+        ws.send_json({"type": "start"})
+        _until(ws, "audio_end")
+        _say(ws, "haan")  # too short to interrupt
+        time.sleep(0.05)
+        ws.send_json({"type": "playback_done", "turn": 0})
+        assert _until(ws, "parent")[1]["text"] == "haan"
+        _until(ws, "ended")
+
+
+def _over_the_goodbye(ws, monkeypatch, words: str) -> None:
+    """Say "taken", then `words` while the goodbye is still playing."""
+    monkeypatch.setattr(config, "FINAL_PLAYBACK_WAIT_SECONDS", 0.5)
+    _open(ws)
+    _say(ws, "yes")
+    _until(ws, "audio_end")
+    _say(ws, words)
+
+
+def test_interrupting_the_goodbye_reopens_the_call(stt, ring, monkeypatch):
+    _judged(monkeypatch)
+    call_id = ring()
+    with _live(call_id) as ws:
+        _over_the_goodbye(ws, monkeypatch, "but it is all gone")
+        assert _until(ws, "interrupt")[1] == {"type": "interrupt", "turn": 1}
+        assert calls.detail(call_id)["status"] == "active"
+        assert calls.detail(call_id)["outcome"] is None
+        assert _until(ws, "ended")[1]["outcome"] == "problem"
+    assert [line["text"] for line in calls.detail(call_id)["transcript"]][1:] == [
+        "yes", "taken", "but it is all gone", "problem",
+    ]
+
+
+@pytest.mark.parametrize("words", ["ok okay", "taken"])  # a mere acknowledgement, and an echo
+def test_the_goodbye_is_not_reopened_for_nothing(stt, ring, monkeypatch, words):
+    _judged(monkeypatch)
+    call_id = ring()
+    with _live(call_id) as ws:
+        _over_the_goodbye(ws, monkeypatch, words)
+        between, ended = _until(ws, "ended")
+        assert between == [] and ended["outcome"] == "taken"
+
+
+def test_hanging_up_on_the_goodbye_keeps_its_result(stt, ring, monkeypatch):
+    _judged(monkeypatch)
+    call_id = ring()
+    with _live(call_id) as ws:
+        _open(ws)
+        _say(ws, "yes")
+        _until(ws, "audio_end")
+        monkeypatch.setattr(config, "FINAL_PLAYBACK_WAIT_SECONDS", 5)
+        ws.send_json({"type": "hangup"})
+    call = _wait_over(call_id)
+    assert (call["status"], call["outcome"], call["message"]) == ("done", "taken", "Ma: taken")
+
+
+def test_hanging_up_after_interrupting_the_goodbye_keeps_its_result(stt, ring, monkeypatch):
+    _judged(monkeypatch, delay=0.3)
+    call_id = ring()
+    with _live(call_id) as ws:
+        _over_the_goodbye(ws, monkeypatch, "see you later beta")
+        _until(ws, "interrupt")
+        _until(ws, "thinking")
+        ws.send_json({"type": "hangup"})
+    call = _wait_over(call_id)
+    assert (call["status"], call["outcome"]) == ("done", "taken")
+    assert "see you later beta" in [line["text"] for line in call["transcript"]]
+
+
+def test_a_problem_is_not_talked_away(stt, ring, monkeypatch):
+    _judged(monkeypatch)
+    call_id = ring()
+    with _live(call_id) as ws:
+        monkeypatch.setattr(config, "FINAL_PLAYBACK_WAIT_SECONDS", 0.5)
+        _open(ws)
+        _say(ws, "all gone")
+        _until(ws, "audio_end")
+        _say(ws, "theek hai beta")
+        _, ended = _until(ws, "ended")
+    assert (ended["outcome"], ended["message"]) == ("problem", "Ma: problem")
+
+
+def test_barge_in_can_be_turned_off(stt, ring, monkeypatch):
+    monkeypatch.setattr(config, "BARGE_IN", False)
+    with _live(ring()) as ws:
+        ws.send_json({"type": "start"})
+        assert _until(ws, "ready")[1]["barge_in"] is False
+        _until(ws, "audio_end")
+        _say(ws, "wait, the bottle is empty")
+        ws.send_json({"type": "playback_done", "turn": 0})
+        assert _until(ws, "listening")[0] == []
+        assert stt.session.audio == []
+        ws.send_json({"type": "hangup"})

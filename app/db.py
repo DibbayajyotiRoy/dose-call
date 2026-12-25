@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS family (
     parent_name TEXT NOT NULL DEFAULT 'Ma',
     lang TEXT NOT NULL DEFAULT 'hi-IN',      -- BCP-47, the parent's language
     phone TEXT NOT NULL DEFAULT '',
-    setup_saved_at TEXT                      -- when a schedule was first saved
+    setup_saved_at TEXT,                     -- when a schedule was first saved
+    child_name TEXT NOT NULL DEFAULT ''      -- who a phone call says it is calling for
 );
 CREATE TABLE IF NOT EXISTS medicines (
     id INTEGER PRIMARY KEY,
@@ -27,20 +28,23 @@ CREATE TABLE IF NOT EXISTS calls (
     date TEXT NOT NULL,                      -- YYYY-MM-DD
     dose_time TEXT NOT NULL,                 -- "HH:MM" the call is about
     medicines TEXT NOT NULL,                 -- "Amlodipine 5 mg, Metformin 500 mg"
-    items TEXT NOT NULL DEFAULT '[]',        -- JSON list of {"name", "dose", "purpose"}
+    items TEXT NOT NULL DEFAULT '[]',        -- JSON list of {"name", "dose", "purpose", "times", "notes"}
     status TEXT NOT NULL DEFAULT 'ringing',  -- ringing | active | done | unanswered
     outcome TEXT,                            -- taken | not_yet | problem | unanswered
     message TEXT,                            -- one English line for the child
     transcript TEXT NOT NULL DEFAULT '[]',   -- JSON list of {"role", "text", "en"?}
     callback_at TEXT,                        -- ISO datetime to ring again, or NULL
     created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL                 -- last activity; timeouts measure from it
+    updated_at TEXT NOT NULL,                -- last activity; timeouts measure from it
+    channel TEXT NOT NULL DEFAULT 'browser', -- browser | phone
+    attempt_id TEXT,                         -- Sarvam's id for a phone call
+    webhook_token TEXT                       -- what a phone call's webhook must present
 );
 CREATE TABLE IF NOT EXISTS call_events (
     id INTEGER PRIMARY KEY,
     call_id INTEGER,                         -- NULL outside a call (prescription extraction)
     turn INTEGER NOT NULL DEFAULT 0,         -- 0 = the opening, or no turn
-    step TEXT NOT NULL,                      -- extract | opening_llm | tts | stt_final | llm | tts_first | turn_total[_silent] | client
+    step TEXT NOT NULL,                      -- extract | phone_call | opening_llm | tts | stt_final | llm | tts_first | turn_total[_silent] | client
     ms INTEGER NOT NULL,
     ok INTEGER NOT NULL DEFAULT 1,
     detail TEXT NOT NULL DEFAULT '',
@@ -52,14 +56,22 @@ INSERT OR IGNORE INTO family (id) VALUES (1);
 
 JSON_COLUMNS = ("times", "items", "transcript")
 
+ADDED_COLUMNS = {  # table -> columns a database made earlier may lack
+    "family": {"setup_saved_at": "TEXT", "child_name": "TEXT NOT NULL DEFAULT ''"},
+    "calls": {
+        "channel": "TEXT NOT NULL DEFAULT 'browser'", "attempt_id": "TEXT", "webhook_token": "TEXT",
+    },
+}
+
 
 def init() -> None:
     """Create the tables. Called once at startup."""
     with connect() as conn:
         conn.executescript(SCHEMA)
-        # A database made before this column existed.
-        if "setup_saved_at" not in [row["name"] for row in conn.execute("PRAGMA table_info(family)")]:
-            conn.execute("ALTER TABLE family ADD COLUMN setup_saved_at TEXT")
+        for table, columns in ADDED_COLUMNS.items():
+            present = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+            for name in columns.keys() - present:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {columns[name]}")
 
 
 @contextmanager

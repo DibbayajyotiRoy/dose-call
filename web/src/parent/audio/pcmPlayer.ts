@@ -8,7 +8,7 @@ export interface PcmPlayer {
   push: (chunk: ArrayBuffer) => number
   /** Resolves when everything pushed so far has played (or was stopped). */
   drained: () => Promise<void>
-  /** Cut the sound now. */
+  /** Cut the sound now and drop everything queued; `push` works again afterwards. */
   stop: () => void
 }
 
@@ -62,6 +62,7 @@ export function createPcmPlayer(context: AudioContext, sampleRate: number): PcmP
     stop: () => {
       sources.forEach((source) => source.stop())
       endsAt = 0
+      spare = new Uint8Array(0)
     },
   }
 }

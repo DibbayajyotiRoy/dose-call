@@ -13,6 +13,8 @@ def temp_db(tmp_path, monkeypatch):
     """A throwaway database, and no background thread preparing openings (it would outlive the test)."""
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
     monkeypatch.setattr(calls, "_in_background", lambda work, *args: None)
+    for name in ("API_KEY", "ORG_ID", "WORKSPACE_ID", "APP_ID", "APP_VERSION", "CONNECTION_ID"):
+        monkeypatch.setattr(config, f"VA_{name}", "")  # a developer's .env must not ring anyone
     calls._prepared.clear()
     db.init()
 
@@ -40,7 +42,11 @@ def agent(monkeypatch):
     """Fake speech and conversation. Set `agent[...]` to change what the next turn returns."""
     state = {"done": True, "outcome": "taken", "callback_minutes": None}
 
-    def reply(lang, items, transcript, parent_name="Your parent", callback_allowed=True):
+    def reply(
+        lang, items, transcript, parent_name="Your parent", callback_allowed=True,
+        child_name="", now="",
+    ):
+        state["seen"] = {"child_name": child_name, "now": now}
         return {
             "say": "theek hai",
             "done": state["done"],
@@ -51,7 +57,7 @@ def agent(monkeypatch):
 
     monkeypatch.setattr(sarvam_stream, "tts_pcm", lambda text, lang: b"\x01\x00" * 80)
     monkeypatch.setattr(
-        conversation, "opening", lambda name, lang, items: f"{name}? {items[0]['purpose']}"
+        conversation, "opening", lambda name, lang, items, child_name="": f"{name}? {items[0]['purpose']}"
     )
     monkeypatch.setattr(conversation, "reply", reply)
     return state

@@ -5,6 +5,20 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).parent.parent
+
+
+def load_env(path: Path) -> None:
+    """Add the KEY=value lines of a .env file to the environment; what is already set wins."""
+    if not path.is_file():
+        return
+    for line in path.read_text().splitlines():
+        name, found, value = line.strip().partition("=")
+        if found and not name.startswith("#"):
+            os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+
+
+load_env(ROOT / ".env")
+
 WEB_DIST = ROOT / "web" / "dist"  # the built frontend
 DB_PATH = Path(os.environ.get("DOSE_CALL_DB", ROOT / "data.db"))
 LOG_LEVEL = os.environ.get("DOSE_CALL_LOG_LEVEL", "INFO")
@@ -29,13 +43,28 @@ LANGUAGES = {
     "en-IN": "English",
 }
 
+# Phone calls through Sarvam Voice Agents (app/phone.py). All optional: see .env.example.
+VA_BASE_URL = "https://apps.sarvam.ai/api/outbounds/v1"
+VA_API_KEY = os.environ.get("DOSE_CALL_VA_API_KEY", "").strip()
+VA_ORG_ID = os.environ.get("DOSE_CALL_VA_ORG_ID", "").strip()
+VA_WORKSPACE_ID = os.environ.get("DOSE_CALL_VA_WORKSPACE_ID", "").strip()
+VA_APP_ID = os.environ.get("DOSE_CALL_VA_APP_ID", "").strip()
+VA_APP_VERSION = os.environ.get("DOSE_CALL_VA_APP_VERSION", "").strip()
+VA_CONNECTION_ID = os.environ.get("DOSE_CALL_VA_CONNECTION_ID", "").strip()
+VA_AGENT_NUMBER = os.environ.get("DOSE_CALL_VA_AGENT_NUMBER", "").strip()
+PUBLIC_URL = os.environ.get("DOSE_CALL_PUBLIC_URL", "").strip().rstrip("/")  # https, for webhooks
+PHONE_REQUEST_TIMEOUT_SECONDS = 10
+PHONE_RESULT_TIMEOUT_SECONDS = 600  # a phone call with no webhook by then is closed
+MAX_PHONE_MESSAGE_CHARS = 200   # each of the summary and the parent's message to the child
+
 RING_TIMEOUT_SECONDS = 60       # an unanswered ring becomes "unanswered"
 ACTIVE_TIMEOUT_SECONDS = 300    # a call with no activity for this long must not block later doses
 CATCH_UP_MINUTES = 10           # a dose missed by a busy line or a restart still rings this late
 DEFAULT_CALLBACK_MINUTES = 30   # "not yet" -> ring again after this long
 MAX_CALLBACK_MINUTES = 240
 CALLBACK_MAX_AGE_MINUTES = 120  # an older promised call back is no longer worth ringing
-MAX_AGENT_TURNS = 4             # the call is forced to end after this many agent turns
+MAX_AGENT_TURNS = 8             # the call is forced to end after this many agent turns
+MAX_QUESTIONS = 4               # answered per call; then the child is asked to ring
 SCHEDULER_TICK_SECONDS = 20
 
 # The live call (app/live.py)
@@ -65,6 +94,7 @@ MAX_PURPOSE_LENGTH = 40
 MAX_NOTES_LENGTH = 200
 MAX_PARENT_NAME_LENGTH = 40
 MAX_PHONE_LENGTH = 20
+MAX_CHILD_NAME_LENGTH = 40
 
 METRICS_EVENTS = 500            # /api/metrics summarises this many recent events
 METRICS_CALLS = 20
@@ -75,6 +105,12 @@ MAX_EVENT_DETAIL_LENGTH = 500
 def now() -> datetime:
     """The wall-clock time in TIMEZONE, naive, as stored in the database."""
     return datetime.now(TIMEZONE).replace(tzinfo=None)
+
+
+def phone_enabled() -> bool:
+    """Whether every Voice Agents setting is there, so calls can go to a real telephone."""
+    ids = (VA_API_KEY, VA_ORG_ID, VA_WORKSPACE_ID, VA_APP_ID, VA_CONNECTION_ID, VA_AGENT_NUMBER)
+    return all(ids) and VA_APP_VERSION.isdecimal() and PUBLIC_URL.startswith("https://")
 
 
 def has_sarvam_key() -> bool:
@@ -106,3 +142,25 @@ REASONING_OFF_MODELS = ("deepseek", "qwen")  # model-name prefixes sent reasonin
 SARVAM_429_RETRIES = 1            # REST calls rate limited by Sarvam are tried once more
 SARVAM_429_BACKOFF_SECONDS = 1.0  # wait when there is no Retry-After
 SARVAM_429_MAX_WAIT_SECONDS = 4.0  # never wait longer: someone is on the phone
+
+# Full duplex: the parent can talk over the agent (app/live.py)
+BARGE_IN = True
+BARGE_IN_MIN_CHARS = 6          # fewer letters than this do not interrupt the agent
+BARGE_IN_ECHO_OVERLAP = 0.6     # share of 3-letter runs also in the agent's line that means echo
+
+# The agent's voice per language: (model, speaker). Female, as the fixed lines use feminine verbs.
+# hi/bn/en/gu/kn/mr/te have a native conversational persona; ta/pa/ml/od were picked by transcribing
+# both candidates back (intelligibility, not warmth).
+TTS_VOICES = {
+    "hi-IN": ("bulbul:v4-flash", "roopa_hi_conversational"),
+    "bn-IN": ("bulbul:v4-flash", "roopa_bn_conversational"),
+    "ta-IN": ("bulbul:v4-flash", "roopa_hi_conversational"),
+    "te-IN": ("bulbul:v4-flash", "kavitha_te_conversation"),
+    "mr-IN": ("bulbul:v4-flash", "ishita_mr_conversational"),
+    "gu-IN": ("bulbul:v4-flash", "pooja_gu_conversational"),
+    "kn-IN": ("bulbul:v4-flash", "chaitra_kn_conversation"),
+    "ml-IN": ("bulbul:v4-flash", "roopa_hi_conversational"),
+    "pa-IN": ("bulbul:v3", "suhani"),
+    "od-IN": ("bulbul:v4-flash", "roopa_hi_conversational"),
+    "en-IN": ("bulbul:v4-flash", "roopa_en_conversational"),
+}

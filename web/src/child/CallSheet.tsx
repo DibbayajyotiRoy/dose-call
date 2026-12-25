@@ -5,6 +5,7 @@ import { callState } from '../ui/callState'
 import OutcomeTag from '../ui/OutcomeTag'
 import Sheet from '../ui/Sheet'
 import { useTrace } from '../ui/useTrace'
+import PhoneCallTag from './PhoneCallTag'
 import Transcript from './Transcript'
 import TurnSpeeds from './TurnSpeeds'
 
@@ -21,6 +22,7 @@ export default function CallSheet({ call, name, onClose }: Props) {
     <Sheet title={`${dayName(call.date)}, ${clock(call.dose_time)}`} onClose={onClose}>
       <div className="space-y-3 rounded-2xl bg-surface p-4 ring-1 ring-line">
         <OutcomeTag state={callState(call)} />
+        <PhoneCallTag channel={call.channel} />
         <p className="text-lg font-semibold leading-snug text-pretty">{call.message ?? 'The call is still going on.'}</p>
         <p className="text-sm text-muted">{call.medicines}</p>
       </div>

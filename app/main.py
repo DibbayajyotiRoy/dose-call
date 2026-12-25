@@ -13,7 +13,10 @@ logging.basicConfig(level=config.LOG_LEVEL, format="%(asctime)s %(levelname)s %(
 log = logging.getLogger(__name__)
 
 # Only errors raised on purpose. Anything else is a bug: 500, details in the log only.
-ERROR_STATUS = {sarvam.SarvamError: 502, calls.UnknownCall: 404, calls.WrongState: 409}
+ERROR_STATUS = {
+    sarvam.SarvamError: 502, calls.Forbidden: 403,
+    calls.UnknownCall: 404, calls.WrongState: 409,
+}
 NOT_BUILT = "<!doctype html><title>Dose Call</title><p>Run <code>./run.sh</code> to build the app."
 
 
