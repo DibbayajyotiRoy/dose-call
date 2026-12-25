@@ -56,6 +56,16 @@ VA_AGENT_NUMBER = os.environ.get("DOSE_CALL_VA_AGENT_NUMBER", "").strip()
 # WEB_ORIGIN: the site allowed to call this server from a browser (the Amplify URL).
 PASSCODE = os.environ.get("DOSE_CALL_PASSCODE", "").strip()
 WEB_ORIGIN = os.environ.get("DOSE_CALL_WEB_ORIGIN", "").strip().rstrip("/")
+
+# Serverless hosting on AWS (deploy/). All empty on a laptop, where SQLite and a WebSocket are used.
+STORE = os.environ.get("DOSE_CALL_STORE", "sqlite").strip()         # "sqlite" | "dynamodb"
+TABLE = os.environ.get("DOSE_CALL_TABLE", "").strip()                # DynamoDB table name
+EVENTS_HTTP = os.environ.get("DOSE_CALL_EVENTS_HTTP", "").strip()    # AppSync Events HTTP host
+EVENTS_REALTIME = os.environ.get("DOSE_CALL_EVENTS_REALTIME", "").strip()  # ... realtime host
+EVENTS_KEY = os.environ.get("DOSE_CALL_EVENTS_KEY", "").strip()      # ... API key
+SESSION_FUNCTION = os.environ.get("DOSE_CALL_SESSION_FUNCTION", "").strip()  # Lambda that holds a call
+SERVERLESS = bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))        # running inside Lambda
+
 PUBLIC_URL = os.environ.get("DOSE_CALL_PUBLIC_URL", "").strip().rstrip("/")  # https, for webhooks
 PHONE_REQUEST_TIMEOUT_SECONDS = 10
 PHONE_RESULT_TIMEOUT_SECONDS = 600  # a phone call with no webhook by then is closed

@@ -9,10 +9,15 @@ dependencies = [
     "httpx",
     "python-multipart",
     "websockets>=17.4",
+    "mangum>=0.22.0",
 ]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "boto3>=1.45.8",
+    "moto>=5.2.7",
+    "pytest",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
