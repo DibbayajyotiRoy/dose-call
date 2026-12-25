@@ -1,10 +1,13 @@
 """App wiring: logging, startup, error mapping, the built frontend."""
 import asyncio
+import hmac
 import logging
 from contextlib import asynccontextmanager
+from urllib.parse import parse_qs
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from app import api, calls, config, db, sarvam, scheduler
@@ -34,6 +37,41 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Dose Call", lifespan=lifespan)
 app.include_router(api.router)
+
+
+OPEN_PATHS = {"/api/health", "/api/phone/webhook"}  # the webhook checks its own per-call token
+
+
+class Passcode:
+    """With DOSE_CALL_PASSCODE set, /api needs it: header X-Passcode, or ?key= (a WebSocket)."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        path = scope.get("path", "")
+        guarded = (
+            config.PASSCODE and scope["type"] in ("http", "websocket")
+            and path.startswith("/api/") and path not in OPEN_PATHS
+            and scope.get("method") != "OPTIONS"  # a browser's preflight carries no headers
+        )
+        if not guarded or hmac.compare_digest(_passcode(scope).encode(), config.PASSCODE.encode()):
+            return await self.inner(scope, receive, send)
+        if scope["type"] == "websocket":
+            return await send({"type": "websocket.close", "code": 4401})
+        await JSONResponse({"detail": "Passcode needed."}, 401)(scope, receive, send)
+
+
+def _passcode(scope) -> str:
+    header = dict(scope.get("headers") or []).get(b"x-passcode", b"").decode("latin-1")
+    return header or parse_qs(scope.get("query_string", b"").decode()).get("key", [""])[0]
+
+
+app.add_middleware(Passcode)
+if config.WEB_ORIGIN:  # added last so it wraps the passcode check: a 401 still carries CORS headers
+    app.add_middleware(
+        CORSMiddleware, allow_origins=[config.WEB_ORIGIN], allow_methods=["*"], allow_headers=["*"]
+    )
 
 
 def _error_handler(status: int):

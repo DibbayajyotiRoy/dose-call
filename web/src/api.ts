@@ -103,6 +103,12 @@ export interface Health {
 
 const BASE = import.meta.env.VITE_API_URL ?? ''
 
+// A public server asks for a passcode. A link can carry it (?key=...), so the link just works.
+const KEY = 'dose-call-key'
+const fromLink = new URLSearchParams(window.location.search).get('key')
+if (fromLink) localStorage.setItem(KEY, fromLink)
+export const passcode = (): string => localStorage.getItem(KEY) ?? ''
+
 /** Thrown for any failed request; `message` is safe to show to the user. */
 export class ApiError extends Error {
   status: number
@@ -115,9 +121,16 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(BASE + path, init)
+    response = await fetch(BASE + path, { ...init, headers: { ...init?.headers, 'X-Passcode': passcode() } })
   } catch {
     throw new ApiError(0, 'Could not reach the server. Check your connection and try again.')
+  }
+  if (response.status === 401) {
+    const entered = window.prompt('Passcode for this Dose Call demo')
+    if (entered) {
+      localStorage.setItem(KEY, entered.trim())
+      window.location.reload()
+    }
   }
   const body = await response.json().catch(() => null)
   if (!response.ok) {

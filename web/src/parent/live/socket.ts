@@ -1,6 +1,7 @@
 // A typed WebSocket for one call.
 
 import type { ClientMessage, ServerMessage } from './protocol'
+import { passcode } from '../../api'
 
 interface Handlers {
   onOpen: () => void
@@ -21,6 +22,7 @@ export interface CallSocket {
 function liveUrl(callId: number): URL {
   const url = new URL(`${import.meta.env.VITE_API_URL ?? ''}/api/calls/${callId}/live`, window.location.href)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+  if (passcode()) url.searchParams.set('key', passcode())
   return url
 }
 

@@ -52,6 +52,10 @@ VA_APP_ID = os.environ.get("DOSE_CALL_VA_APP_ID", "").strip()
 VA_APP_VERSION = os.environ.get("DOSE_CALL_VA_APP_VERSION", "").strip()
 VA_CONNECTION_ID = os.environ.get("DOSE_CALL_VA_CONNECTION_ID", "").strip()
 VA_AGENT_NUMBER = os.environ.get("DOSE_CALL_VA_AGENT_NUMBER", "").strip()
+# Set both on a public server. PASSCODE: every /api call but health and the phone webhook needs it.
+# WEB_ORIGIN: the site allowed to call this server from a browser (the Amplify URL).
+PASSCODE = os.environ.get("DOSE_CALL_PASSCODE", "").strip()
+WEB_ORIGIN = os.environ.get("DOSE_CALL_WEB_ORIGIN", "").strip().rstrip("/")
 PUBLIC_URL = os.environ.get("DOSE_CALL_PUBLIC_URL", "").strip().rstrip("/")  # https, for webhooks
 PHONE_REQUEST_TIMEOUT_SECONDS = 10
 PHONE_RESULT_TIMEOUT_SECONDS = 600  # a phone call with no webhook by then is closed

@@ -185,3 +185,16 @@ def test_frontend_served_with_spa_fallback(monkeypatch, tmp_path):
     assert client.get("/sample-prescription.png").content == b"PNG"
     assert client.get("/assets/gone.js").status_code == 404
     assert client.get("/api/nope").json() == {"detail": "Not found."}
+
+
+def test_passcode_guards_the_api_when_set(monkeypatch):
+    monkeypatch.setattr(config, "PASSCODE", "open-sesame")
+    assert client.get("/api/setup").status_code == 401
+    assert client.get("/api/setup", headers={"X-Passcode": "wrong"}).status_code == 401
+    assert client.get("/api/setup", headers={"X-Passcode": "open-sesame"}).status_code == 200
+    assert client.get("/api/setup?key=open-sesame").status_code == 200
+    assert client.get("/api/health").status_code == 200  # the page needs it before it has a passcode
+    assert client.post("/api/phone/webhook", json={}).status_code != 401  # guarded by its own token
+    assert client.get("/").status_code == 200  # the pages themselves are not secret
+    with pytest.raises(Exception), client.websocket_connect("/api/calls/1/live"):
+        pass

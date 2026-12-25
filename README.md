@@ -4,6 +4,10 @@
 
 Built for Sarvam's end-of-year hackathon, track *Call Family More*. Work in progress.
 
+[![Watch the 60-second demo, with sound](docs/images/demo-poster.jpg)](docs/dose-call-demo.mp4)
+
+**[Watch the 60-second demo](docs/dose-call-demo.mp4)** (with sound: the agent's real Bengali voice).
+
 | Set up from a photo | The call | What the child sees |
 |---|---|---|
 | ![Schedule read from a prescription](docs/images/child-setup.png) | ![A call in Bengali](docs/images/parent-call.png) | ![Messages and today's doses](docs/images/child-home.png) |
