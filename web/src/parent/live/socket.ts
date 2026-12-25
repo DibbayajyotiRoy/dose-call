@@ -1,9 +1,10 @@
-// A typed WebSocket for one call.
+// A typed connection for one call: a direct WebSocket, or AppSync Events when the build names one.
 
 import type { ClientMessage, ServerMessage } from './protocol'
 import { passcode } from '../../api'
+import { openEventsSocket } from './eventsSocket'
 
-interface Handlers {
+export interface Handlers {
   onOpen: () => void
   onMessage: (message: ServerMessage) => void
   onAudio: (chunk: ArrayBuffer) => void
@@ -28,6 +29,7 @@ function liveUrl(callId: number): URL {
 
 /** Connect to the live call. */
 export function openCallSocket(callId: number, handlers: Handlers): CallSocket {
+  if (import.meta.env.VITE_EVENTS_REALTIME) return openEventsSocket(callId, handlers)
   const ws = new WebSocket(liveUrl(callId))
   ws.binaryType = 'arraybuffer'
   let closed = false

@@ -1,0 +1,237 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Dose Call backend (Lambda, DynamoDB, AppSync Events). Deploy with deploy/deploy.sh.
+
+Parameters:
+  SarvamApiKey:
+    Type: String
+    NoEcho: true
+    MinLength: 1
+  Passcode:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+  WebOrigin:
+    Type: String
+    Description: The web app's origin, e.g. https://preview-xxxx--dose-call.amplify.app (no trailing slash)
+  EventsKeyExpires:
+    Type: Number
+    Description: Epoch seconds. AppSync allows at most 365 days ahead; each deploy.sh run pushes it out again.
+  TimeZone:
+    Type: String
+    Default: Asia/Kolkata
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  EventsApi:
+    Type: AWS::AppSync::Api
+    Properties:
+      Name: !Ref AWS::StackName
+      EventConfig:
+        AuthProviders: [{ AuthType: API_KEY }]
+        ConnectionAuthModes: [{ AuthType: API_KEY }]
+        DefaultPublishAuthModes: [{ AuthType: API_KEY }]
+        DefaultSubscribeAuthModes: [{ AuthType: API_KEY }]
+  CallsNamespace:
+    Type: AWS::AppSync::ChannelNamespace
+    Properties:
+      ApiId: !GetAtt EventsApi.ApiId
+      Name: calls
+      # The API key is in the web app, so anyone can have it. A call's channel has a random name;
+      # refusing wildcards stops a key holder from listening to every call with /calls/*.
+      CodeHandlers: |
+        import { util } from '@aws-appsync/utils'
+        export function onSubscribe(ctx) {
+          if (ctx.info.channel.path.includes('*')) util.unauthorized()
+        }
+  EventsKey:
+    Type: AWS::AppSync::ApiKey
+    Properties:
+      ApiId: !GetAtt EventsApi.ApiId
+      Expires: !Ref EventsKeyExpires
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}
+      RetentionInDays: 14
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: dose-call
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt LogGroup.Arn
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:ConditionCheckItem
+                Resource: !GetAtt Table.Arn
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                # Built from the name: !GetAtt would make the role and the function depend on each other.
+                Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-session
+
+  # Holds one live call. It must not reference ApiFunction or its URL (ApiFunction references this one).
+  SessionFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-session
+      Runtime: python3.13
+      Architectures: [x86_64]
+      Handler: app.aws.session.handler
+      Code: code.zip # deploy.sh puts the zip next to a copy of this file
+      Role: !GetAtt Role.Arn
+      Timeout: 900
+      MemorySize: 512
+      LoggingConfig: { LogGroup: !Ref LogGroup, LogFormat: JSON, ApplicationLogLevel: INFO }
+      Environment:
+        Variables:
+          DOSE_CALL_STORE: dynamodb
+          DOSE_CALL_TABLE: !Ref Table
+          DOSE_CALL_EVENTS_HTTP: !GetAtt EventsApi.Dns.Http
+          DOSE_CALL_EVENTS_REALTIME: !GetAtt EventsApi.Dns.Realtime
+          DOSE_CALL_EVENTS_KEY: !GetAtt EventsKey.ApiKey
+          DOSE_CALL_TZ: !Ref TimeZone
+          DOSE_CALL_PASSCODE: !Ref Passcode
+          DOSE_CALL_WEB_ORIGIN: !Ref WebOrigin
+          SARVAM_API_KEY: !Ref SarvamApiKey
+  # A failed call must not be run again behind the parent's back.
+  SessionNoRetry:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties:
+      FunctionName: !Ref SessionFunction
+      Qualifier: $LATEST
+      MaximumRetryAttempts: 0
+      MaximumEventAgeInSeconds: 60
+
+  # No DOSE_CALL_PUBLIC_URL here: a function cannot reference its own URL. app/aws/api.py takes it
+  # from the request instead.
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-api
+      Runtime: python3.13
+      Architectures: [x86_64]
+      Handler: app.aws.api.handler
+      Code: code.zip
+      Role: !GetAtt Role.Arn
+      Timeout: 60
+      MemorySize: 512
+      LoggingConfig: { LogGroup: !Ref LogGroup, LogFormat: JSON, ApplicationLogLevel: INFO }
+      Environment:
+        Variables:
+          DOSE_CALL_STORE: dynamodb
+          DOSE_CALL_TABLE: !Ref Table
+          DOSE_CALL_EVENTS_HTTP: !GetAtt EventsApi.Dns.Http
+          DOSE_CALL_EVENTS_REALTIME: !GetAtt EventsApi.Dns.Realtime
+          DOSE_CALL_EVENTS_KEY: !GetAtt EventsKey.ApiKey
+          DOSE_CALL_SESSION_FUNCTION: !Ref SessionFunction
+          DOSE_CALL_TZ: !Ref TimeZone
+          DOSE_CALL_PASSCODE: !Ref Passcode
+          DOSE_CALL_WEB_ORIGIN: !Ref WebOrigin
+          SARVAM_API_KEY: !Ref SarvamApiKey
+
+  # No Cors block: the app sends its own CORS headers.
+  ApiUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt ApiFunction.Arn
+      AuthType: NONE
+  # A public URL needs both of these (function URLs made since October 2025).
+  ApiUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+  TickFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-tick
+      Runtime: python3.13
+      Architectures: [x86_64]
+      Handler: app.aws.tick.handler
+      Code: code.zip
+      Role: !GetAtt Role.Arn
+      Timeout: 60
+      MemorySize: 512
+      LoggingConfig: { LogGroup: !Ref LogGroup, LogFormat: JSON, ApplicationLogLevel: INFO }
+      Environment:
+        Variables:
+          DOSE_CALL_STORE: dynamodb
+          DOSE_CALL_TABLE: !Ref Table
+          DOSE_CALL_EVENTS_HTTP: !GetAtt EventsApi.Dns.Http
+          DOSE_CALL_EVENTS_REALTIME: !GetAtt EventsApi.Dns.Realtime
+          DOSE_CALL_EVENTS_KEY: !GetAtt EventsKey.ApiKey
+          DOSE_CALL_SESSION_FUNCTION: !Ref SessionFunction
+          DOSE_CALL_TZ: !Ref TimeZone
+          DOSE_CALL_PASSCODE: !Ref Passcode
+          DOSE_CALL_WEB_ORIGIN: !Ref WebOrigin
+          DOSE_CALL_PUBLIC_URL: !GetAtt ApiUrl.FunctionUrl # the app strips the trailing slash
+          SARVAM_API_KEY: !Ref SarvamApiKey
+  TickNoRetry:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties:
+      FunctionName: !Ref TickFunction
+      Qualifier: $LATEST
+      MaximumRetryAttempts: 0
+      MaximumEventAgeInSeconds: 60
+  TickRule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(1 minute)
+      Targets:
+        - { Id: tick, Arn: !GetAtt TickFunction.Arn }
+  TickPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref TickFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt TickRule.Arn
+
+Outputs:
+  ApiUrl:
+    Value: !GetAtt ApiUrl.FunctionUrl
+  EventsHttp:
+    Value: !GetAtt EventsApi.Dns.Http
+  EventsRealtime:
+    Value: !GetAtt EventsApi.Dns.Realtime
+  EventsKey:
+    Value: !GetAtt EventsKey.ApiKey # public by design: the browser gets it
+  TableName:
+    Value: !Ref Table

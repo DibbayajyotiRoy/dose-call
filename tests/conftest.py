@@ -12,6 +12,8 @@ ITEMS = [{"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure"}]
 def temp_db(tmp_path, monkeypatch):
     """A throwaway database, and no background thread preparing openings (it would outlive the test)."""
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
+    monkeypatch.setattr(config, "STORE", "sqlite")
+    monkeypatch.setattr(config, "SERVERLESS", False)
     monkeypatch.setattr(calls, "_in_background", lambda work, *args: None)
     for name in ("API_KEY", "ORG_ID", "WORKSPACE_ID", "APP_ID", "APP_VERSION", "CONNECTION_ID"):
         monkeypatch.setattr(config, f"VA_{name}", "")  # a developer's .env must not ring anyone

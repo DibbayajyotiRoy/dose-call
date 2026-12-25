@@ -37,6 +37,10 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Dose Call", lifespan=lifespan)
 app.include_router(api.router)
+if config.SERVERLESS:  # only there: it starts the Lambda that holds a call, and needs boto3
+    from app import live_start
+
+    app.include_router(live_start.router)
 
 
 OPEN_PATHS = {"/api/health", "/api/phone/webhook"}  # the webhook checks its own per-call token

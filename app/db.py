@@ -65,7 +65,9 @@ ADDED_COLUMNS = {  # table -> columns a database made earlier may lack
 
 
 def init() -> None:
-    """Create the tables. Called once at startup."""
+    """Create the tables. Called once at startup. DynamoDB's table is made by CloudFormation."""
+    if config.STORE == "dynamodb":
+        return
     with connect() as conn:
         conn.executescript(SCHEMA)
         for table, columns in ADDED_COLUMNS.items():
@@ -84,6 +86,11 @@ def connect() -> Iterator[sqlite3.Connection]:
             yield conn
     finally:
         conn.close()
+
+
+def encode(column: str, value: object) -> object:
+    """A value as a column holds it: the JSON columns as text."""
+    return json.dumps(value) if column in JSON_COLUMNS else value
 
 
 def to_dict(row: sqlite3.Row | None) -> dict | None:

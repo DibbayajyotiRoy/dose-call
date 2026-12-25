@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, UploadFile, WebSocket
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app import calls, config, db, live, metrics, sarvam
+from app import calls, config, live, metrics, sarvam, store
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -95,35 +95,20 @@ def read_prescription(file: UploadFile) -> dict:
 @router.get("/setup")
 def get_setup() -> dict:
     """The saved family and medicines."""
-    with db.connect() as conn:
-        family = conn.execute(
-            "SELECT parent_name, child_name, lang, phone, setup_saved_at FROM family WHERE id = 1"
-        ).fetchone()
-        rows = conn.execute(
-            "SELECT name, dose, purpose, times, notes FROM medicines ORDER BY id"
-        ).fetchall()
-    return {**dict(family), "medicines": [db.to_dict(row) for row in rows]}
+    backend = store.current()
+    return {**backend.get_family(), "medicines": backend.get_medicines()}
 
 
 @router.put("/setup")
 def put_setup(setup: Setup) -> dict:
     """Replace the family and medicines."""
-    with db.connect() as conn:
-        conn.execute(
-            "UPDATE family SET parent_name = ?, child_name = ?, lang = ?, phone = ? WHERE id = 1",
-            (setup.parent_name, setup.child_name, setup.lang, setup.phone),
-        )
-        if any(medicine.times for medicine in setup.medicines):
-            # The first save only: doses due before it were never going to be called.
-            conn.execute(
-                "UPDATE family SET setup_saved_at = COALESCE(setup_saved_at, ?) WHERE id = 1",
-                (config.now().strftime(config.TIMESTAMP),),
-            )
-        conn.execute("DELETE FROM medicines")
-        conn.executemany(
-            "INSERT INTO medicines (name, dose, purpose, times, notes) VALUES (?, ?, ?, ?, ?)",
-            [(m.name, m.dose, m.purpose, json.dumps(m.times), m.notes) for m in setup.medicines],
-        )
+    # The first save with a time only: doses due before it were never going to be called.
+    timed = any(medicine.times for medicine in setup.medicines)
+    store.current().save_setup(
+        setup.model_dump(exclude={"medicines"}),
+        [medicine.model_dump() for medicine in setup.medicines],
+        config.now().strftime(config.TIMESTAMP) if timed else None,
+    )
     log.info("setup saved lang=%s medicines=%s", setup.lang, len(setup.medicines))
     return get_setup()
 

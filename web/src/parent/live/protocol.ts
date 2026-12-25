@@ -1,4 +1,5 @@
 // The messages of WS /api/calls/{id}/live. Binary frames carry PCM16 audio in both directions.
+// Over AppSync Events (eventsSocket.ts) the same messages travel inside envelopes.
 
 export type ClientMessage =
   | { type: 'start' }

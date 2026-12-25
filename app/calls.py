@@ -2,19 +2,19 @@
 
 ringing -> active -> done, or ringing/active -> unanswered. A phone call stays ringing until its
 webhook reports how it went. Every status change is a guarded
-UPDATE, so the scheduler thread and request threads cannot move the same call twice.
+update in app.store, so the scheduler, request threads and other processes cannot move the same
+call twice.
 """
-import json
 import logging
 import secrets
-import sqlite3
 import threading
 import time
 from collections.abc import Callable
-from concurrent.futures import Future
+from concurrent.futures import Future, wait
 from datetime import datetime, timedelta
 
-from app import config, conversation, db, metrics, phone, sarvam, sarvam_stream
+from app import config, conversation, metrics, phone, sarvam, sarvam_stream, store
+from app.store import WrongState
 
 log = logging.getLogger(__name__)
 
@@ -24,14 +24,12 @@ CUT_OFF = " was cut off. Please call them."
 
 # Opening line and audio being made while the phone rings, by call id.
 _prepared: dict[int, Future] = {}
+# Background work not finished yet, for drain().
+_running: set[Future] = set()
 
 
 class UnknownCall(LookupError):
     """No call has this id."""
-
-
-class WrongState(ValueError):
-    """The call (or the line) is not in a state that allows this."""
 
 
 class Forbidden(PermissionError):
@@ -49,26 +47,12 @@ def start(dose_time: str, items: list[dict], date: str | None = None, callback_o
     parent = family()
     by_phone = config.phone_enabled() and bool(parent["phone"])
     token = secrets.token_urlsafe(24) if by_phone else None
-    with db.connect() as conn:
-        if callback_of is not None:
-            claimed = conn.execute(
-                "UPDATE calls SET callback_at = NULL WHERE id = ? AND callback_at IS NOT NULL",
-                (callback_of,),
-            )
-            if not claimed.rowcount:
-                raise WrongState(f"Call {callback_of} has no pending callback.")
-        inserted = conn.execute(
-            "INSERT INTO calls (date, dose_time, medicines, items, created_at, updated_at, "
-            "channel, webhook_token) SELECT ?, ?, ?, ?, ?, ?, ?, ? "
-            "WHERE NOT EXISTS (SELECT 1 FROM calls WHERE status IN ('ringing', 'active'))",
-            (
-                date or now.date().isoformat(), dose_time, ", ".join(map(describe, items)),
-                json.dumps(items), stamp, stamp, "phone" if by_phone else "browser", token,
-            ),
-        )
-        if not inserted.rowcount:
-            raise WrongState("A call is already in progress.")  # rolls back the callback claim
-    call_id = inserted.lastrowid
+    call_id = store.current().create_call({
+        "date": date or now.date().isoformat(), "dose_time": dose_time,
+        "medicines": ", ".join(map(describe, items)), "items": items, "status": "ringing",
+        "transcript": [], "created_at": stamp, "updated_at": stamp,
+        "channel": "phone" if by_phone else "browser", "webhook_token": token,
+    }, callback_of=callback_of)
     log.info("call %s ringing dose_time=%s callback_of=%s", call_id, dose_time, callback_of)
     if by_phone:
         call = {"id": call_id, "dose_time": dose_time, "items": items, "webhook_token": token}
@@ -80,27 +64,22 @@ def start(dose_time: str, items: list[dict], date: str | None = None, callback_o
 
 def ringing() -> dict | None:
     """The call ringing the browser page now, if any."""
-    with db.connect() as conn:
-        return db.to_dict(conn.execute(
-            "SELECT * FROM calls WHERE status = 'ringing' AND channel = 'browser'"
-        ).fetchone())
+    return next((
+        call for call in store.current().open_calls()
+        if call["status"] == "ringing" and call["channel"] == "browser"
+    ), None)
 
 
 def phone_result(token: str, payload: dict) -> None:
     """Apply a phone call's webhook. A repeat, or one that comes after the call closed, is ignored."""
     call, family = _webhook_call(token, payload)
     result = phone.parse_webhook(payload, family["parent_name"])
-    with db.connect() as conn:
-        applied = conn.execute(
-            "UPDATE calls SET status = 'active', updated_at = ? "
-            "WHERE id = ? AND status = 'ringing' AND channel = 'phone'",
-            (_stamp(), call["id"]),
-        ).rowcount
-        if applied:
-            _close_phone_call(conn, call, family["parent_name"], result)
-    if not applied:
+    changes = _phone_changes(call, family["parent_name"], result)
+    if not store.current().update_call(call["id"], changes, status="ringing", channel="phone"):
         log.warning("call %s webhook ignored status=%s", call["id"], result["status"])
         return
+    if result["status"] == "failed" and not result["connected"]:
+        log.warning("call %s failed: %s", call["id"], result["reason"])
     metrics.record(
         call["id"], 0, "phone_call", result["duration"] * 1000, result["status"] != "failed",
         f"{result['status']} {result['reason']}".strip(),
@@ -111,9 +90,8 @@ def phone_result(token: str, payload: dict) -> None:
 def answer(call_id: int) -> dict:
     """Pick up a ringing call and return the opening line as text, PCM16 audio and timings."""
     started = time.perf_counter()
-    with db.connect() as conn:
-        _browser_only(conn, call_id)
-        _transition(conn, call_id, "ringing", "active")
+    _browser_only(call_id)
+    _transition(call_id, "ringing", "active")
     try:
         opening = _ready_opening(call_id)
         if opening is None:
@@ -132,12 +110,8 @@ def answer(call_id: int) -> dict:
 
 def ring_again(call_id: int) -> None:
     """Undo an answer that never reached the parent: active -> ringing, nothing said."""
-    with db.connect() as conn:
-        conn.execute(
-            "UPDATE calls SET status = 'ringing', transcript = '[]', updated_at = ? "
-            "WHERE id = ? AND status = 'active'",
-            (_stamp(), call_id),
-        )
+    changes = {"status": "ringing", "transcript": [], "updated_at": _stamp()}
+    store.current().update_call(call_id, changes, status="active")
 
 
 def think(call_id: int, heard: str) -> dict:
@@ -170,30 +144,26 @@ def note_heard(call_id: int, heard: str) -> None:
 
 def family() -> dict:
     """The parent being called: parent_name, lang, phone."""
-    with db.connect() as conn:
-        return _family(conn)
+    return store.current().get_family()
 
 
 def decline(call_id: int) -> None:
     """The parent rejected a ringing call."""
-    with db.connect() as conn:
-        _browser_only(conn, call_id)
-        if not _miss(conn, config.now(), "answer", "id = ? AND status = 'ringing'", call_id):
-            raise WrongState(f"Call {call_id} is {_get(conn, call_id)['status']}, not ringing.")
+    _browser_only(call_id)
+    if not _miss(_get(call_id), config.now(), "answer", status="ringing"):
+        raise WrongState(f"Call {call_id} is {_get(call_id)['status']}, not ringing.")
     _prepared.pop(call_id, None)
     log.info("call %s declined", call_id)
 
 
 def hang_up(call_id: int) -> None:
     """The parent ended the call. A call that is already over is left as it is."""
-    with db.connect() as conn:
-        status = _get(conn, call_id)["status"]
-        conn.execute(
-            "UPDATE calls SET status = 'done', outcome = COALESCE(outcome, 'unanswered'), "
-            "message = (SELECT parent_name FROM family) || ' ended the call early.', updated_at = ? "
-            "WHERE id = ? AND status = 'active'",
-            (_stamp(), call_id),
-        )
+    call = _get(call_id)
+    status = call["status"]
+    store.current().update_call(call_id, {
+        "status": "done", "outcome": call["outcome"] or "unanswered",
+        "message": f"{family()['parent_name']} ended the call early.", "updated_at": _stamp(),
+    }, status="active")
     if status == "ringing":
         decline(call_id)
     log.info("call %s hung up while %s", call_id, status)
@@ -202,15 +172,16 @@ def hang_up(call_id: int) -> None:
 def close_abandoned() -> None:
     """At startup: no socket survives a restart, so an open browser call was cut off.
 
-    A phone call carries on without us, so it waits for its webhook.
+    A phone call carries on without us, so it waits for its webhook. In Lambda a starting process
+    says nothing about calls other processes hold, so expire_unanswered alone closes them.
     """
-    with db.connect() as conn:
-        closed = conn.execute(
-            "UPDATE calls SET status = 'unanswered', outcome = 'unanswered', "
-            "message = 'The call with ' || (SELECT parent_name FROM family) || ? , updated_at = ? "
-            "WHERE status IN ('ringing', 'active') AND channel = 'browser'",
-            (CUT_OFF, _stamp()),
-        ).rowcount
+    if config.SERVERLESS:
+        return
+    message = f"The call with {family()['parent_name']}{CUT_OFF}"
+    closed = sum(
+        _close(call["id"], config.now(), message, status=call["status"])
+        for call in store.current().open_calls() if call["channel"] == "browser"
+    )
     if closed:
         log.warning("closed %s call(s) left open by the last run", closed)
 
@@ -218,45 +189,41 @@ def close_abandoned() -> None:
 def expire_unanswered(now: datetime | None = None) -> None:
     """Close calls that rang too long or were answered and then abandoned."""
     now = now or config.now()
-    with db.connect() as conn:
-        for status, timeout, verb in (
-            ("ringing", config.RING_TIMEOUT_SECONDS, "answer"),
-            ("active", config.ACTIVE_TIMEOUT_SECONDS, "finish"),
-        ):
-            where = "status = ? AND channel = 'browser' AND updated_at <= ?"
-            for call_id in _miss(conn, now, verb, where, status, _before(now, timeout)):
-                _prepared.pop(call_id, None)
-                log.info("call %s expired while %s", call_id, status)
-        for call_id in _close(
-            conn, now,
-            "'We got no result for the ' || dose_time || ' call to ' "
-            "|| (SELECT parent_name FROM family) || '. Please call them.'",
-            "status = 'ringing' AND channel = 'phone' AND updated_at <= ?",
-            _before(now, config.PHONE_RESULT_TIMEOUT_SECONDS),
-        ):
-            log.warning("call %s had no phone result", call_id)
+    for call in store.current().open_calls():
+        status = call["status"]
+        if call["channel"] == "browser":
+            timeout, verb = (
+                (config.RING_TIMEOUT_SECONDS, "answer") if status == "ringing"
+                else (config.ACTIVE_TIMEOUT_SECONDS, "finish")
+            )
+            if _miss(call, now, verb, status=status, updated_by=_before(now, timeout)):
+                _prepared.pop(call["id"], None)
+                log.info("call %s expired while %s", call["id"], status)
+        elif status == "ringing":
+            message = (
+                f"We got no result for the {call['dose_time']} call to {family()['parent_name']}. "
+                "Please call them."
+            )
+            stale = _before(now, config.PHONE_RESULT_TIMEOUT_SECONDS)
+            if _close(call["id"], now, message, status=status, updated_by=stale):
+                log.warning("call %s had no phone result", call["id"])
 
 
 def due_callbacks(now: datetime | None = None) -> list[dict]:
     """Calls whose promised callback time has arrived and is not stale."""
     now = now or config.now()
     oldest = now - timedelta(minutes=config.CALLBACK_MAX_AGE_MINUTES)
-    with db.connect() as conn:
-        rows = conn.execute(
-            "SELECT * FROM calls WHERE callback_at BETWEEN ? AND ? ORDER BY callback_at",
-            (oldest.strftime(config.TIMESTAMP), now.strftime(config.TIMESTAMP)),
-        ).fetchall()
-    return [db.to_dict(row) for row in rows]
+    return store.current().due_callbacks(
+        oldest.strftime(config.TIMESTAMP), now.strftime(config.TIMESTAMP)
+    )
 
 
 def dose_schedule() -> dict[str, list[dict]]:
     """Each dose time -> the items due then, e.g. {"08:00": [to_item(medicine), ...]}."""
     schedule: dict[str, list[dict]] = {}
-    with db.connect() as conn:
-        for row in conn.execute("SELECT * FROM medicines ORDER BY id"):
-            medicine = db.to_dict(row)
-            for clock in medicine["times"]:
-                schedule.setdefault(clock, []).append(to_item(medicine))
+    for medicine in store.current().get_medicines():
+        for clock in medicine["times"]:
+            schedule.setdefault(clock, []).append(to_item(medicine))
     return dict(sorted(schedule.items()))
 
 
@@ -272,76 +239,63 @@ def describe(item: dict) -> str:
 
 def has_call(date: str, dose_time: str) -> bool:
     """Whether this dose has already been rung on this date."""
-    with db.connect() as conn:
-        return conn.execute(
-            "SELECT 1 FROM calls WHERE date = ? AND dose_time = ?", (date, dose_time)
-        ).fetchone() is not None
+    return store.current().has_call(date, dose_time)
 
 
 def week() -> list[dict]:
     """Calls from the last 7 days, newest first."""
     since = (config.now().date() - timedelta(days=6)).isoformat()
-    return _list("WHERE date >= ? ORDER BY created_at DESC, id DESC", since)
+    return [_summary(call) for call in store.current().calls_since(since)]
 
 
 def recent(limit: int) -> list[dict]:
     """The latest calls, newest first."""
-    return _list("ORDER BY id DESC LIMIT ?", limit)
+    return [_summary(call) for call in store.current().recent_calls(limit)]
 
 
 def detail(call_id: int) -> dict:
     """One call with everything that was said."""
-    with db.connect() as conn:
-        call = _get(conn, call_id)
-    return {key: call[key] for key in (*CALL_COLUMNS.split(", "), "transcript")}
+    call = _get(call_id)
+    return {**_summary(call), "transcript": call["transcript"]}
 
 
-def _list(clause: str, *params: object) -> list[dict]:
-    with db.connect() as conn:
-        rows = conn.execute(f"SELECT {CALL_COLUMNS} FROM calls {clause}", params).fetchall()
-    return [dict(row) for row in rows]
+def _summary(call: dict) -> dict:
+    return {key: call[key] for key in CALL_COLUMNS.split(", ")}
 
 
 def _stamp() -> str:
     return config.now().strftime(config.TIMESTAMP)
 
 
-def _get(conn: sqlite3.Connection, call_id: int) -> dict:
-    call = db.to_dict(conn.execute("SELECT * FROM calls WHERE id = ?", (call_id,)).fetchone())
+def _get(call_id: int) -> dict:
+    call = store.current().get_call(call_id)
     if call is None:
         raise UnknownCall(f"No call with id {call_id}.")
     return call
 
 
-def _family(conn: sqlite3.Connection) -> dict:
-    return dict(conn.execute("SELECT * FROM family WHERE id = 1").fetchone())
+def _transition(call_id: int, old: str, new: str) -> None:
+    changes = {"status": new, "updated_at": _stamp()}
+    if not store.current().update_call(call_id, changes, status=old):
+        raise WrongState(f"Call {call_id} is {_get(call_id)['status']}, not {old}.")
 
 
-def _transition(conn: sqlite3.Connection, call_id: int, old: str, new: str) -> None:
-    changed = conn.execute(
-        "UPDATE calls SET status = ?, updated_at = ? WHERE id = ? AND status = ?",
-        (new, _stamp(), call_id, old),
-    )
-    if not changed.rowcount:
-        raise WrongState(f"Call {call_id} is {_get(conn, call_id)['status']}, not {old}.")
+def _miss(call: dict, now: datetime, verb: str, **guard: object) -> bool:
+    """Mark a call unanswered ("Ma didn't <verb> the 08:00 call.") if `guard` still holds."""
+    message = f"{family()['parent_name']} didn't {verb} the {call['dose_time']} call."
+    return _close(call["id"], now, message, **guard)
 
 
-def _miss(conn: sqlite3.Connection, now: datetime, verb: str, where: str, *params: object) -> list[int]:
-    """Mark the matching calls unanswered ("Ma didn't <verb> the 08:00 call.") and return their ids."""
-    message = f"(SELECT parent_name FROM family) || ' didn''t {verb} the ' || dose_time || ' call.'"
-    return _close(conn, now, message, where, *params)
+def _close(call_id: int, now: datetime, message: str, **guard: object) -> bool:
+    """Mark a call unanswered with `message` if `guard` (see store.update_call) still holds."""
+    return store.current().update_call(call_id, _unanswered(now, message), **guard)
 
 
-def _close(
-    conn: sqlite3.Connection, now: datetime, message: str, where: str, *params: object
-) -> list[int]:
-    """Mark the matching calls unanswered with `message` (SQL text) and return their ids."""
-    rows = conn.execute(
-        f"UPDATE calls SET status = 'unanswered', outcome = 'unanswered', message = {message}, "
-        f"updated_at = ? WHERE {where} RETURNING id",
-        (now.strftime(config.TIMESTAMP), *params),
-    ).fetchall()
-    return [row["id"] for row in rows]
+def _unanswered(now: datetime, message: str) -> dict:
+    return {
+        "status": "unanswered", "outcome": "unanswered", "message": message,
+        "updated_at": now.strftime(config.TIMESTAMP),
+    }
 
 
 def _before(now: datetime, seconds: int) -> str:
@@ -349,7 +303,12 @@ def _before(now: datetime, seconds: int) -> str:
 
 
 def _prepare(call_id: int) -> None:
-    """Make the browser call's opening line while it rings."""
+    """Make the browser call's opening line while it rings.
+
+    Not in Lambda: the process that answers is another one, so `answer` makes the line itself.
+    """
+    if config.SERVERLESS:
+        return
     _prepared[call_id] = _in_background(_make_opening, call_id)
 
 
@@ -360,21 +319,16 @@ def _dial(call: dict, family: dict) -> None:
     except phone.PhoneError as error:
         log.warning("call %s not placed, ringing the browser instead: %s", call["id"], error)
         metrics.record(call["id"], 0, "phone_call", 0, False, str(error))
-        with db.connect() as conn:
-            conn.execute(
-                "UPDATE calls SET channel = 'browser', updated_at = ? "
-                "WHERE id = ? AND status = 'ringing'",
-                (_stamp(), call["id"]),
-            )
+        changes = {"channel": "browser", "updated_at": _stamp()}
+        store.current().update_call(call["id"], changes, status="ringing")
         _prepare(call["id"])
         return
-    with db.connect() as conn:
-        conn.execute("UPDATE calls SET attempt_id = ? WHERE id = ?", (attempt_id, call["id"]))
+    store.current().update_call(call["id"], {"attempt_id": attempt_id})
     log.info("call %s placed by phone attempt=%s", call["id"], attempt_id)
 
 
-def _browser_only(conn: sqlite3.Connection, call_id: int) -> None:
-    if _get(conn, call_id)["channel"] != "browser":
+def _browser_only(call_id: int) -> None:
+    if _get(call_id)["channel"] != "browser":
         raise WrongState(f"Call {call_id} is on the telephone.")
 
 
@@ -385,50 +339,39 @@ def _webhook_call(token: str, payload: dict) -> tuple[dict, dict]:
     metadata = metadata if isinstance(metadata, dict) else {}
     call_id = metadata.get("call_id")
     if type(call_id) is int and 0 < call_id < 2**62:
-        with db.connect() as conn:
-            call = db.to_dict(conn.execute("SELECT * FROM calls WHERE id = ?", (call_id,)).fetchone())
-            family = _family(conn)
+        call = store.current().get_call(call_id)
         expected = ((call or {}).get("webhook_token") or "").encode()
         given = (token, str(metadata.get("token", "")))
         if expected and all(secrets.compare_digest(expected, one.encode()) for one in given):
-            return call, family
+            return call, family()
     raise Forbidden("This webhook is not for one of our calls.")
 
 
-def _close_phone_call(conn: sqlite3.Connection, call: dict, parent_name: str, result: dict) -> None:
-    """Finish a phone call (already moved to active) from its parsed webhook."""
+def _phone_changes(call: dict, parent_name: str, result: dict) -> dict:
+    """What a phone call's parsed webhook makes of its ringing row."""
     if result["connected"]:
-        _write_turn(conn, call, result["transcript"], {**result, "done": True})
-    elif result["status"] == "failed":
-        message = "'The call to ' || (SELECT parent_name FROM family) || ' could not be placed.'"
-        _close(conn, config.now(), message, "id = ?", call["id"])
-        log.warning("call %s failed: %s", call["id"], result["reason"])
+        return _turn_changes(call, result["transcript"], {**result, "done": True})
+    if result["status"] == "failed":
+        message = f"The call to {parent_name} could not be placed."
     else:
-        _miss(conn, config.now(), "answer", "id = ?", call["id"])
+        message = f"{parent_name} didn't answer the {call['dose_time']} call."
+    return _unanswered(config.now(), message)
 
 
 def cut_off(call_id: int, parent_name: str) -> None:
     """Close a call that broke mid-way, so the child knows and the line is free. Active calls only."""
-    with db.connect() as conn:
-        closed = conn.execute(
-            "UPDATE calls SET status = 'unanswered', outcome = 'unanswered', message = ?, updated_at = ? "
-            "WHERE id = ? AND status = 'active'",
-            (f"The call with {parent_name}{CUT_OFF}", _stamp(), call_id),
-        )
-    if closed.rowcount:
+    message = f"The call with {parent_name}{CUT_OFF}"
+    if _close(call_id, config.now(), message, status="active"):
         log.warning("call %s cut off", call_id)
 
 
 def _active(call_id: int) -> tuple[dict, dict]:
     """The call and family for a turn, marking activity so a slow turn is not expired mid-way."""
-    with db.connect() as conn:
-        call, family = _get(conn, call_id), _family(conn)
-        conn.execute(
-            "UPDATE calls SET updated_at = ? WHERE id = ? AND status = 'active'", (_stamp(), call_id)
-        )
+    call = _get(call_id)
+    store.current().update_call(call_id, {"updated_at": _stamp()}, status="active")
     if call["status"] != "active":
         raise WrongState(f"Call {call_id} is {call['status']}, not active.")
-    return call, family
+    return call, family()
 
 
 def _parent_line(heard: str) -> dict:
@@ -438,6 +381,8 @@ def _parent_line(heard: str) -> dict:
 def _in_background(work: Callable, *args: object) -> Future:
     """Run `work` on a daemon thread; its result or error is in the returned future."""
     future: Future = Future()
+    _running.add(future)
+    future.add_done_callback(_running.discard)
 
     def run() -> None:
         try:
@@ -450,16 +395,20 @@ def _in_background(work: Callable, *args: object) -> Future:
     return future
 
 
+def drain(timeout: float = 10) -> None:
+    """Wait for background work. A Lambda handler calls this: returning freezes the process."""
+    wait(list(_running), timeout)
+
+
 def _make_opening(call_id: int) -> dict:
     """The first line of a call as text and PCM16 audio, with what each step took."""
-    with db.connect() as conn:
-        call, family = _get(conn, call_id), _family(conn)
+    call, parent = _get(call_id), family()
     with metrics.timed("opening_llm", call_id) as llm:
         text = conversation.opening(
-            family["parent_name"], family["lang"], call["items"], family.get("child_name", "")
+            parent["parent_name"], parent["lang"], call["items"], parent.get("child_name", "")
         )
     with metrics.timed("tts", call_id) as tts:
-        pcm = sarvam_stream.tts_pcm(text, family["lang"])
+        pcm = sarvam_stream.tts_pcm(text, parent["lang"])
     return {"text": text, "pcm": pcm, "llm_ms": llm["ms"], "tts_ms": tts["ms"]}
 
 
@@ -472,48 +421,37 @@ def _ready_opening(call_id: int) -> dict | None:
 
 
 def _save_transcript(call_id: int, old: list[dict], new: list[dict]) -> None:
-    with db.connect() as conn:
-        saved = conn.execute(
-            "UPDATE calls SET transcript = ?, updated_at = ? "
-            # transcript in the WHERE: two overlapping turns cannot both be saved
-            "WHERE id = ? AND status = 'active' AND json(transcript) = json(?)",
-            (json.dumps(new), _stamp(), call_id, json.dumps(old)),
-        )
-    if not saved.rowcount:
+    # `transcript` in the guard: two overlapping turns cannot both be saved
+    changes = {"transcript": new, "updated_at": _stamp()}
+    if not store.current().update_call(call_id, changes, status="active", transcript=old):
         raise WrongState(f"Call {call_id} changed while this was being processed.")
 
 
 def _save_reply(call: dict, heard: str, result: dict) -> None:
     """Store both lines of a turn and, when the call is over, its result."""
     said = [_parent_line(heard), {"role": "agent", "text": result["say"]}]
-    with db.connect() as conn:
-        _write_turn(conn, call, said, result)
+    changes = _turn_changes(call, said, result)
+    if not store.current().update_call(
+        call["id"], changes, status="active", transcript=call["transcript"]
+    ):
+        raise WrongState(f"Call {call['id']} changed while this turn was being processed.")
 
 
-def _write_turn(conn: sqlite3.Connection, call: dict, said: list[dict], result: dict) -> None:
-    """Add what was said to an active call and, when the call is over, its result."""
+def _turn_changes(call: dict, said: list[dict], result: dict) -> dict:
+    """A call with what was said added and, when the call is over, its result."""
     done = result["done"]
     message = result.get("message") if done else None
     callback = _callback_at(result) if done else None
     if callback:
         message = f"{message} We will call again at {callback.strftime('%I:%M %p').lstrip('0')}."
-    saved = conn.execute(
-        "UPDATE calls SET transcript = ?, status = ?, outcome = ?, message = ?, callback_at = ?, "
-        # transcript in the WHERE: two overlapping turns cannot both be saved
-        "updated_at = ? WHERE id = ? AND status = 'active' AND json(transcript) = json(?)",
-        (
-            json.dumps(call["transcript"] + said),
-            "done" if done else "active",
-            result.get("outcome") if done else None,
-            message,
-            callback and callback.strftime(config.TIMESTAMP),
-            _stamp(),
-            call["id"],
-            json.dumps(call["transcript"]),
-        ),
-    )
-    if not saved.rowcount:
-        raise WrongState(f"Call {call['id']} changed while this turn was being processed.")
+    return {
+        "transcript": call["transcript"] + said,
+        "status": "done" if done else "active",
+        "outcome": result.get("outcome") if done else None,
+        "message": message,
+        "callback_at": callback and callback.strftime(config.TIMESTAMP),
+        "updated_at": _stamp(),
+    }
 
 
 def _callback_at(result: dict) -> datetime | None:
@@ -531,8 +469,7 @@ def translate_later(call_id: int) -> None:
 
 def _translate(call_id: int) -> None:
     """Add "en" to each parent line of a finished call. A line that fails is left without."""
-    with db.connect() as conn:
-        call, lang = _get(conn, call_id), _family(conn)["lang"]
+    call, lang = _get(call_id), family()["lang"]
     if call["status"] in ("ringing", "active") or lang == "en-IN":
         return
     for line in call["transcript"]:
@@ -541,7 +478,4 @@ def _translate(call_id: int) -> None:
                 line["en"] = sarvam.translate(line["text"], lang)
             except sarvam.SarvamError as error:
                 log.warning("call %s line not translated: %s", call_id, error)
-    with db.connect() as conn:
-        conn.execute(
-            "UPDATE calls SET transcript = ? WHERE id = ?", (json.dumps(call["transcript"]), call_id)
-        )
+    store.current().update_call(call_id, {"transcript": call["transcript"]})
