@@ -11,6 +11,7 @@ export interface MedicineErrors {
 }
 
 export interface ContactErrors {
+  child_name?: string
   parent_name?: string
   phone?: string
 }
@@ -31,9 +32,10 @@ export function medicineErrors(medicine: Medicine): MedicineErrors {
   return errors
 }
 
-export function contactErrors(name: string, phone: string, phoneCalls: boolean | null): ContactErrors {
+export function contactErrors(childName: string, parentName: string, phone: string, phoneCalls: boolean | null): ContactErrors {
   const errors: ContactErrors = {}
-  if (!name.trim()) errors.parent_name = 'Tell us what to call them, for example Ma or Papa.'
+  if (!childName.trim()) errors.child_name = 'Tell us your name, so the call can say who it is from.'
+  if (!parentName.trim()) errors.parent_name = 'Tell us what to call them, for example Ma or Papa.'
   if (!/^[0-9+\- ]*$/.test(phone)) errors.phone = 'Use only numbers, spaces, + and -.'
   else if (phoneCalls && phone.trim() && !phone.trim().startsWith('+')) errors.phone = 'Add the country code, e.g. +91'
   return errors

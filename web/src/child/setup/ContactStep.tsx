@@ -24,7 +24,7 @@ export default function ContactStep({ contact, languages, medicines, phoneCalls,
   const [checked, setChecked] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const errors = checked ? contactErrors(contact.parent_name, contact.phone, phoneCalls) : {}
+  const errors = checked ? contactErrors(contact.child_name, contact.parent_name, contact.phone, phoneCalls) : {}
   const name = contact.parent_name.trim()
   const phoneHint =
     phoneCalls === null
@@ -36,7 +36,7 @@ export default function ContactStep({ contact, languages, medicines, phoneCalls,
   async function save(event: FormEvent) {
     event.preventDefault()
     setChecked(true)
-    if (Object.keys(contactErrors(contact.parent_name, contact.phone, phoneCalls)).length > 0) return
+    if (Object.keys(contactErrors(contact.child_name, contact.parent_name, contact.phone, phoneCalls)).length > 0) return
     setSaving(true)
     setError('')
     try {
@@ -51,7 +51,11 @@ export default function ContactStep({ contact, languages, medicines, phoneCalls,
     <form onSubmit={save} noValidate className="space-y-5">
       <StepHeading title="Who should we call?" text="We'll speak to them in their own language and say we're an AI calling for you." />
       <Card className="space-y-5">
-        <Field label="Your name" hint={'So the call can say who it\'s from, e.g. "I\'m Riya\'s AI assistant". Optional.'}>
+        <Field
+          label="Your name"
+          hint="The caller says this name out loud, so it should be how it's said. Writing it in your parent's language script (e.g. দিব্যজ্যোতি) helps it sound right."
+          error={errors.child_name}
+        >
           {(control) => <input {...control} value={contact.child_name} maxLength={40} autoComplete="off" onChange={(e) => onChange({ ...contact, child_name: e.target.value })} />}
         </Field>
         <Field label="What do you call them?" hint="For example Ma, Papa or Dadi." error={errors.parent_name}>
