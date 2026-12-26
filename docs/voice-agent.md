@@ -49,7 +49,7 @@ Names and enum values must match exactly (`app/phone.py`).
 
 | Name | Type | Extraction prompt |
 |------|------|-------------------|
-| `outcome` | Enum: `taken`, `not_yet`, `problem` | "taken" only if the parent clearly said all the medicines due were taken. "not_yet" only if none were taken yet and nothing else is wrong. "problem" for anything else: ran out, unwell, side effect, confused, cannot remember, took only some, asked for medical advice, or unclear. |
+| `outcome` | Enum: `taken`, `not_yet`, `problem` | "taken" only if the parent clearly said all the medicines due were taken. "not_yet" if none were taken yet and nothing else is wrong; forgetting, or agreeing to a call back, is "not_yet". "problem" for anything else: ran out, unwell, side effect, confused, cannot remember, took only some, asked for medical advice, or unclear. |
 | `summary` | String | One short English line for the child saying what happened, starting with the parent's name, using only what the parent said. No advice, no he or she. Never leave empty. |
 | `callback_minutes` | String | If the parent agreed to a call back, the number of minutes as digits only, for example 30. Otherwise empty. |
 | `message_for_child` | String | What the parent asked to have passed on to the child, in English, one line. Otherwise empty. |

@@ -6,9 +6,9 @@ Built for Sarvam's end-of-year hackathon, track *Call Family More*. Work in prog
 
 **Live demo:** https://preview-5tqt--dose-call.amplify.app (it asks for a passcode, given in the hackathon submission).
 
-[![Watch the 60-second demo, with sound](docs/images/demo-poster.jpg)](docs/dose-call-demo.mp4)
+[![Watch the demo, with sound](docs/images/demo-poster.jpg)](https://preview-5tqt--dose-call.amplify.app/demo.mp4)
 
-**[Watch the 60-second demo](docs/dose-call-demo.mp4)** (with sound: the agent's real Bengali voice).
+**[Watch the demo](https://preview-5tqt--dose-call.amplify.app/demo.mp4)** (4 minutes, with sound): a one-minute animated tour, then **two real phone calls in Bengali, uncut**. One is a medicine check answered by the developer; the other is to the developer's mother, shared with her consent.
 
 | Set up from a photo | The call | What the child sees |
 |---|---|---|
@@ -28,7 +28,7 @@ flowchart LR
 
 On the call the agent says it is an AI, asks about the medicine by what it is for ("your blood-pressure medicine"), and handles three answers: taken, not yet (it offers to call back), or a problem such as tablets running out. It never gives medical advice; it tells the child instead.
 
-Phone calls are built for Sarvam Voice Agents. The set-up is in [docs/voice-agent.md](docs/voice-agent.md). A real call has not been placed yet.
+Phone calls are built for Sarvam Voice Agents. The set-up is in [docs/voice-agent.md](docs/voice-agent.md). Real calls have been placed in Bengali, with the agent replying in about half a second. The live demo rings in the browser, not on a phone.
 
 ## One turn of the call
 
