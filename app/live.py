@@ -19,11 +19,12 @@ import time
 import unicodedata
 from collections.abc import AsyncIterator
 from contextlib import aclosing
+from contextvars import copy_context
 from dataclasses import dataclass
 
 from fastapi import WebSocket, WebSocketDisconnect
 
-from app import calls, config, conversation, metrics, sarvam, sarvam_stream
+from app import calls, config, conversation, logs, metrics, sarvam, sarvam_stream
 
 log = logging.getLogger(__name__)
 
@@ -54,6 +55,11 @@ class _Draft:
 
 async def run(socket: WebSocket, call_id: int) -> None:
     """Serve one browser connection from `start` to the end of the call."""
+    with logs.about(call_id):
+        await _serve(socket, call_id)
+
+
+async def _serve(socket: WebSocket, call_id: int) -> None:
     await socket.accept()
     try:
         if not await _wait_for_start(socket, call_id):
@@ -82,11 +88,21 @@ async def _wait_for_start(socket: WebSocket, call_id: int) -> bool:
     try:
         async with asyncio.timeout(config.START_TIMEOUT_SECONDS):
             message = await _receive(socket)
-    except TimeoutError:
+    except (TimeoutError, _Gone) as error:
+        gone = isinstance(error, _Gone)
+        why = "browser_gone" if gone else "no_start"
+        detail = getattr(socket, "lost", "") or "it never said it was ready"
+        metrics.milestone(call_id, "browser_connected", f"{why}: {detail}", ok=False)
+        if gone:
+            raise
         return False
     if message.get("type") == "hangup":
         _hang_up(call_id)
-    return message.get("type") == "start"
+    if message.get("type") != "start":
+        return False
+    # Waited for: a diagnosis starts reading here, so nothing later may be written before it.
+    await asyncio.to_thread(metrics.milestone, call_id, "browser_connected")
+    return True
 
 
 async def _pick_up(socket: WebSocket, call_id: int) -> dict | None:
@@ -137,6 +153,8 @@ async def _send_error(socket: WebSocket, call_id: int, error: Exception) -> None
         logging.WARNING if known else logging.ERROR, "call %s live failed (%s): %s",
         call_id, code, error, exc_info=None if known else error,
     )
+    why = str(error) if known else type(error).__name__
+    metrics.milestone(call_id, "live_error", f"{code}: {why}", ok=False)
     await _send(socket, type="error", code=code, message=ERRORS[code])
 
 
@@ -161,6 +179,11 @@ async def _still_there(socket: WebSocket, call_id: int) -> bool | None:
     except _Gone:
         calls.ring_again(call_id)
         raise
+
+
+def _note(call_id: int, step: str) -> None:
+    """A milestone written on another thread, so that the parent is not kept waiting for it."""
+    asyncio.get_running_loop().run_in_executor(None, copy_context().run, metrics.milestone, call_id, step)
 
 
 def _hang_up(call_id: int) -> None:
@@ -231,6 +254,8 @@ class _Session:
             await self._send_ended()
         except _Gone:
             log.info("call %s browser went away", self.call_id)
+            lost = getattr(self.socket, "lost", "") or "the connection closed"
+            metrics.milestone(self.call_id, "live_error", f"browser_gone: {lost}", ok=False)
             # A hang-up sent just before the socket closed may still be unread.
             await asyncio.wait(tasks[:1], timeout=config.PENDING_MESSAGE_SECONDS)
         except Exception as error:
@@ -502,7 +527,7 @@ class _Session:
             self.heard.put_nowait(event)
         self.held = []
         if cut_in:
-            metrics.record(self.call_id, self.turn, "barge_in", _ms_since(started), detail=self.held_words)
+            metrics.record(self.call_id, self.turn, "barge_in", _ms_since(started))
             await _send(self.socket, type="interrupt", turn=self.turn)
         return cut_in
 
@@ -512,6 +537,8 @@ class _Session:
     ) -> None:
         """Stream the line's audio and wait until the phone has played it."""
         await _send_audio(self.socket, first)
+        if not step:  # only the opening has no step
+            _note(self.call_id, "opening_sent")
         timings["total_ms"] = _ms_since(since)
         if step:
             metrics.record(self.call_id, self.turn, step, timings["total_ms"])

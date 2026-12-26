@@ -125,6 +125,7 @@ class EventsSocket:
         self.reorder = Reorder(self._deliver)
         self.seq = 0
         self.gone = False
+        self.lost = ""  # why the browser can no longer be reached
         self.closing = False
         self.heard_at: float | None = None
         self.tasks: list[asyncio.Task] = []
@@ -173,15 +174,17 @@ class EventsSocket:
         self.outbox.append(item)
         self.wake.set()
 
-    def _lose(self) -> None:
+    def _lose(self, why: str) -> None:
         """The browser can no longer be reached."""
         if not self.gone:
-            self.gone = True
+            self.gone, self.lost = True, why
+            if not self.closing:
+                log.info("browser lost: %s", why)
             self.inbox.put_nowait({"type": "websocket.disconnect"})
 
     def _deliver(self, event: dict) -> None:
         if event.get("close"):
-            self._lose()
+            self._lose("the browser closed the connection")
         elif "audio" in event:
             self.inbox.put_nowait({"type": "websocket.receive", "bytes": base64.b64decode(event["audio"])})
         else:
@@ -203,7 +206,7 @@ class EventsSocket:
                         self.reorder.add(event)
         except Exception:
             log.exception("reading from AppSync failed")
-        self._lose()
+        self._lose("the AppSync connection ended")
 
     async def _publish(self) -> None:
         """Send the queue in order, within AppSync's request rate."""
@@ -224,7 +227,7 @@ class EventsSocket:
                         "authorization": _authorization(),
                     }))
                 except (OSError, WebSocketException):
-                    self._lose()
+                    self._lose("publishing to AppSync failed")
                     return
             if self.closing and not self.outbox:
                 return
@@ -244,4 +247,4 @@ class EventsSocket:
             self._queue({"ping": True})
             await asyncio.sleep(HELLO_SECONDS if self.heard_at is None else PING_SECONDS)
             if self.heard_at is not None and clock() - self.heard_at > SILENCE_SECONDS:
-                self._lose()
+                self._lose(f"nothing from the browser for {SILENCE_SECONDS} s")

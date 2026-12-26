@@ -21,14 +21,19 @@ _client = httpx.Client(timeout=config.PHONE_REQUEST_TIMEOUT_SECONDS)
 
 
 class PhoneError(RuntimeError):
-    """The call could not be placed. The message is plain; the detail is in the log."""
+    """The call could not be placed. The message is plain; `code` and `detail` say why."""
+
+    def __init__(self, message: str, code: str, detail: str = "") -> None:
+        super().__init__(message)
+        self.code = code
+        self.detail = detail
 
 
-def place_call(call: dict, family: dict) -> str:
-    """Ring the parent's telephone about `call` and return Sarvam's attempt id."""
+def place_call(call: dict, family: dict) -> str | None:
+    """Ring the parent's telephone about `call`: Sarvam's attempt id, None if it was not confirmed."""
     number = re.sub(r"[ -]", "", family["phone"])
     if not E164.fullmatch(number):
-        raise PhoneError("The phone number needs a country code, like +91.")
+        raise PhoneError("The phone number needs a country code, like +91.", "bad_number")
     url = (
         f"{config.VA_BASE_URL}/orgs/{config.VA_ORG_ID}"
         f"/workspaces/{config.VA_WORKSPACE_ID}/outbounds"
@@ -37,18 +42,27 @@ def place_call(call: dict, family: dict) -> str:
         response = _client.post(
             url, headers={"X-API-Key": config.VA_API_KEY}, json=_body(call, family, number)
         )
+    except httpx.ReadTimeout:
+        # Sarvam may well be ringing already. The result still arrives by webhook, and a call
+        # with no result is closed as missed, so never ring a second time from here.
+        log.warning("call %s: Sarvam did not confirm the call in time", call["id"])
+        return None
     except httpx.HTTPError as error:
         log.warning("call %s: outbound request failed: %r", call["id"], error)
-        raise PhoneError("The phone service could not be reached.") from error
+        raise PhoneError(
+            "The phone service could not be reached.", "unreachable", type(error).__name__
+        ) from error
     try:
         attempt_id = response.json()["attempt_id"] if response.is_success else None
     except (ValueError, KeyError, TypeError):
         attempt_id = None
     if not attempt_id or not isinstance(attempt_id, str):
-        log.warning(
-            "call %s: outbound refused: %s %.500s", call["id"], response.status_code, response.text
+        reason = _refusal(response, number, call["webhook_token"])
+        log.warning("call %s: outbound refused: %s %s", call["id"], response.status_code, reason)
+        raise PhoneError(
+            "The phone service did not accept the call.", "refused",
+            f"HTTP {response.status_code} {reason}".strip(),
         )
-        raise PhoneError("The phone service did not accept the call.")
     return attempt_id
 
 
@@ -65,7 +79,8 @@ def parse_webhook(payload: dict, parent_name: str = "Your parent") -> dict:
         "status": status,
         "connected": connected,
         "duration": duration,
-        "reason": _line(payload.get("failure_reason")),
+        "reason": _scrub(_line(payload.get("failure_reason"))),
+        "unclear": False,
         "outcome": None,
         "message": None,
         "callback_minutes": None,
@@ -74,6 +89,32 @@ def parse_webhook(payload: dict, parent_name: str = "Your parent") -> dict:
     if connected:
         result |= _verdict(payload.get("final_agent_variables"), parent_name)
     return result
+
+
+def _refusal(response: httpx.Response, *secrets: str) -> str:
+    """Sarvam's own words for a refusal. Never the echo of what we sent."""
+    try:
+        body = response.json()
+    except ValueError:
+        return ""
+    body = body if isinstance(body, dict) else {}
+    found = body.get("detail") or body.get("message") or body.get("error")
+    if isinstance(found, dict):
+        found = found.get("message")
+    if isinstance(found, list):  # validation errors; their "input" is our request
+        found = "; ".join(
+            f"{'.'.join(map(str, item.get('loc', [])))}: {item.get('msg', '')}"
+            for item in found if isinstance(item, dict)
+        )
+    return _scrub(_line(found), *secrets)
+
+
+def _scrub(text: str, *secrets: str) -> str:
+    """Outside text fit to keep: short, with no secret of ours and nothing like a phone number."""
+    for secret in (*secrets, config.VA_API_KEY):
+        if secret:
+            text = text.replace(secret, "***")
+    return re.sub(r"\+?\d[\d -]{5,}\d", "[number]", text)[:200]
 
 
 def _body(call: dict, family: dict, number: str) -> dict:
@@ -158,13 +199,15 @@ def _transcript(lines: object) -> list[dict]:
 def _verdict(variables: object, parent_name: str) -> dict:
     """Outcome, line for the child and call back from the agent's output variables."""
     variables = variables if isinstance(variables, dict) else {}
+    unclear = False
     outcome = variables.get("outcome")
     summary = _line(variables.get("summary"))[:config.MAX_PHONE_MESSAGE_CHARS]
     minutes = variables.get("callback_minutes") or ""
     minutes_ok = isinstance(minutes, str) and re.fullmatch(r"[0-9]{0,4}", minutes.strip())
     if outcome not in OUTCOMES or not summary or not minutes_ok:
-        log.warning("unusable agent variables: %.300r", variables)
-        outcome, minutes = "problem", ""
+        # names only: the values are about what the parent said
+        log.warning("unusable agent variables, got %.300s", sorted(map(str, variables)))
+        unclear, outcome, minutes = True, "problem", ""
         summary = f"{parent_name} answered, but the result was unclear. Please call them."
     passed_on = _line(variables.get("message_for_child"))[:config.MAX_PHONE_MESSAGE_CHARS]
     if passed_on:
@@ -174,4 +217,5 @@ def _verdict(variables: object, parent_name: str) -> dict:
         "outcome": outcome,
         "message": summary,
         "callback_minutes": minutes if outcome == "not_yet" and minutes else None,
+        "unclear": unclear,
     }

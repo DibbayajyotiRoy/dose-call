@@ -4,6 +4,7 @@ import { api, type Metrics } from '../api'
 import Banner from '../ui/Banner'
 import Card from '../ui/Card'
 import { usePolling } from '../ui/usePolling'
+import PhoneSetup from './PhoneSetup'
 import RecentCalls from './RecentCalls'
 import RecentErrors from './RecentErrors'
 import StepTable from './StepTable'
@@ -39,6 +40,7 @@ export default function DebugPage() {
         !error && <p role="status">Loading…</p>
       ) : (
         <>
+          <PhoneSetup />
           <Card>
             <h2 className="mb-3 font-bold">Speed by step (ms)</h2>
             <StepTable steps={metrics.steps} />

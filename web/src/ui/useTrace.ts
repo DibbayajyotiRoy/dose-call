@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 
-import { api, type CallDetail, type CallEvent } from '../api'
+import { api, type CallDetail, type CallEvent, type Diagnosis } from '../api'
 
 export interface Trace {
   call: CallDetail
   events: CallEvent[]
+  diagnosis: Diagnosis
 }
 
 // English translations are written a few seconds after a call ends.

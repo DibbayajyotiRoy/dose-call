@@ -121,10 +121,20 @@ def now() -> datetime:
     return datetime.now(TIMEZONE).replace(tzinfo=None)
 
 
+def phone_missing() -> list[str]:
+    """The names (never the values) of phone settings that are absent or unusable."""
+    usable = {
+        "VA_API_KEY": VA_API_KEY, "VA_ORG_ID": VA_ORG_ID, "VA_WORKSPACE_ID": VA_WORKSPACE_ID,
+        "VA_APP_ID": VA_APP_ID, "VA_APP_VERSION": VA_APP_VERSION.isdecimal(),
+        "VA_CONNECTION_ID": VA_CONNECTION_ID, "VA_AGENT_NUMBER": VA_AGENT_NUMBER,
+        "PUBLIC_URL": PUBLIC_URL.startswith("https://"),
+    }
+    return [f"DOSE_CALL_{name}" for name, value in usable.items() if not value]
+
+
 def phone_enabled() -> bool:
     """Whether every Voice Agents setting is there, so calls can go to a real telephone."""
-    ids = (VA_API_KEY, VA_ORG_ID, VA_WORKSPACE_ID, VA_APP_ID, VA_CONNECTION_ID, VA_AGENT_NUMBER)
-    return all(ids) and VA_APP_VERSION.isdecimal() and PUBLIC_URL.startswith("https://")
+    return not phone_missing()
 
 
 def has_sarvam_key() -> bool:

@@ -1,9 +1,10 @@
 """Route shapes, error mapping, input limits and the built frontend."""
 import pytest
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
-from app import calls, config, db, metrics, sarvam
-from app.main import app
+from app import api, calls, config, db, live_start, metrics, sarvam
+from app.main import OPEN_PATHS, app
 
 # not used as a context manager, so the scheduler stays off
 client = TestClient(app, raise_server_exceptions=False)
@@ -198,3 +199,33 @@ def test_passcode_guards_the_api_when_set(monkeypatch):
     assert client.get("/").status_code == 200  # the pages themselves are not secret
     with pytest.raises(Exception), client.websocket_connect("/api/calls/1/live"):
         pass
+
+
+def _routes() -> set[tuple[str, str]]:
+    """(method, path) of every route the app serves or can serve, so a new one is covered by itself."""
+    served = {
+        (method.upper(), path) for path, methods in app.openapi()["paths"].items() for method in methods
+    }
+    hosted = {(method, route.path) for route in live_start.router.routes for method in route.methods}
+    return served | hosted
+
+
+def test_every_route_needs_the_passcode(monkeypatch):
+    monkeypatch.setattr(config, "PASSCODE", "open-sesame")
+    assert OPEN_PATHS == {"/api/health", "/api/phone/webhook"}  # widening this needs a reason
+    guarded = [(method, path) for method, path in _routes() if path not in OPEN_PATHS]
+    assert ("POST", "/api/calls/{call_id}/live-start") in guarded and len(guarded) > 10
+    for method, path in guarded:
+        assert path.startswith("/api/"), f"{path} is outside /api, where nothing asks for the passcode"
+        assert client.request(method, path.replace("{call_id}", "1")).status_code == 401, (method, path)
+
+
+def test_every_websocket_needs_the_passcode(monkeypatch):
+    monkeypatch.setattr(config, "PASSCODE", "open-sesame")
+    sockets = [route.path for route in api.router.routes if not hasattr(route, "methods")]
+    assert sockets
+    for path in sockets:
+        with pytest.raises(WebSocketDisconnect) as refused:
+            with client.websocket_connect(path.replace("{call_id}", "1") + "?key=wrong"):
+                pass
+        assert refused.value.code == 4401, path

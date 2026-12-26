@@ -84,7 +84,7 @@ def _request(method: str, path: str, what: str, **kwargs) -> dict:
     except ValueError:
         body = None
     if not isinstance(body, dict):
-        log.error("sarvam %s returned an unexpected body: %s", what, response.text[:300])
+        log.error("sarvam %s returned an unexpected body (%d bytes)", what, len(response.content))
         raise SarvamError(f"Sarvam {what} returned an unreadable reply.")
     return body
 
@@ -331,7 +331,7 @@ def chat(messages: list[dict], json_mode: bool = False, max_tokens: int | None =
     except (KeyError, IndexError, TypeError):
         content = None
     if not isinstance(content, str) or not content.strip():
-        log.error("sarvam chat reply had no content: %s", str(body)[:300])
+        log.error("sarvam chat reply had no content, keys=%s", list(body))
         raise SarvamError("Sarvam returned an empty reply. Please try again.")
     return content.strip()
 
@@ -341,7 +341,7 @@ def chat(messages: list[dict], json_mode: bool = False, max_tokens: int | None =
 def _reply_text(body: dict, key: str, what: str) -> str:
     text = body.get(key)
     if not isinstance(text, str) or not text.strip():
-        log.error("sarvam %s reply had no text: %s", what, str(body)[:300])
+        log.error("sarvam %s reply had no text, keys=%s", what, list(body))
         raise SarvamError(f"Sarvam {what} returned an empty reply. Please try again.")
     return text.strip()
 

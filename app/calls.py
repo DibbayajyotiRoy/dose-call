@@ -11,9 +11,10 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import Future, wait
+from contextvars import copy_context
 from datetime import datetime, timedelta
 
-from app import config, conversation, metrics, phone, sarvam, sarvam_stream, store
+from app import config, conversation, logs, metrics, phone, sarvam, sarvam_stream, store
 from app.store import WrongState
 
 log = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ log = logging.getLogger(__name__)
 CALL_COLUMNS = "id, date, dose_time, medicines, status, outcome, message, callback_at, created_at, channel"
 
 CUT_OFF = " was cut off. Please call them."
+FAULTS = ("cut_off", "restarted", "inactive", "no_result", "phone_failed")  # ends that are our failure
 
 # Opening line and audio being made while the phone rings, by call id.
 _prepared: dict[int, Future] = {}
@@ -53,12 +55,17 @@ def start(dose_time: str, items: list[dict], date: str | None = None, callback_o
         "transcript": [], "created_at": stamp, "updated_at": stamp,
         "channel": "phone" if by_phone else "browser", "webhook_token": token,
     }, callback_of=callback_of)
-    log.info("call %s ringing dose_time=%s callback_of=%s", call_id, dose_time, callback_of)
-    if by_phone:
-        call = {"id": call_id, "dose_time": dose_time, "items": items, "webhook_token": token}
-        _dial(call, parent)
-    else:
-        _prepare(call_id)
+    with logs.about(call_id):
+        log.info("call %s ringing dose_time=%s callback_of=%s", call_id, dose_time, callback_of)
+        how = "phone" if by_phone else "browser"
+        if parent["phone"] and not by_phone:
+            how += f": phone settings missing: {', '.join(config.phone_missing())}"
+        metrics.milestone(call_id, "ringing", how)
+        if by_phone:
+            call = {"id": call_id, "dose_time": dose_time, "items": items, "webhook_token": token}
+            _dial(call, parent)
+        else:
+            _prepare(call_id)
     return call_id
 
 
@@ -73,16 +80,31 @@ def ringing() -> dict | None:
 def phone_result(token: str, payload: dict) -> None:
     """Apply a phone call's webhook. A repeat, or one that comes after the call closed, is ignored."""
     call, family = _webhook_call(token, payload)
-    result = phone.parse_webhook(payload, family["parent_name"])
+    with logs.about(call["id"]):
+        _apply_result(call, family, phone.parse_webhook(payload, family["parent_name"]))
+
+
+def _apply_result(call: dict, family: dict, result: dict) -> None:
     changes = _phone_changes(call, family["parent_name"], result)
     if not store.current().update_call(call["id"], changes, status="ringing", channel="phone"):
         log.warning("call %s webhook ignored status=%s", call["id"], result["status"])
+        repeat = any(event["step"] == "phone_call" for event in metrics.events(call["id"]))
+        why = "repeat" if repeat else "late"
+        metrics.milestone(
+            call["id"], "webhook_ignored", f"{why}: Sarvam reported {result['status']}", repeat
+        )
         return
     if result["status"] == "failed" and not result["connected"]:
         log.warning("call %s failed: %s", call["id"], result["reason"])
+    said = f"{result['status']} {result['reason']}".strip()
+    if result["unclear"]:
+        said += " unusable_result"
     metrics.record(
-        call["id"], 0, "phone_call", result["duration"] * 1000, result["status"] != "failed",
-        f"{result['status']} {result['reason']}".strip(),
+        call["id"], 0, "phone_call", result["duration"] * 1000, result["status"] != "failed", said
+    )
+    _ended(
+        call["id"],
+        f"completed: {result['outcome']}" if result["connected"] else f"phone_{result['status']}",
     )
     log.info("call %s phone status=%s outcome=%s", call["id"], result["status"], result["outcome"])
 
@@ -92,6 +114,7 @@ def answer(call_id: int) -> dict:
     started = time.perf_counter()
     _browser_only(call_id)
     _transition(call_id, "ringing", "active")
+    metrics.milestone(call_id, "answered")
     try:
         opening = _ready_opening(call_id)
         if opening is None:
@@ -131,9 +154,8 @@ def commit(call_id: int, heard: str, result: dict) -> None:
     """Save the parent's words and the reply `think` made, finishing the call when it says so."""
     call, _ = _active(call_id)
     _save_reply(call, heard, result)
-    log.info(
-        'call %s parent="%s" outcome=%s done=%s', call_id, heard, result.get("outcome"), result["done"]
-    )
+    # never the words themselves: logs are not the place for what a parent says
+    log.info("call %s reply outcome=%s done=%s", call_id, result.get("outcome"), result["done"])
 
 
 def note_heard(call_id: int, heard: str) -> None:
@@ -150,23 +172,26 @@ def family() -> dict:
 def decline(call_id: int) -> None:
     """The parent rejected a ringing call."""
     _browser_only(call_id)
-    if not _miss(_get(call_id), config.now(), "answer", status="ringing"):
-        raise WrongState(f"Call {call_id} is {_get(call_id)['status']}, not ringing.")
-    _prepared.pop(call_id, None)
-    log.info("call %s declined", call_id)
+    with logs.about(call_id):
+        if not _miss(_get(call_id), config.now(), "answer", "declined", status="ringing"):
+            raise WrongState(f"Call {call_id} is {_get(call_id)['status']}, not ringing.")
+        _prepared.pop(call_id, None)
+        log.info("call %s declined", call_id)
 
 
 def hang_up(call_id: int) -> None:
     """The parent ended the call. A call that is already over is left as it is."""
     call = _get(call_id)
     status = call["status"]
-    store.current().update_call(call_id, {
-        "status": "done", "outcome": call["outcome"] or "unanswered",
-        "message": f"{family()['parent_name']} ended the call early.", "updated_at": _stamp(),
-    }, status="active")
-    if status == "ringing":
-        decline(call_id)
-    log.info("call %s hung up while %s", call_id, status)
+    with logs.about(call_id):
+        if store.current().update_call(call_id, {
+            "status": "done", "outcome": call["outcome"] or "unanswered",
+            "message": f"{family()['parent_name']} ended the call early.", "updated_at": _stamp(),
+        }, status="active"):
+            _ended(call_id, "hung_up")
+        if status == "ringing":
+            decline(call_id)
+        log.info("call %s hung up while %s", call_id, status)
 
 
 def close_abandoned() -> None:
@@ -179,7 +204,7 @@ def close_abandoned() -> None:
         return
     message = f"The call with {family()['parent_name']}{CUT_OFF}"
     closed = sum(
-        _close(call["id"], config.now(), message, status=call["status"])
+        _close(call["id"], config.now(), message, "restarted", status=call["status"])
         for call in store.current().open_calls() if call["channel"] == "browser"
     )
     if closed:
@@ -196,7 +221,8 @@ def expire_unanswered(now: datetime | None = None) -> None:
                 (config.RING_TIMEOUT_SECONDS, "answer") if status == "ringing"
                 else (config.ACTIVE_TIMEOUT_SECONDS, "finish")
             )
-            if _miss(call, now, verb, status=status, updated_by=_before(now, timeout)):
+            why = "no_answer" if status == "ringing" else "inactive"
+            if _miss(call, now, verb, why, status=status, updated_by=_before(now, timeout)):
                 _prepared.pop(call["id"], None)
                 log.info("call %s expired while %s", call["id"], status)
         elif status == "ringing":
@@ -205,7 +231,7 @@ def expire_unanswered(now: datetime | None = None) -> None:
                 "Please call them."
             )
             stale = _before(now, config.PHONE_RESULT_TIMEOUT_SECONDS)
-            if _close(call["id"], now, message, status=status, updated_by=stale):
+            if _close(call["id"], now, message, "no_result", status=status, updated_by=stale):
                 log.warning("call %s had no phone result", call["id"])
 
 
@@ -280,15 +306,22 @@ def _transition(call_id: int, old: str, new: str) -> None:
         raise WrongState(f"Call {call_id} is {_get(call_id)['status']}, not {old}.")
 
 
-def _miss(call: dict, now: datetime, verb: str, **guard: object) -> bool:
+def _miss(call: dict, now: datetime, verb: str, why: str, **guard: object) -> bool:
     """Mark a call unanswered ("Ma didn't <verb> the 08:00 call.") if `guard` still holds."""
     message = f"{family()['parent_name']} didn't {verb} the {call['dose_time']} call."
-    return _close(call["id"], now, message, **guard)
+    return _close(call["id"], now, message, why, **guard)
 
 
-def _close(call_id: int, now: datetime, message: str, **guard: object) -> bool:
+def _close(call_id: int, now: datetime, message: str, why: str, **guard: object) -> bool:
     """Mark a call unanswered with `message` if `guard` (see store.update_call) still holds."""
-    return store.current().update_call(call_id, _unanswered(now, message), **guard)
+    closed = store.current().update_call(call_id, _unanswered(now, message), **guard)
+    if closed:
+        _ended(call_id, why)
+    return closed
+
+
+def _ended(call_id: int, why: str) -> None:
+    metrics.milestone(call_id, "ended", why, ok=why.partition(":")[0] not in FAULTS)
 
 
 def _unanswered(now: datetime, message: str) -> dict:
@@ -318,13 +351,17 @@ def _dial(call: dict, family: dict) -> None:
         attempt_id = phone.place_call(call, family)
     except phone.PhoneError as error:
         log.warning("call %s not placed, ringing the browser instead: %s", call["id"], error)
-        metrics.record(call["id"], 0, "phone_call", 0, False, str(error))
+        why = f"{error.code}: {error.detail or error}"
+        metrics.milestone(call["id"], "phone_placed", why, ok=False)
         changes = {"channel": "browser", "updated_at": _stamp()}
         store.current().update_call(call["id"], changes, status="ringing")
         _prepare(call["id"])
         return
-    store.current().update_call(call["id"], {"attempt_id": attempt_id})
+    if attempt_id:
+        store.current().update_call(call["id"], {"attempt_id": attempt_id})
     log.info("call %s placed by phone attempt=%s", call["id"], attempt_id)
+    detail = f"attempt {attempt_id}" if attempt_id else "Sarvam did not confirm it in time"
+    metrics.milestone(call["id"], "phone_placed", detail)
 
 
 def _browser_only(call_id: int) -> None:
@@ -344,7 +381,18 @@ def _webhook_call(token: str, payload: dict) -> tuple[dict, dict]:
         given = (token, str(metadata.get("token", "")))
         if expected and all(secrets.compare_digest(expected, one.encode()) for one in given):
             return call, family()
+        _note_rejected(call_id, call)
+    log.warning("phone webhook rejected: no call with a matching token")
     raise Forbidden("This webhook is not for one of our calls.")
+
+
+def _note_rejected(call_id: int, call: dict | None) -> None:
+    """Note a bad token against a call still waiting. Once: anyone can post to the webhook."""
+    with logs.about(call_id):
+        log.warning("call %s: phone webhook with a wrong token", call_id)
+        waiting = call and call["channel"] == "phone" and call["status"] == "ringing"
+        if waiting and all(event["step"] != "webhook_rejected" for event in metrics.events(call_id)):
+            metrics.milestone(call_id, "webhook_rejected", "bad_token", ok=False)
 
 
 def _phone_changes(call: dict, parent_name: str, result: dict) -> dict:
@@ -361,7 +409,7 @@ def _phone_changes(call: dict, parent_name: str, result: dict) -> dict:
 def cut_off(call_id: int, parent_name: str) -> None:
     """Close a call that broke mid-way, so the child knows and the line is free. Active calls only."""
     message = f"The call with {parent_name}{CUT_OFF}"
-    if _close(call_id, config.now(), message, status="active"):
+    if _close(call_id, config.now(), message, "cut_off", status="active"):
         log.warning("call %s cut off", call_id)
 
 
@@ -391,7 +439,7 @@ def _in_background(work: Callable, *args: object) -> Future:
             log.warning("background %s%s failed: %s", work.__name__, args, error)
             future.set_exception(error)
 
-    threading.Thread(target=run, daemon=True).start()
+    threading.Thread(target=copy_context().run, args=(run,), daemon=True).start()
     return future
 
 
@@ -435,6 +483,8 @@ def _save_reply(call: dict, heard: str, result: dict) -> None:
         call["id"], changes, status="active", transcript=call["transcript"]
     ):
         raise WrongState(f"Call {call['id']} changed while this turn was being processed.")
+    if result["done"]:
+        _ended(call["id"], f"completed: {result.get('outcome')}")
 
 
 def _turn_changes(call: dict, said: list[dict], result: dict) -> dict:

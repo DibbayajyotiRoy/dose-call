@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, UploadFile, WebSocket
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app import calls, config, live, metrics, sarvam, store
+from app import calls, config, diagnosis, live, metrics, phone, sarvam, store
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -170,8 +170,18 @@ def client_timing(call_id: CallId, timing: ClientTiming) -> dict:
 
 @router.get("/calls/{call_id}/trace")
 def trace(call_id: CallId) -> dict:
-    """Everything about one call: what was said and how long each step took."""
-    return {"call": calls.detail(call_id), "events": metrics.events(call_id)}
+    """Everything about one call: what happened and why, what was said, how long each step took."""
+    call, events = calls.detail(call_id), metrics.events(call_id)
+    return {"call": call, "events": events, "diagnosis": diagnosis.diagnose(call, events, config.now())}
+
+
+@router.get("/config/phone")
+def phone_config() -> dict:
+    """What still stops calls going to a real telephone, by name. Behind the passcode."""
+    missing = config.phone_missing()
+    if not phone.E164.fullmatch(calls.family()["phone"].replace(" ", "").replace("-", "")):
+        missing.append("parent phone number with a country code (setup page)")
+    return {"ready": not missing, "missing": missing}
 
 
 @router.get("/metrics")

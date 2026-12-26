@@ -185,7 +185,7 @@ def compare(before: list[dict], after: list[dict]) -> dict[str, list[str]]:
 
 def _change_lines(changes: dict[str, list[str]] | None) -> list[str]:
     if changes is None:
-        return ["No previous run to compare with."]
+        return ["Not compared: no earlier run, or one made before comparisons were recorded."]
     return [f"- {name.replace('_', ' ')}: {', '.join(found) or 'none'}" for name, found in changes.items()]
 
 

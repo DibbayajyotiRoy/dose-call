@@ -3,12 +3,16 @@ import asyncio
 import base64
 import json
 
+import boto3
 import pytest
+from botocore.stub import Stubber
 from fastapi import FastAPI, WebSocketDisconnect
 from fastapi.testclient import TestClient
 
 from app import calls, config, events, live_start
 from app.aws import session
+from tests.test_live import stt  # noqa: F401  (fixture: fake Sarvam streams)
+from tests.test_store import backend, dynamodb  # noqa: F401  (fixtures)
 
 
 class FakeAppSync:
@@ -165,13 +169,16 @@ def test_session_runs_the_call_and_then_drains(appsync, ring, monkeypatch):
 
 
 def test_live_start_invokes_the_session(ring, monkeypatch):
+    # botocore checks the request against Lambda's real API model, so a wrong parameter fails here
+    aws = boto3.client("lambda", region_name="ap-south-1", aws_access_key_id="x", aws_secret_access_key="x")
     invoked = []
-
-    class Lambda:
-        def invoke(self, **kwargs):
-            invoked.append(kwargs)
-
-    monkeypatch.setattr(live_start.boto3, "client", lambda name: Lambda())
+    aws.meta.events.register(
+        "provide-client-params.lambda.Invoke", lambda params, **kwargs: invoked.append(dict(params))
+    )
+    stubbed = Stubber(aws)
+    stubbed.add_response("invoke", {"StatusCode": 202})
+    stubbed.activate()
+    monkeypatch.setattr(live_start.boto3, "client", lambda name: {"lambda": aws}[name])
     monkeypatch.setattr(config, "SESSION_FUNCTION", "dose-session")
     app = FastAPI()
     app.include_router(live_start.router)
@@ -184,8 +191,39 @@ def test_live_start_invokes_the_session(ring, monkeypatch):
     [call] = invoked
     assert (call["FunctionName"], call["InvocationType"]) == ("dose-session", "Event")
     assert json.loads(call["Payload"]) == {"call_id": call_id, "channel": channel}
+    stubbed.assert_no_pending_responses()
 
     calls.decline(call_id)
     with pytest.raises(calls.WrongState):
         client.post(f"/api/calls/{call_id}/live-start")
     assert len(invoked) == 1
+
+
+def test_a_whole_conversation_over_appsync(backend, appsync, stt, ring, agent):
+    """The hosted path end to end: app.live drives EventsSocket as it drives a real WebSocket."""
+    call_id = ring()
+    sent, got = [], []
+
+    def up(**event):
+        appsync.up({"seq": len(sent), **event})
+        sent.append(event)
+
+    def browser(event):
+        if event == {"ping": True} and not sent:
+            up(json={"type": "start"})
+        message = event.get("json", {})
+        got.append(message)
+        if message.get("type") == "audio_end":
+            up(json={"type": "playback_done", "turn": message["turn"]})
+        elif message.get("type") == "listening":
+            up(audio=base64.b64encode(b"T:haan".ljust(3200, b"\0")).decode())
+
+    appsync.on_event = browser
+    session.handler({"call_id": call_id, "channel": "/c"}, None)
+
+    assert got[-2] == {"type": "ended", "outcome": "taken", "message": "Ma: taken"}, got
+    assert appsync.sequenced()[-1]["close"] is True and appsync.closed
+    call = calls.detail(call_id)
+    assert (call["status"], call["outcome"]) == ("done", "taken")
+    assert [line["text"] for line in call["transcript"]] == ["Ma? blood pressure", "haan", "theek hai"]
+    assert stt.session.closed

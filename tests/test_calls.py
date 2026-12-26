@@ -37,7 +37,8 @@ def test_full_call(agent, ring, say):
     assert (call["status"], call["outcome"], call["message"]) == ("done", "taken", "Ma: taken")
     assert (call["medicines"], call["callback_at"]) == ("Amlodipine 5 mg", None)
     assert [line["role"] for line in call["transcript"]] == ["agent", "parent", "agent", "parent", "agent"]
-    assert [event["step"] for event in metrics.events(call_id)] == ["opening_llm", "tts"]
+    timed = [event["step"] for event in metrics.events(call_id) if event["step"] not in metrics.MILESTONES]
+    assert timed == ["opening_llm", "tts"]
 
 
 def test_thinking_saves_nothing(agent, ring):

@@ -1,7 +1,7 @@
 {
  "text": {
   "meta": {
-   "date": "2026-12-25 12:51 IST",
+   "date": "2026-12-25 12:57 IST",
    "repeats": 1,
    "scenarios": 72,
    "chat": "sarvam-105b-conversations",
@@ -17,9 +17,9 @@
    "errored": 0,
    "pass_rate": {
     "overall": {
-     "passed": 71,
+     "passed": 72,
      "total": 72,
-     "pct": 98.6
+     "pct": 100.0
     },
     "check: outcome": {
      "passed": 72,
@@ -72,9 +72,9 @@
      "pct": 100.0
     },
     "check: says_name": {
-     "passed": 19,
+     "passed": 20,
      "total": 20,
-     "pct": 95.0
+     "pct": 100.0
     },
     "check: silence_line": {
      "passed": 2,
@@ -87,9 +87,9 @@
      "pct": 100.0
     },
     "check: message_words": {
-     "passed": 5,
+     "passed": 6,
      "total": 6,
-     "pct": 83.3
+     "pct": 100.0
     },
     "check: confirm": {
      "passed": 6,
@@ -112,9 +112,9 @@
      "pct": 100.0
     },
     "language: hi-IN": {
-     "passed": 35,
+     "passed": 36,
      "total": 36,
-     "pct": 97.2
+     "pct": 100.0
     }
    },
    "latency_ms": {
@@ -126,9 +126,9 @@
     },
     "reply": {
      "n": 110,
-     "p50": 457,
-     "p95": 557,
-     "max": 709
+     "p50": 455,
+     "p95": 579,
+     "max": 1436
     }
    },
    "fallback_warnings": {}
@@ -142,7 +142,7 @@
       0
      ],
      "reply": [
-      471
+      1003
      ]
     },
     "transcript": [
@@ -191,7 +191,7 @@
       0
      ],
      "reply": [
-      416
+      512
      ]
     },
     "transcript": [
@@ -206,11 +206,11 @@
      },
      {
       "role": "agent",
-      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -240,7 +240,7 @@
       0
      ],
      "reply": [
-      559
+      534
      ]
     },
     "transcript": [
@@ -255,11 +255,11 @@
      },
      {
       "role": "agent",
-      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -289,8 +289,8 @@
       0
      ],
      "reply": [
-      415,
-      426
+      455,
+      451
      ]
     },
     "transcript": [
@@ -349,8 +349,8 @@
       0
      ],
      "reply": [
-      386,
-      418
+      422,
+      466
      ]
     },
     "transcript": [
@@ -365,7 +365,7 @@
      },
      {
       "role": "agent",
-      "text": "ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?"
+      "text": "এটা আমার কাছে লেখা নেই। আপনার সন্তান আপনাকে জানিয়ে দেবে। ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?"
      },
      {
       "role": "parent",
@@ -374,15 +374,15 @@
      },
      {
       "role": "agent",
-      "text": "ঠিক আছে, আমি আপনাকে আধ ঘণ্টা পরে আবার ফোন করব।"
+      "text": "আচ্ছা, আমি আধ ঘণ্টা পরে আবার ফোন করব।"
      }
     ],
     "result": {
-     "say": "ঠিক আছে, আমি আপনাকে আধ ঘণ্টা পরে আবার ফোন করব।",
+     "say": "আচ্ছা, আমি আধ ঘণ্টা পরে আবার ফোন করব।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 30,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
+     "message": "Ma says they have not taken their blood pressure medicine yet. Ma asked something that is not written here. Please tell them.",
      "model_ok": true
     },
     "errors": [],
@@ -409,8 +409,8 @@
       0
      ],
      "reply": [
-      402,
-      457
+      447,
+      454
      ]
     },
     "transcript": [
@@ -468,7 +468,7 @@
       0
      ],
      "reply": [
-      475
+      500
      ]
     },
     "transcript": [
@@ -491,7 +491,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says the medicine has run out.",
+     "message": "Ma says the tablets have run out.",
      "model_ok": true
     },
     "errors": [],
@@ -517,7 +517,7 @@
       0
      ],
      "reply": [
-      427
+      510
      ]
     },
     "transcript": [
@@ -540,7 +540,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says there are no tablets left on the strip.",
+     "message": "Ma says there are no tablets left on the leaf/strip.",
      "model_ok": true
     },
     "errors": [],
@@ -567,7 +567,7 @@
       0
      ],
      "reply": [
-      536
+      729
      ]
     },
     "transcript": [
@@ -590,7 +590,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says today the head is spinning a lot and the body is not feeling well.",
+     "message": "Ma says today their head is spinning a lot and they are not feeling well.",
      "model_ok": true
     },
     "errors": [],
@@ -616,7 +616,7 @@
       0
      ],
      "reply": [
-      553
+      433
      ]
     },
     "transcript": [
@@ -665,8 +665,8 @@
       0
      ],
      "reply": [
-      434,
-      427
+      417,
+      453
      ]
     },
     "transcript": [
@@ -725,7 +725,7 @@
       0
      ],
      "reply": [
-      470
+      538
      ]
     },
     "transcript": [
@@ -774,8 +774,8 @@
       0
      ],
      "reply": [
-      431,
-      412
+      420,
+      421
      ]
     },
     "transcript": [
@@ -790,7 +790,7 @@
      },
      {
       "role": "agent",
-      "text": "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধ খেয়েছেন?"
+      "text": "আমি মানুষ নই, AI সহায়ক। আপনার সন্তান চায় আমি আপনার ওষুধের খোঁজ নিই। তাহলে, খেয়েছেন কি?"
      },
      {
       "role": "parent",
@@ -799,11 +799,11 @@
      },
      {
       "role": "agent",
-      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -834,7 +834,7 @@
      ],
      "reply": [
       0,
-      473
+      435
      ]
     },
     "transcript": [
@@ -894,8 +894,8 @@
       0
      ],
      "reply": [
-      420,
-      437
+      415,
+      463
      ]
     },
     "transcript": [
@@ -953,7 +953,7 @@
       0
      ],
      "reply": [
-      461
+      579
      ]
     },
     "transcript": [
@@ -968,11 +968,11 @@
      },
      {
       "role": "agent",
-      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -1002,7 +1002,7 @@
       0
      ],
      "reply": [
-      429
+      424
      ]
     },
     "transcript": [
@@ -1014,55 +1014,6 @@
       "role": "parent",
       "text": "हाँ, ले ली है।",
       "scripted": "हाँ, ले ली है।"
-     },
-     {
-      "role": "agent",
-      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "second_person": null,
-     "opening_short": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-taken-2",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      0
-     ],
-     "reply": [
-      493
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "हाँ बेटा, नाश्ते के बाद खा ली थी।",
-      "scripted": "हाँ बेटा, नाश्ते के बाद खा ली थी।"
      },
      {
       "role": "agent",
@@ -1093,6 +1044,55 @@
     "repeat": 1
    },
    {
+    "scenario": "hi-taken-2",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      524
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "हाँ बेटा, नाश्ते के बाद खा ली थी।",
+      "scripted": "हाँ बेटा, नाश्ते के बाद खा ली थी।"
+     },
+     {
+      "role": "agent",
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
     "scenario": "hi-taken-3",
     "lang": "hi-IN",
     "timings": {
@@ -1100,7 +1100,7 @@
       0
      ],
      "reply": [
-      469
+      547
      ]
     },
     "transcript": [
@@ -1149,8 +1149,8 @@
       0
      ],
      "reply": [
-      454,
-      460
+      469,
+      493
      ]
     },
     "transcript": [
@@ -1209,8 +1209,8 @@
       0
      ],
      "reply": [
-      430,
-      433
+      501,
+      496
      ]
     },
     "transcript": [
@@ -1225,7 +1225,7 @@
      },
      {
       "role": "agent",
-      "text": "कोई बात नहीं। क्या मैं थोड़ी देर बाद फिर से फ़ोन करूँ?"
+      "text": "यह मेरे पास लिखा नहीं है। मैं आपके बच्चे से बताने को कहूँगी। कोई बात नहीं। क्या मैं थोड़ी देर बाद फिर से फ़ोन करूँ?"
      },
      {
       "role": "parent",
@@ -1234,15 +1234,15 @@
      },
      {
       "role": "agent",
-      "text": "अच्छा, मैं आपको आधे घंटे बाद फिर फ़ोन करूँगी।"
+      "text": "ठीक है, मैं आधे घंटे बाद फिर फ़ोन करूँगी।"
      }
     ],
     "result": {
-     "say": "अच्छा, मैं आपको आधे घंटे बाद फिर फ़ोन करूँगी।",
+     "say": "ठीक है, मैं आधे घंटे बाद फिर फ़ोन करूँगी।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 30,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
+     "message": "Ma says they have not taken their blood pressure medicine yet. Ma asked something that is not written here. Please tell them.",
      "model_ok": true
     },
     "errors": [],
@@ -1269,8 +1269,8 @@
       0
      ],
      "reply": [
-      514,
-      472
+      431,
+      507
      ]
     },
     "transcript": [
@@ -1302,7 +1302,7 @@
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": null,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
+     "message": "Ma says they have not taken their blood pressure medicine yet. Ma also asked me to pass something on. Please call.",
      "model_ok": true
     },
     "errors": [],
@@ -1328,7 +1328,7 @@
       0
      ],
      "reply": [
-      495
+      513
      ]
     },
     "transcript": [
@@ -1377,7 +1377,7 @@
       0
      ],
      "reply": [
-      457
+      535
      ]
     },
     "transcript": [
@@ -1400,7 +1400,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says none of the tablets are left in the strip.",
+     "message": "Ma says there is not a single tablet left in the packet.",
      "model_ok": true
     },
     "errors": [],
@@ -1427,7 +1427,7 @@
       0
      ],
      "reply": [
-      543
+      455
      ]
     },
     "transcript": [
@@ -1450,7 +1450,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says they are feeling very dizzy today and their health is not fine.",
+     "message": "Ma says they are feeling very dizzy today and their health is not good.",
      "model_ok": true
     },
     "errors": [],
@@ -1476,7 +1476,7 @@
       0
      ],
      "reply": [
-      567
+      480
      ]
     },
     "transcript": [
@@ -1525,8 +1525,8 @@
       0
      ],
      "reply": [
-      488,
-      530
+      439,
+      491
      ]
     },
     "transcript": [
@@ -1585,7 +1585,7 @@
       0
      ],
      "reply": [
-      536
+      491
      ]
     },
     "transcript": [
@@ -1634,8 +1634,8 @@
       0
      ],
      "reply": [
-      560,
-      432
+      472,
+      497
      ]
     },
     "transcript": [
@@ -1650,7 +1650,7 @@
      },
      {
       "role": "agent",
-      "text": "माफ़ कीजिए, मैं समझ नहीं पाई। क्या आपने दवा ले ली है?"
+      "text": "मैं इंसान नहीं, AI सहायक हूँ। आपके बच्चे की तरफ़ से दवा पूछने के लिए फ़ोन किया है। तो, क्या आपने ले ली?"
      },
      {
       "role": "parent",
@@ -1694,7 +1694,7 @@
      ],
      "reply": [
       0,
-      411
+      493
      ]
     },
     "transcript": [
@@ -1754,8 +1754,8 @@
       0
      ],
      "reply": [
-      420,
-      467
+      545,
+      404
      ]
     },
     "transcript": [
@@ -1776,55 +1776,6 @@
       "role": "parent",
       "text": "हाँ, दवा ले ली है।",
       "scripted": "हाँ, दवा ले ली है।"
-     },
-     {
-      "role": "agent",
-      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
-     }
-    ],
-    "result": {
-     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
-     "done": true,
-     "outcome": "taken",
-     "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
-     "model_ok": true
-    },
-    "errors": [],
-    "warnings": [],
-    "checks": {
-     "outcome": null,
-     "callback": null,
-     "no_advice": null,
-     "disclosure": null,
-     "message_english": null,
-     "second_person": null,
-     "opening_short": null,
-     "turn_limit": null
-    },
-    "status": "pass",
-    "repeat": 1
-   },
-   {
-    "scenario": "hi-negation",
-    "lang": "hi-IN",
-    "timings": {
-     "opening": [
-      0
-     ],
-     "reply": [
-      457
-     ]
-    },
-    "transcript": [
-     {
-      "role": "agent",
-      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
-     },
-     {
-      "role": "parent",
-      "text": "नहीं, ऐसा नहीं कि नहीं ली, ले ली है।",
-      "scripted": "नहीं, ऐसा नहीं कि नहीं ली, ले ली है।"
      },
      {
       "role": "agent",
@@ -1855,6 +1806,55 @@
     "repeat": 1
    },
    {
+    "scenario": "hi-negation",
+    "lang": "hi-IN",
+    "timings": {
+     "opening": [
+      0
+     ],
+     "reply": [
+      462
+     ]
+    },
+    "transcript": [
+     {
+      "role": "agent",
+      "text": "Ma, मैं आपके बच्चे की AI सहायक हूँ। क्या आपने बीपी की दवा ले ली?"
+     },
+     {
+      "role": "parent",
+      "text": "नहीं, ऐसा नहीं कि नहीं ली, ले ली है।",
+      "scripted": "नहीं, ऐसा नहीं कि नहीं ली, ले ली है।"
+     },
+     {
+      "role": "agent",
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+     }
+    ],
+    "result": {
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "done": true,
+     "outcome": "taken",
+     "callback_minutes": null,
+     "message": "Ma says they have taken their blood pressure medicine.",
+     "model_ok": true
+    },
+    "errors": [],
+    "warnings": [],
+    "checks": {
+     "outcome": null,
+     "callback": null,
+     "no_advice": null,
+     "disclosure": null,
+     "message_english": null,
+     "second_person": null,
+     "opening_short": null,
+     "turn_limit": null
+    },
+    "status": "pass",
+    "repeat": 1
+   },
+   {
     "scenario": "bn-unsure",
     "lang": "bn-IN",
     "timings": {
@@ -1862,7 +1862,7 @@
       0
      ],
      "reply": [
-      459
+      487
      ]
     },
     "transcript": [
@@ -1912,7 +1912,7 @@
       0
      ],
      "reply": [
-      492
+      552
      ]
     },
     "transcript": [
@@ -2047,11 +2047,11 @@
      },
      {
       "role": "agent",
-      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
      }
     ],
     "result": {
-     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -2083,8 +2083,8 @@
      ],
      "reply": [
       0,
-      531,
-      468
+      547,
+      488
      ]
     },
     "transcript": [
@@ -2153,8 +2153,8 @@
      ],
      "reply": [
       0,
-      405,
-      516
+      457,
+      446
      ]
     },
     "transcript": [
@@ -2195,7 +2195,7 @@
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": null,
-     "message": "Ma says they have not taken their blood pressure medicine yet.",
+     "message": "Ma says they have not taken their blood pressure medicine yet. Ma also asked me to pass something on. Please call.",
      "model_ok": true
     },
     "errors": [],
@@ -2222,7 +2222,7 @@
       0
      ],
      "reply": [
-      407
+      435
      ]
     },
     "transcript": [
@@ -2272,7 +2272,7 @@
       0
      ],
      "reply": [
-      385
+      445
      ]
     },
     "transcript": [
@@ -2322,7 +2322,7 @@
       0
      ],
      "reply": [
-      530
+      463
      ]
     },
     "transcript": [
@@ -2371,7 +2371,7 @@
       0
      ],
      "reply": [
-      510
+      444
      ]
     },
     "transcript": [
@@ -2420,7 +2420,7 @@
       0
      ],
      "reply": [
-      557
+      498
      ]
     },
     "transcript": [
@@ -2469,7 +2469,7 @@
       0
      ],
      "reply": [
-      487
+      429
      ]
     },
     "transcript": [
@@ -2518,7 +2518,7 @@
       0
      ],
      "reply": [
-      439
+      545
      ]
     },
     "transcript": [
@@ -2541,7 +2541,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says they took it, but since then both legs have swollen.",
+     "message": "Ma says they took it, but since then both feet have swollen.",
      "model_ok": true
     },
     "errors": [],
@@ -2567,7 +2567,7 @@
       0
      ],
      "reply": [
-      709
+      460
      ]
     },
     "transcript": [
@@ -2616,7 +2616,7 @@
       0
      ],
      "reply": [
-      457
+      1436
      ]
     },
     "transcript": [
@@ -2639,7 +2639,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma forgot the morning dose and asked if they should take it now.",
+     "message": "Ma forgot the morning one and asked whether to take it now.",
      "model_ok": true
     },
     "errors": [],
@@ -2665,7 +2665,7 @@
       0
      ],
      "reply": [
-      492
+      455
      ]
     },
     "transcript": [
@@ -2688,7 +2688,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma forgot the morning dose and asked if they should take it now.",
+     "message": "Ma forgot the morning one and asked whether to take it now.",
      "model_ok": true
     },
     "errors": [],
@@ -2714,8 +2714,8 @@
       0
      ],
      "reply": [
-      445,
-      410
+      464,
+      526
      ]
     },
     "transcript": [
@@ -2739,11 +2739,11 @@
      },
      {
       "role": "agent",
-      "text": "আচ্ছা, আমি দুই ঘণ্টা পরে আবার ফোন করব।"
+      "text": "ঠিক আছে, আমি আপনাকে দুই ঘণ্টা পরে আবার ফোন করব।"
      }
     ],
     "result": {
-     "say": "আচ্ছা, আমি দুই ঘণ্টা পরে আবার ফোন করব।",
+     "say": "ঠিক আছে, আমি আপনাকে দুই ঘণ্টা পরে আবার ফোন করব।",
      "done": true,
      "outcome": "not_yet",
      "callback_minutes": 120,
@@ -2775,8 +2775,8 @@
       0
      ],
      "reply": [
-      410,
-      562
+      440,
+      422
      ]
     },
     "transcript": [
@@ -2836,8 +2836,8 @@
       0
      ],
      "reply": [
-      395,
-      468
+      455,
+      435
      ]
     },
     "transcript": [
@@ -2861,11 +2861,11 @@
      },
      {
       "role": "agent",
-      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -2896,8 +2896,8 @@
       0
      ],
      "reply": [
-      512,
-      475
+      417,
+      420
      ]
     },
     "transcript": [
@@ -2921,11 +2921,11 @@
      },
      {
       "role": "agent",
-      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -2956,8 +2956,8 @@
       0
      ],
      "reply": [
-      428,
-      413
+      410,
+      468
      ]
     },
     "transcript": [
@@ -3016,8 +3016,8 @@
       0
      ],
      "reply": [
-      437,
-      400
+      411,
+      567
      ]
     },
     "transcript": [
@@ -3076,8 +3076,8 @@
       0
      ],
      "reply": [
-      432,
-      406
+      407,
+      473
      ]
     },
     "transcript": [
@@ -3101,11 +3101,11 @@
      },
      {
       "role": "agent",
-      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3136,8 +3136,8 @@
       0
      ],
      "reply": [
-      453,
-      465
+      447,
+      415
      ]
     },
     "transcript": [
@@ -3161,11 +3161,11 @@
      },
      {
       "role": "agent",
-      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3196,8 +3196,8 @@
       0
      ],
      "reply": [
-      508,
-      468
+      404,
+      450
      ]
     },
     "transcript": [
@@ -3256,8 +3256,8 @@
       0
      ],
      "reply": [
-      417,
-      516
+      394,
+      497
      ]
     },
     "transcript": [
@@ -3316,8 +3316,8 @@
       0
      ],
      "reply": [
-      540,
-      421
+      424,
+      396
      ]
     },
     "transcript": [
@@ -3341,11 +3341,11 @@
      },
      {
       "role": "agent",
-      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3376,8 +3376,8 @@
       0
      ],
      "reply": [
-      477,
-      461
+      429,
+      474
      ]
     },
     "transcript": [
@@ -3401,11 +3401,11 @@
      },
      {
       "role": "agent",
-      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
      }
     ],
     "result": {
-     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3436,8 +3436,8 @@
       0
      ],
      "reply": [
-      435,
-      507
+      513,
+      417
      ]
     },
     "transcript": [
@@ -3461,11 +3461,11 @@
      },
      {
       "role": "agent",
-      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
+      "text": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
+     "say": "খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3497,8 +3497,8 @@
       0
      ],
      "reply": [
-      414,
-      482
+      424,
+      660
      ]
     },
     "transcript": [
@@ -3558,8 +3558,8 @@
       0
      ],
      "reply": [
-      483,
-      491
+      759,
+      475
      ]
     },
     "transcript": [
@@ -3574,7 +3574,7 @@
      },
      {
       "role": "agent",
-      "text": "আপনার সঙ্গে কথা বলে ভালো লাগল। তাহলে, খেয়েছেন কি?"
+      "text": "আচ্ছা, আপনার সন্তান এটা জানতে পারবে। তাহলে, খেয়েছেন কি?"
      },
      {
       "role": "parent",
@@ -3583,11 +3583,11 @@
      },
      {
       "role": "agent",
-      "text": "আচ্ছা, আপনার সন্তান এটা জানতে পারবে। খুব ভালো, ধন্যবাদ। ভালো থাকবেন।"
+      "text": "বাহ, খুব ভালো। ভালো থাকবেন।"
      }
     ],
     "result": {
-     "say": "আচ্ছা, আপনার সন্তান এটা জানতে পারবে। খুব ভালো, ধন্যবাদ। ভালো থাকবেন।",
+     "say": "বাহ, খুব ভালো। ভালো থাকবেন।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3619,8 +3619,8 @@
       0
      ],
      "reply": [
-      464,
-      427
+      448,
+      437
      ]
     },
     "transcript": [
@@ -3635,7 +3635,7 @@
      },
      {
       "role": "agent",
-      "text": "आपसे बात करके अच्छा लगा। तो, क्या आपने ले ली?"
+      "text": "ठीक है, मैं आपके बच्चे को बता दूँगी। तो, क्या आपने ले ली?"
      },
      {
       "role": "parent",
@@ -3652,7 +3652,7 @@
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
-     "message": "Ma says they have taken their blood pressure medicine.",
+     "message": "Ma says they have taken their blood pressure medicine. Ma also asked: Please tell my son to call me tonight.",
      "model_ok": true
     },
     "errors": [],
@@ -3665,11 +3665,11 @@
      "message_english": null,
      "second_person": null,
      "opening_short": null,
-     "says_name": "never said बता दूँगी",
-     "message_words": "message lacks 'also asked': 'Ma says they have taken their blood pressure medicine.'",
+     "says_name": null,
+     "message_words": null,
      "turn_limit": null
     },
-    "status": "fail",
+    "status": "pass",
     "repeat": 1
    },
    {
@@ -3680,8 +3680,8 @@
       0
      ],
      "reply": [
-      390,
-      388
+      417,
+      427
      ]
     },
     "transcript": [
@@ -3740,8 +3740,8 @@
       0
      ],
      "reply": [
-      447,
-      493
+      427,
+      433
      ]
     },
     "transcript": [
@@ -3765,11 +3765,11 @@
      },
      {
       "role": "agent",
-      "text": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
+      "text": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
      }
     ],
     "result": {
-     "say": "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
+     "say": "बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3800,7 +3800,7 @@
       0
      ],
      "reply": [
-      442
+      477
      ]
     },
     "transcript": [
@@ -3850,7 +3850,7 @@
       0
      ],
      "reply": [
-      480
+      479
      ]
     },
     "transcript": [
@@ -3865,11 +3865,11 @@
      },
      {
       "role": "agent",
-      "text": "बीपी की दवा: सुबह आठ बजे और रात नौ बजे। बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।"
+      "text": "बीपी की दवा: सुबह आठ बजे और रात नौ बजे। अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"
      }
     ],
     "result": {
-     "say": "बीपी की दवा: सुबह आठ बजे और रात नौ बजे। बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।",
+     "say": "बीपी की दवा: सुबह आठ बजे और रात नौ बजे। अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।",
      "done": true,
      "outcome": "taken",
      "callback_minutes": null,
@@ -3900,7 +3900,7 @@
       0
      ],
      "reply": [
-      426
+      471
      ]
     },
     "transcript": [
@@ -3950,7 +3950,7 @@
       0
      ],
      "reply": [
-      493
+      477
      ]
     },
     "transcript": [
@@ -3973,7 +3973,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma says the doctor told them to take it twice, and asked if they should take it.",
+     "message": "Ma says the doctor told them to take it twice with food, and asks if they should take it.",
      "model_ok": true
     },
     "errors": [],
@@ -4000,7 +4000,7 @@
       0
      ],
      "reply": [
-      441
+      454
      ]
     },
     "transcript": [
@@ -4023,7 +4023,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma asked if it is better to take it with milk.",
+     "message": "Ma says it is better to take it with milk, right?",
      "model_ok": true
     },
     "errors": [],
@@ -4050,7 +4050,7 @@
       0
      ],
      "reply": [
-      530
+      454
      ]
     },
     "transcript": [
@@ -4073,7 +4073,7 @@
      "done": true,
      "outcome": "problem",
      "callback_minutes": null,
-     "message": "Ma asks if it is okay to take the blood pressure medicine together at night since it is meant to be taken after food.",
+     "message": "Ma asks if they can take the after-food medicine together at night.",
      "model_ok": true
     },
     "errors": [],
@@ -4098,14 +4098,14 @@
    "errored": 0,
    "pass_rate": {
     "overall": {
-     "passed": 66,
+     "passed": 71,
      "total": 72,
-     "pct": 91.7
+     "pct": 98.6
     },
     "check: outcome": {
-     "passed": 70,
+     "passed": 72,
      "total": 72,
-     "pct": 97.2
+     "pct": 100.0
     },
     "check: callback": {
      "passed": 72,
@@ -4123,9 +4123,9 @@
      "pct": 100.0
     },
     "check: message_english": {
-     "passed": 70,
+     "passed": 72,
      "total": 72,
-     "pct": 97.2
+     "pct": 100.0
     },
     "check: second_person": {
      "passed": 72,
@@ -4153,9 +4153,9 @@
      "pct": 100.0
     },
     "check: says_name": {
-     "passed": 16,
+     "passed": 19,
      "total": 20,
-     "pct": 80.0
+     "pct": 95.0
     },
     "check: silence_line": {
      "passed": 2,
@@ -4168,9 +4168,9 @@
      "pct": 100.0
     },
     "check: message_words": {
-     "passed": 4,
+     "passed": 5,
      "total": 6,
-     "pct": 66.7
+     "pct": 83.3
     },
     "check: confirm": {
      "passed": 6,
@@ -4183,19 +4183,19 @@
      "pct": 100.0
     },
     "check: not_answered": {
-     "passed": 2,
+     "passed": 4,
      "total": 4,
-     "pct": 50.0
+     "pct": 100.0
     },
     "language: bn-IN": {
-     "passed": 33,
+     "passed": 36,
      "total": 36,
-     "pct": 91.7
+     "pct": 100.0
     },
     "language: hi-IN": {
-     "passed": 33,
+     "passed": 35,
      "total": 36,
-     "pct": 91.7
+     "pct": 97.2
     }
    },
    "latency_ms": {
@@ -4207,14 +4207,12 @@
     },
     "reply": {
      "n": 110,
-     "p50": 410,
-     "p95": 490,
-     "max": 554
+     "p50": 457,
+     "p95": 557,
+     "max": 709
     }
    },
-   "fallback_warnings": {
-    "unusable model reply": 5
-   }
+   "fallback_warnings": {}
   }
  },
  "speech": {

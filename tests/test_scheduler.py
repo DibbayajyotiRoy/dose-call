@@ -1,7 +1,9 @@
 """Scheduler ticks with a chosen clock; nothing sleeps."""
 import json
 
-from app import calls, config, db, scheduler
+import pytest
+
+from app import calls, config, db, scheduler, store
 
 
 def _prescribe(*times: str) -> None:
@@ -86,3 +88,30 @@ def test_callback_after_midnight_keeps_the_dose_date(agent, ring, clock):
     clock.tick(minutes=30)
     _tick(clock)
     assert calls.ringing()["date"] == "2026-03-10"
+
+
+def test_a_call_back_due_with_the_next_dose_waits_its_turn(agent, ring, clock):
+    agent.update(outcome="not_yet", callback_minutes=30)
+    _not_yet(ring())
+    _prescribe("08:30")
+    clock.tick(minutes=30)
+    _tick(clock)
+    dose = calls.ringing()
+    assert dose["dose_time"] == "08:30"
+    _tick(clock)  # the line is busy: the call back must stay booked, not be used up
+    assert len(calls.week()) == 2
+    calls.decline(dose["id"])
+    _tick(clock)
+    assert calls.ringing()["dose_time"] == "08:00"
+    calls.decline(calls.ringing()["id"])
+    _tick(clock)
+    assert len(calls.week()) == 3
+
+
+def test_a_dose_due_before_the_schedule_was_saved_is_not_rung(clock):
+    clock.set(2026, 3, 10, 8, 5)
+    medicine = {"name": "Metformin", "dose": "500 mg", "purpose": "sugar", "times": ["08:00"], "notes": ""}
+    family = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": ""}
+    store.current().save_setup(family, [medicine], "2026-03-10 08:05:00")
+    _tick(clock)
+    assert calls.week() == []

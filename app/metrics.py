@@ -5,15 +5,26 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from app import config, store
+from app import config, logs, store  # logs: importing it tags every line with its call
 
 log = logging.getLogger(__name__)
+
+# What happened to a call, as opposed to how long a step took. Kept out of the latency summary.
+# A failed one has the detail "reason_code: plain words". Never parent speech, numbers or secrets.
+MILESTONES = frozenset((
+    "ringing", "answered", "session_invoked", "session_started", "session_failed",
+    "browser_connected", "opening_sent", "live_error", "ended",
+    "phone_placed", "webhook_rejected", "webhook_ignored",
+))
 
 
 def record(call_id: int | None, turn: int, step: str, ms: float, ok: bool = True, detail: str = "") -> None:
     """Store one event. Never raises: measuring must not break a call."""
     try:
-        log.info("call %s turn %s step=%s %sms ok=%s", call_id, turn, step, round(ms), ok)
+        log.info(
+            "call %s turn %s step=%s %sms ok=%s %s", call_id, turn, step, round(ms), ok,
+            "" if ok and step not in MILESTONES else detail,
+        )
         store.current().add_event({
             "call_id": call_id, "turn": turn, "step": step, "ms": round(ms), "ok": ok,
             "detail": detail[:config.MAX_EVENT_DETAIL_LENGTH],
@@ -21,6 +32,11 @@ def record(call_id: int | None, turn: int, step: str, ms: float, ok: bool = True
         })
     except Exception:
         log.exception("could not record step=%s of call %s", step, call_id)
+
+
+def milestone(call_id: int, step: str, detail: str = "", ok: bool = True) -> None:
+    """Record that a call got somewhere, or failed to. Never raises."""
+    record(call_id, 0, step, 0, ok, detail)
 
 
 @contextmanager
@@ -51,7 +67,8 @@ def summary() -> list[dict]:
     """Count, errors and latency percentiles per step over the recent events."""
     steps: dict[str, list[dict]] = {}
     for event in _public(store.current().recent_events(config.METRICS_EVENTS)):
-        steps.setdefault(event["step"], []).append(event)
+        if event["step"] not in MILESTONES:
+            steps.setdefault(event["step"], []).append(event)
     result = []
     for step, group in sorted(steps.items()):
         times = sorted(event["ms"] for event in group)

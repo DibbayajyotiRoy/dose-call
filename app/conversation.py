@@ -722,7 +722,7 @@ def _judge(lang: str, items: list[Item], transcript: list[dict], name: str, offe
     if data.get("heard") in QUESTIONS:  # the kind of question, given as what was heard
         data |= {"heard": "question", "question": data["heard"]}
     if data.get("heard") not in HEARD:
-        log.warning("unusable model reply: %.300s", data)
+        log.warning("unusable model reply, keys=%.300s", list(data))  # values are about the parent
         return {}
     return data
 

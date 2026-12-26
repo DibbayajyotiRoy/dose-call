@@ -9,6 +9,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from app import calls, config, conversation, live, metrics, sarvam, sarvam_stream
 from app.main import app
+from tests.conftest import faked
 
 client = TestClient(app)
 MIC = bytes(3200)
@@ -67,16 +68,16 @@ def stt(agent, monkeypatch):
     box = Box()
     box.sessions = []
 
-    async def connect(cls, lang):
+    async def connect():
         box.sessions.append(FakeStt(box.auto_final))
         return box.sessions[-1]
 
-    async def tts(text, lang):
+    async def tts():
         yield b"\x01\x00" * 100
         yield b"\x02\x00" * 100
 
-    monkeypatch.setattr(sarvam_stream.RealtimeStt, "connect", classmethod(connect))
-    monkeypatch.setattr(sarvam_stream, "tts_stream", tts)
+    faked(monkeypatch, sarvam_stream.RealtimeStt, "connect", connect)
+    faked(monkeypatch, sarvam_stream, "tts_stream", tts)
     monkeypatch.setattr(config, "PENDING_MESSAGE_SECONDS", 0.01)
     monkeypatch.setattr(config, "FINAL_PLAYBACK_WAIT_SECONDS", 0.2)
     monkeypatch.setattr(config, "STT_CONNECT_RETRY_SECONDS", 0)
@@ -272,7 +273,7 @@ def test_stt_failure_cuts_the_call_off(stt, ring):
         _open(ws)
         ws.send_bytes(b"DIE".ljust(3200, b"\0"))
         _cut_off(ws, call_id)
-    assert [event["step"] for event in metrics.recent_errors()] == ["stt_final"]
+    assert [event["step"] for event in _failed_steps()] == ["stt_final"]
 
 
 def test_stt_connect_failure_keeps_ringing(stt, ring, monkeypatch):
@@ -288,7 +289,7 @@ def test_stt_connect_failure_keeps_ringing(stt, ring, monkeypatch):
         _closed(ws)
     assert calls.ringing()["id"] == call_id
     assert calls.detail(call_id)["transcript"] == []
-    [failure] = metrics.recent_errors()
+    [failure] = _failed_steps()
     assert "429" in failure["detail"]  # the technical text is kept for us
 
 
@@ -305,7 +306,7 @@ def test_tts_failure_cuts_the_call_off(stt, agent, ring, monkeypatch):
         _say(ws, "haan")
         _cut_off(ws, call_id)
     assert [line["text"] for line in calls.detail(call_id)["transcript"]][-2:] == ["haan", "theek hai"]
-    assert {event["step"] for event in metrics.recent_errors()} == {"tts_first", "turn_total"}
+    assert {event["step"] for event in _failed_steps()} == {"tts_first", "turn_total"}
 
 
 def test_slow_reply_ends_before_the_phone_gives_up(stt, ring, monkeypatch):
@@ -356,7 +357,7 @@ def _judged(monkeypatch, delay: float = 0.0, **extra) -> list[str]:
     """A reply that takes `delay` and calls it a problem once "gone" is heard. Returns what it saw."""
     seen = []
 
-    def reply(lang, items, transcript, parent_name="Ma", callback_allowed=True, **facts):
+    def reply(transcript, parent_name):
         words = transcript[-1]["text"]
         seen.append(words)
         time.sleep(delay)
@@ -364,7 +365,7 @@ def _judged(monkeypatch, delay: float = 0.0, **extra) -> list[str]:
         return {"say": outcome, "done": True, "outcome": outcome, "callback_minutes": None,
                 "message": f"{parent_name}: {outcome}", **extra}
 
-    monkeypatch.setattr(conversation, "reply", reply)
+    faked(monkeypatch, conversation, "reply", reply)
     return seen
 
 
@@ -429,7 +430,7 @@ def test_a_fallback_line_is_recorded(stt, ring, monkeypatch):
         _open(ws)
         _say(ws, "yes")
         _until(ws, "ended")
-    [failure] = metrics.recent_errors()
+    [failure] = _failed_steps()
     assert (failure["step"], failure["detail"]) == ("llm", "fallback line used")
 
 
@@ -477,7 +478,12 @@ def test_real_words_interrupt_the_line(stt, agent, ring, monkeypatch):
         "haan", "theek hai", "wait, the bottle is empty", "theek hai",
     ]
     [event] = [event for event in metrics.events(call_id) if event["step"] == "barge_in"]
-    assert (event["turn"], event["detail"]) == (1, "wait, the bottle is empty")
+    assert (event["turn"], event["detail"]) == (1, "")  # the parent's words are not kept in events
+
+
+def _failed_steps() -> list[dict]:
+    """The timed steps that failed, without the milestones saying what that did to the call."""
+    return [event for event in metrics.recent_errors() if event["step"] not in metrics.MILESTONES]
 
 
 def _heard_during_opening(ws, stt, *events: dict) -> list:
@@ -607,3 +613,30 @@ def test_barge_in_can_be_turned_off(stt, ring, monkeypatch):
         assert _until(ws, "listening")[0] == []
         assert stt.session.audio == []
         ws.send_json({"type": "hangup"})
+
+
+def test_a_slow_milestone_write_does_not_hide_why_the_call_failed(ring, clock, monkeypatch):
+    write = metrics.milestone
+
+    def slow(call_id, step, detail, ok):
+        if step == "browser_connected":
+            time.sleep(0.2)  # a busy disk or a slow DynamoDB write
+        write(call_id, step, detail, ok)
+
+    def fail(text, lang):
+        raise sarvam.SarvamError("Sarvam speech failed.")
+
+    faked(monkeypatch, metrics, "milestone", slow)
+    monkeypatch.setattr(sarvam_stream, "tts_pcm", fail)
+    call_id = ring()
+    with _live(call_id) as ws:
+        ws.send_json({"type": "start"})
+        assert ws.receive_json()["type"] == "error"
+    for _ in range(100):
+        if any(event["step"] == "browser_connected" for event in metrics.events(call_id)):
+            break
+        time.sleep(0.01)
+    clock.tick(seconds=config.RING_TIMEOUT_SECONDS)
+    calls.expire_unanswered()
+    trace = client.get(f"/api/calls/{call_id}/trace").json()
+    assert "opening audio" in trace["diagnosis"]["verdict"]

@@ -1,42 +1,36 @@
 # Dose Call agent for Sarvam Voice Agents
 
-Variables are written `{{name}}`; insert them with the dashboard's variable picker if its syntax differs.
+Agent `Dose-Call-m-26ccd3e7-3955`, committed version **1**. The full prompt lives on the platform; this page says what it does.
 
 ## Greeting
 
-Keep it in the agent's starting language (the server sends it as `initial_language_name`).
+Checks who answered before saying anything about medicines.
 
-> Hello {{parent_name}}, I am an AI assistant calling for {{child_name}}. Have you taken your {{medicines_spoken}}?
+> Hello, this is an AI assistant calling for {{child_name}}. Am I speaking with {{parent_name}}?
 
-## System prompt
+## What the agent does
 
-```
-You are an AI assistant on a telephone call with {{parent_name}}, an elderly parent. You are calling
-for {{child_name}} to ask whether the {{dose_time}} medicines were taken: {{medicines_spoken}}.
-Speak {{language}}. Use short, simple, respectful sentences, one question at a time. Let
-{{parent_name}} interrupt and ask questions; answer, then come back to your question. Never
-pretend to be a person or to be {{child_name}}.
+- Says it is an AI. Never pretends to be a person or the child.
+- Wrong person: says only that the assistant called. Nothing about medicines.
+- Asks about each medicine by what it is for. Gives printed names only when asked.
+- A bare "yes" gets one more question.
+- Ran out, unwell, dizzy, confused, cannot remember, took only some, or asks about a dose: tells them the child will be told. No advice, no call back.
+- Not taken, nothing else wrong: offers one call back (30 minutes if no time is given, at most 4 hours).
+- Chest pain, trouble breathing, fainting or a fall: says to contact a doctor or someone nearby, and does not hang up in that turn.
+- Answers only from the schedule; otherwise says it does not know.
+- Passes messages on, then ends the call.
 
-The schedule, and the only facts you know about the medicines:
-{{medicines_detail}}
+No language rules are in the prompt: the platform handles language.
 
-Rules
-- Ask about the medicines by what they are for, not by name.
-- If asked which medicine, give the printed name and say this is its time on the prescription.
-- Answer other questions ("when is the next one?", "before or after food?") only from the schedule
-  above. If it is not there, say you do not know and that you will tell {{child_name}}.
-- NEVER give medical advice: nothing about changing, skipping or doubling a dose, nothing about
-  symptoms or side effects. Say you cannot advise about that and will tell {{child_name}}.
-- A problem means: tablets finished or lost, feeling unwell, a side effect, confused about the
-  medicine, cannot remember whether it was taken, or took only some. Do not try to solve it. Say
-  kindly that you will tell {{child_name}}, then end the call.
-- A bare "yes" or "okay" is not enough: ask once whether the medicines have been taken.
-- With several medicines, find out about each one.
-- If not taken yet, offer to call back once. If accepted, ask when (30 minutes if no time is given,
-  at most 4 hours), confirm and end. If refused, say you will tell {{child_name}} and end.
-- If they want {{child_name}} told anything, say you will pass it on.
-- Report only what was actually said. After the result is clear, thank them and end the call.
-```
+## Call settings
+
+- Start language Hindi (the server sends the family's), 11 languages, pace 0.9, 300 s limit.
+- Silence: nudges after 8 s, 8 s and 10 s, then the call ends.
+- Voicemail: "Hello, this is an automated AI assistant calling on behalf of your family. Please call them back when you are free. Thank you."
+
+## Tests
+
+Suite "Dose Call rules" (10 cases, Tests tab). A full run costs about Rs 20. Read the transcripts: the judge passes some cases it should fail, and the simulated caller sometimes hangs up after one line.
 
 ## Input variables (all String; the server sends them on every call)
 
@@ -63,8 +57,8 @@ Names and enum values must match exactly (`app/phone.py`).
 ## Setup
 
 1. Complete KYC on the Sarvam Voice Agents dashboard.
-2. Rent a phone number (gives the connection ID and agent number).
-3. Create the agent with the greeting, prompt and variables above, enable all the app's languages, and publish it (note the app ID and version).
+2. Rent a phone number (gives the connection ID and agent number). Ours is `+918064277381` on connection `f25f7c43-6e-bae7cc84-979c`.
+3. The agent is built and committed (app ID and version above).
 4. Create a workspace API key and note the org and workspace IDs.
 5. `cp .env.example .env` and fill in the values.
 6. Set `DOSE_CALL_PUBLIC_URL` to an https address that reaches this server, then restart. The app has no login, so let the tunnel or proxy expose **only** `/api/phone/webhook`.

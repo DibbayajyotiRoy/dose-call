@@ -3,6 +3,7 @@ import time
 
 import boto3
 import pytest
+from botocore.exceptions import ClientError
 from fastapi.testclient import TestClient
 from moto import mock_aws
 
@@ -184,3 +185,27 @@ def test_drain_waits_for_background_work():
     IN_BACKGROUND(lambda: (time.sleep(0.05), done.append(True)))
     calls.drain()
     assert done == [True]
+
+
+def test_a_write_that_collided_is_tried_again(monkeypatch):
+    """Two Lambdas writing at once: DynamoDB cancels one, which is not a failed condition."""
+    monkeypatch.setattr(dynamo.time, "sleep", lambda seconds: None)
+
+    def error(code, *reasons):
+        response = {"Error": {"Code": code}, "CancellationReasons": [{"Code": one} for one in reasons]}
+        return ClientError(response, "write")
+
+    raised = [
+        error("TransactionCanceledException", "TransactionConflict"), error("TransactionConflictException"),
+    ]
+
+    def write():
+        if raised:
+            raise raised.pop()
+        return {"done": True}
+
+    assert dynamo._retrying(write) == {"done": True}
+    raised.append(error("ConditionalCheckFailedException"))
+    with pytest.raises(ClientError):
+        dynamo._retrying(write)
+    assert raised == []  # not tried a second time

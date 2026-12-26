@@ -80,6 +80,19 @@ export interface CallEvent {
   created_at: string
 }
 
+/** The server's plain answer to "what happened to this call, and why?" */
+export interface Diagnosis {
+  verdict: string
+  step: string // where it stopped
+  check: string // what to look at next
+}
+
+/** Phone settings still missing, by name; values are never sent. */
+export interface PhoneConfig {
+  ready: boolean
+  missing: string[]
+}
+
 export interface StepStats {
   step: string
   count: number
@@ -193,5 +206,7 @@ export const api = {
     request<{ ok: true }>(`/api/calls/${id}/client-timing`, json('POST', timing)),
 
   metrics: () => request<Metrics>('/api/metrics'),
-  trace: (id: number) => request<{ call: CallDetail; events: CallEvent[] }>(`/api/calls/${id}/trace`),
+  trace: (id: number) =>
+    request<{ call: CallDetail; events: CallEvent[]; diagnosis: Diagnosis }>(`/api/calls/${id}/trace`),
+  phoneConfig: () => request<PhoneConfig>('/api/config/phone'),
 }

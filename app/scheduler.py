@@ -12,11 +12,14 @@ def tick(now: datetime) -> None:
     """Do everything that is due at `now`: expire stale calls, then start at most one new one."""
     calls.expire_unanswered(now)
     schedule = calls.dose_schedule()
+    saved_at = calls.family()["setup_saved_at"] or ""
     # Oldest first. Looking back covers a busy line, a sleeping laptop or a restart; the date is
     # that of the due minute, so 23:58 caught up after midnight still counts for yesterday.
     for minutes_ago in range(config.CATCH_UP_MINUTES, -1, -1):
         due = now - timedelta(minutes=minutes_ago)
         date, clock = due.date().isoformat(), due.strftime("%H:%M")
+        if f"{date} {clock}" < saved_at[:16]:
+            continue  # due before there was a schedule
         if clock in schedule and not calls.has_call(date, clock):
             _ring(clock, schedule[clock], date)
     for call in calls.due_callbacks(now):
