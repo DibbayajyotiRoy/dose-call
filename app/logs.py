@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 _call: ContextVar[int | None] = ContextVar("call_id", default=None)
-_SECRET = re.compile(r"([?&](?:token|key)=)[^&\s\"']+")  # webhook token, passcode in a WebSocket URL
+_SECRET = re.compile(r"([?&](?:token|key)=)[^&\s\"']+")  # webhook token, session token in a WebSocket URL
 _factory = logging.getLogRecordFactory()
 
 

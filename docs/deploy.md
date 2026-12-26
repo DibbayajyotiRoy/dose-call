@@ -5,8 +5,8 @@ deploy/deploy.sh
 ```
 
 Needs `uv`, `zip`, the AWS CLI (logged in) and, the first time, a Sarvam key (`SARVAM_API_KEY` or
-`~/.sarvam/credentials`). At the end it prints the live link, `…amplify.app/?key=<passcode>`.
-Anyone with that link can use the app. Settings you do not supply (key, `DOSE_CALL_PASSCODE`,
+`~/.sarvam/credentials`). At the end it prints the live link; anyone can sign up there. The owner's
+usage page is at `/admin` and opens with `DOSE_CALL_ADMIN_KEY`. Settings you do not supply (keys,
 `DOSE_CALL_VA_*`) keep their deployed values; `none` clears a `DOSE_CALL_VA_*` one.
 
 ## Automatic deploy

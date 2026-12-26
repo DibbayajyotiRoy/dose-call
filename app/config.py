@@ -45,6 +45,10 @@ LANGUAGES = {
 
 # Phone calls through Sarvam Voice Agents (app/phone.py). All optional: see .env.example.
 VA_BASE_URL = "https://apps.sarvam.ai/api/outbounds/v1"
+VA_ANALYTICS_URL = "https://apps.sarvam.ai/api/analytics/v1"  # call recordings
+RECORDING_TIMEOUT_SECONDS = 20
+MAX_RECORDING_BYTES = 50 * 1024 * 1024
+RECORDING_PART_BYTES = 3 * 1024 * 1024  # base64 of this is well inside Lambda's 6 MB response
 VA_API_KEY = os.environ.get("DOSE_CALL_VA_API_KEY", "").strip()
 VA_ORG_ID = os.environ.get("DOSE_CALL_VA_ORG_ID", "").strip()
 VA_WORKSPACE_ID = os.environ.get("DOSE_CALL_VA_WORKSPACE_ID", "").strip()
@@ -52,9 +56,9 @@ VA_APP_ID = os.environ.get("DOSE_CALL_VA_APP_ID", "").strip()
 VA_APP_VERSION = os.environ.get("DOSE_CALL_VA_APP_VERSION", "").strip()
 VA_CONNECTION_ID = os.environ.get("DOSE_CALL_VA_CONNECTION_ID", "").strip()
 VA_AGENT_NUMBER = os.environ.get("DOSE_CALL_VA_AGENT_NUMBER", "").strip()
-# Set both on a public server. PASSCODE: every /api call but health and the phone webhook needs it.
+# The owner's usage page (GET /api/admin/usage) exists only when ADMIN_KEY is set.
+ADMIN_KEY = os.environ.get("DOSE_CALL_ADMIN_KEY", "").strip()
 # WEB_ORIGIN: the site allowed to call this server from a browser (the Amplify URL).
-PASSCODE = os.environ.get("DOSE_CALL_PASSCODE", "").strip()
 WEB_ORIGIN = os.environ.get("DOSE_CALL_WEB_ORIGIN", "").strip().rstrip("/")
 
 # Serverless hosting on AWS (deploy/). All empty on a laptop, where SQLite and a WebSocket are used.
@@ -97,6 +101,37 @@ START_TIMEOUT_SECONDS = 10
 PENDING_MESSAGE_SECONDS = 0.05
 PLAYBACK_GRACE_SECONDS = 10     # past the audio's length, stop waiting for `playback_done`
 FINAL_PLAYBACK_WAIT_SECONDS = 2
+
+# Accounts (app/accounts.py)
+SESSION_DAYS = 30
+LAST_SEEN_SECONDS = 300         # "last seen" is not rewritten more often than this
+MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 128
+LOGIN_WINDOW_SECONDS = 900
+TICK_WORKERS = 8                # accounts the scheduler serves at once
+
+# Limits (app/limits.py): they keep strangers from unwanted calls, and protect the owner's credits.
+CALL_WINDOW = ("07:00", "22:30")  # India time; real telephones ring only in here
+CALL_WINDOW_ZONE = ZoneInfo("Asia/Kolkata")
+NUMBER_DAYS = 7
+
+
+def _limit(name: str, default: int) -> int:
+    return int(os.environ.get(name, "").strip() or default)
+
+
+PHONE_CALLS_PER_ACCOUNT = _limit("DOSE_CALL_PHONE_CALLS_PER_ACCOUNT", 6)
+PHONE_CALLS_PER_NUMBER = _limit("DOSE_CALL_PHONE_CALLS_PER_NUMBER", 6)
+PHONE_CALLS_PER_DAY = _limit("DOSE_CALL_PHONE_CALLS_PER_DAY", 40)
+NUMBERS_PER_ACCOUNT = _limit("DOSE_CALL_NUMBERS_PER_ACCOUNT", 3)
+PRESCRIPTIONS_PER_ACCOUNT = _limit("DOSE_CALL_PRESCRIPTIONS_PER_ACCOUNT", 10)
+PRESCRIPTIONS_PER_DAY = _limit("DOSE_CALL_PRESCRIPTIONS_PER_DAY", 200)
+BROWSER_CALLS_PER_ACCOUNT = _limit("DOSE_CALL_BROWSER_CALLS_PER_ACCOUNT", 20)
+BROWSER_CALLS_PER_DAY = _limit("DOSE_CALL_BROWSER_CALLS_PER_DAY", 300)
+SIGNUPS_PER_ADDRESS = _limit("DOSE_CALL_SIGNUPS_PER_ADDRESS", 20)  # Indian mobile networks share addresses
+SIGNUPS_PER_DAY = _limit("DOSE_CALL_SIGNUPS_PER_DAY", 200)
+LOGIN_FAILURES = _limit("DOSE_CALL_LOGIN_FAILURES", 10)
+USAGE_RECENT = 100
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 UPLOAD_CHUNK_BYTES = 64 * 1024

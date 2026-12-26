@@ -7,9 +7,10 @@ from fastapi.testclient import TestClient
 
 from app import calls, config, db, metrics, phone, scheduler, store
 from app.main import app
+from tests.conftest import ACCOUNT, AUTH
 from tests.test_store import backend, dynamodb  # noqa: F401  (fixtures)
 
-client = TestClient(app, raise_server_exceptions=False)
+client = TestClient(app, raise_server_exceptions=False, headers=AUTH)
 
 ITEMS = [
     {"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure", "times": ["08:00", "20:00"],
@@ -24,7 +25,7 @@ SETTINGS = {
 
 
 @pytest.fixture
-def sarvam_phone(monkeypatch):
+def sarvam_phone(monkeypatch, clock):  # phone calls are only made by day
     """Phone calls switched on. Holds the requests sent; set ["response"] to change the answer."""
     for name, value in SETTINGS.items():
         monkeypatch.setattr(config, name, value)
@@ -105,7 +106,7 @@ def test_the_request_is_as_documented(sarvam_phone):
         "user_config": {"user_phone_number": "+919830000000"},
         "webhook_config": {
             "url": f"https://dose.example/api/phone/webhook?token={token}",
-            "metadata": {"token": token, "call_id": call_id},
+            "metadata": {"token": token, "call_id": call_id, "account": ACCOUNT},
         },
     }
     assert calls.detail(call_id)["channel"] == "phone"
@@ -125,7 +126,7 @@ def test_a_missing_setting_means_the_browser(sarvam_phone, monkeypatch, name):
 
 def test_no_number_means_the_browser(sarvam_phone):
     with db.connect() as conn:
-        conn.execute("UPDATE family SET phone = ''")
+        conn.execute("UPDATE families SET phone = ''")
     assert calls.detail(_start())["channel"] == "browser"
     assert sarvam_phone["requests"] == []
 
@@ -147,7 +148,7 @@ def test_a_call_that_cannot_be_placed_rings_the_browser(sarvam_phone, response):
 
 def test_a_number_without_a_country_code_rings_the_browser(sarvam_phone):
     with db.connect() as conn:
-        conn.execute("UPDATE family SET phone = '98300 00000'")
+        conn.execute("UPDATE families SET phone = '98300 00000'")
     assert calls.detail(_start())["channel"] == "browser"
     assert sarvam_phone["requests"] == []
 
@@ -191,7 +192,10 @@ def test_a_call_that_did_not_connect(sarvam_phone, status, message):
     _said(summary=""),
     _said(summary=5),
     _said(outcome="not_yet", callback_minutes="soon"),
-    _said(callback_minutes=30),
+    _said(callback_minutes=-1),
+    _said(callback_minutes=True),
+    _said(callback_minutes=1.5),
+    _said(callback_minutes=10000),
 ])
 def test_unusable_results_are_reported_as_a_problem(sarvam_phone, variables):
     call_id = _start()
@@ -205,6 +209,26 @@ def test_a_long_summary_is_cut_to_one_line():
     payload = {"status": "connected", "final_agent_variables": _said(summary="a\nb " * 500)}
     message = phone.parse_webhook(payload)["message"]
     assert len(message) == config.MAX_PHONE_MESSAGE_CHARS and "\n" not in message
+
+
+@pytest.mark.parametrize("minutes", [60, "60"])
+def test_call_back_minutes_may_be_a_number_or_digits(sarvam_phone, clock, minutes):
+    call_id = _start()
+    _hook(sarvam_phone, variables=_said("not_yet", "Later.", callback_minutes=minutes, stop_calls="no"))
+    call = calls.detail(call_id)
+    assert (call["outcome"], call["callback_at"]) == ("not_yet", "2026-03-10 09:00:00")
+
+
+@pytest.mark.parametrize("stop, outcome", [
+    ("yes", "problem"), (" YES ", "problem"), ("no", "not_yet"), ("", "not_yet"), (None, "not_yet"),
+])
+def test_only_yes_stops_calls_and_then_no_call_back(sarvam_phone, clock, stop, outcome):
+    call_id = _start()
+    said = _said("not_yet", "Later.", callback_minutes=60)
+    _hook(sarvam_phone, variables=said if stop is None else said | {"stop_calls": stop})
+    call = calls.detail(call_id)
+    assert call["outcome"] == outcome
+    assert (call["callback_at"] is None) == (outcome == "problem")
 
 
 def test_not_yet_stores_a_call_back(sarvam_phone, clock):
@@ -254,6 +278,8 @@ def test_a_phone_call_with_no_result_is_closed(sarvam_phone, clock):
 
 def test_an_old_database_gains_the_phone_columns():
     with db.connect() as conn:
+        for table in db.ADDED_COLUMNS:
+            conn.execute(f"DROP INDEX {table}_account")
         for table, columns in db.ADDED_COLUMNS.items():
             for column in columns:
                 conn.execute(f"ALTER TABLE {table} DROP COLUMN {column}")
@@ -328,7 +354,8 @@ def test_wrong_types_in_a_genuine_webhook_still_close_the_call(sarvam_phone, fie
 @pytest.mark.parametrize("token", ["", "None"])
 def test_a_browser_call_takes_no_webhook(ring, token):
     call_id = ring()  # it has no token at all, so nothing may match it
-    body = {"status": "connected", "webhook_config": {"metadata": {"call_id": call_id, "token": token}}}
+    metadata = {"call_id": call_id, "token": token, "account": ACCOUNT}
+    body = {"status": "connected", "webhook_config": {"metadata": metadata}}
     assert client.post(f"/api/phone/webhook?token={token}", json=body).status_code == 403
     assert calls.detail(call_id)["status"] == "ringing"
 

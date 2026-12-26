@@ -4,13 +4,15 @@ import json
 import pytest
 
 from app import calls, config, db, scheduler, store
+from tests.conftest import ACCOUNT
 
 
 def _prescribe(*times: str) -> None:
     with db.connect() as conn:
         conn.execute(
-            "INSERT INTO medicines (name, dose, purpose, times) VALUES ('Metformin', '500 mg', 'sugar', ?)",
-            (json.dumps(times),),
+            "INSERT INTO medicines (account_id, name, dose, purpose, times) "
+            "VALUES (?, 'Metformin', '500 mg', 'sugar', ?)",
+            (ACCOUNT, json.dumps(times)),
         )
 
 

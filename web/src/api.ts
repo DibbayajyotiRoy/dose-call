@@ -40,6 +40,7 @@ export interface Call {
   message: string | null
   created_at: string // "YYYY-MM-DD HH:MM:SS", server local time
   callback_at: string | null // when the parent will be rung again, same format
+  has_recording: boolean // a real phone call whose audio can be fetched
 }
 
 export interface TranscriptLine {
@@ -114,13 +115,58 @@ export interface Health {
   phone: boolean // true when the server can ring the parent's phone number
 }
 
+export interface Me {
+  username: string
+  phone_calls_left_today: number
+}
+
+/** What the owner sees; never anything said, taken or typed. */
+export interface Usage {
+  totals: { accounts: number; active_today: number; phone_calls_today: number; browser_calls_today: number; prescriptions_today: number }
+  limits: { phone_calls_per_day: number }
+  accounts: {
+    username: string
+    joined_at: string
+    last_seen_at: string | null
+    region: string | null
+    device: string | null
+    from: string | null
+    logins: number
+    prescriptions: number
+    phone_calls: number
+    browser_calls: number
+    parent_lang: string | null
+    phone_masked: string | null
+  }[]
+  recent: { at: string; username: string; action: string; region: string | null; device: string | null }[]
+}
+
 const BASE = import.meta.env.VITE_API_URL ?? ''
 
-// A public server asks for a passcode. A link can carry it (?key=...), so the link just works.
-const KEY = 'dose-call-key'
-const fromLink = new URLSearchParams(window.location.search).get('key')
-if (fromLink) localStorage.setItem(KEY, fromLink)
-export const passcode = (): string => localStorage.getItem(KEY) ?? ''
+const TOKEN = 'dose-call-token'
+const FROM = 'dose-call-from' // who shared the link, kept until sign-up
+export const token = (): string => localStorage.getItem(TOKEN) ?? ''
+
+const link = new URL(window.location.href)
+const from = link.searchParams.get('from')
+if (from && /^[a-z0-9_-]{1,30}$/.test(from)) sessionStorage.setItem(FROM, from)
+if (link.searchParams.has('key')) {
+  link.searchParams.delete('key') // an old passcode link
+  window.history.replaceState(null, '', link)
+}
+
+// Signing in or out reloads the page, so nothing of the former account stays in memory. The token
+// is the only thing of an account's that the browser stores.
+function setToken(value: string) {
+  if (value) localStorage.setItem(TOKEN, value)
+  else localStorage.removeItem(TOKEN)
+  window.location.reload()
+}
+
+// Signed in or out in another tab.
+window.addEventListener('storage', (event) => {
+  if (event.key === TOKEN || event.key === null) window.location.reload()
+})
 
 /** Thrown for any failed request; `message` is safe to show to the user. */
 export class ApiError extends Error {
@@ -131,28 +177,39 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** An ok response, or an ApiError. `keepSession`: a 401 here is about what was typed, not about the sign-in. */
+async function send(path: string, init?: RequestInit, keepSession = false): Promise<Response> {
+  const sent = token()
   let response: Response
   try {
-    response = await fetch(BASE + path, { ...init, headers: { ...init?.headers, 'X-Passcode': passcode() } })
+    response = await fetch(BASE + path, { ...init, headers: { ...init?.headers, ...(sent && { Authorization: `Bearer ${sent}` }) } })
   } catch {
     throw new ApiError(0, 'Could not reach the server. Check your connection and try again.')
   }
-  if (response.status === 401) {
-    const entered = window.prompt('Passcode for this Dose Call demo')
-    if (entered) {
-      localStorage.setItem(KEY, entered.trim())
-      window.location.reload()
-    }
-  }
-  const body = await response.json().catch(() => null)
+  // The one place an ended session is noticed. Only the first of several failures finds its token still stored.
+  if (response.status === 401 && !keepSession && sent && sent === token()) setToken('')
   if (!response.ok) {
+    const body = await response.json().catch(() => null)
     const detail = typeof body?.detail === 'string' ? body.detail : 'Something went wrong. Please try again.'
     console.warn('api', init?.method ?? 'GET', path, response.status, detail)
     throw new ApiError(response.status, detail)
   }
   console.info('api', init?.method ?? 'GET', path, response.status)
-  return body as T
+  return response
+}
+
+const request = async <T>(path: string, init?: RequestInit, keepSession = false): Promise<T> =>
+  (await send(path, init, keepSession)).json().catch(() => null) as Promise<T>
+
+/** A call's audio, which comes in slices small enough for the hosted server to send. */
+async function recording(id: number): Promise<Blob> {
+  const slice = (part: number) => send(`/api/calls/${id}/recording?part=${part}`)
+  const first = await slice(0)
+  const total = Number(first.headers.get('X-Parts'))
+  if (!(total >= 1)) throw new ApiError(first.status, 'Could not load the recording. Please try again.') // never play half a call
+  const parts = [await first.blob()]
+  for (let part = 1; part < total; part++) parts.push(await (await slice(part)).blob())
+  return new Blob(parts, { type: 'audio/wav' })
 }
 
 const json = (method: string, data?: unknown): RequestInit => ({
@@ -187,12 +244,36 @@ function form(field: string, file: Blob, filename: string): RequestInit {
   return { method: 'POST', body: data }
 }
 
+async function signIn(path: string, username: string, password: string) {
+  const session = await request<{ token: string }>(
+    path,
+    json('POST', { username, password, from: sessionStorage.getItem(FROM) ?? undefined, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  )
+  if (path === '/api/accounts') sessionStorage.removeItem(FROM)
+  setToken(session.token)
+}
+
 export const api = {
+  signUp: (username: string, password: string) => signIn('/api/accounts', username, password),
+  logIn: (username: string, password: string) => signIn('/api/login', username, password),
+  logOut: () =>
+    request('/api/logout', json('POST'))
+      .catch(() => {}) // signing out here must work even when the server cannot be reached
+      .then(() => setToken('')),
+  me: () => request<Me>('/api/me'),
+  deleteMe: async (password: string) => {
+    await request('/api/me', json('DELETE', { password }), true)
+    setToken('')
+  },
+  usage: (adminKey: string) => request<Usage>('/api/admin/usage?days=7', { headers: { 'X-Admin-Key': adminKey } }),
+  recording,
+  liveStart: (id: number) => request<{ channel: string }>(`/api/calls/${id}/live-start`, { method: 'POST' }),
+
   health: () => request<Health>('/api/health'),
   languages: () => request<Language[]>('/api/languages'),
 
   getSetup: () => request<Setup>('/api/setup'),
-  saveSetup: (setup: SetupInput) => request<Setup>('/api/setup', json('PUT', setup)),
+  saveSetup: (setup: SetupInput & { consent: boolean }) => request<Setup>('/api/setup', json('PUT', setup)),
   readPrescription: async (file: Blob, filename: string) =>
     request<{ medicines: Medicine[] }>('/api/prescription', form('file', await shrink(file), filename)),
 

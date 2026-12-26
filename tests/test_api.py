@@ -3,16 +3,18 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from app import api, calls, config, db, live_start, metrics, sarvam
+from app import api, calls, config, live_start, metrics, sarvam
 from app.main import OPEN_PATHS, app
+from tests.conftest import AUTH
 
 # not used as a context manager, so the scheduler stays off
-client = TestClient(app, raise_server_exceptions=False)
+client = TestClient(app, raise_server_exceptions=False, headers=AUTH)
 
 MEDICINE = {"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure", "times": ["08:00"], "notes": ""}
-SETUP = {"parent_name": "Ma", "child_name": "Riya", "lang": "hi-IN", "phone": "+91 98300-00000", "medicines": [MEDICINE]}
+SETUP = {"parent_name": "Ma", "child_name": "Riya", "lang": "hi-IN", "phone": "+91 98300-00000", "medicines": [MEDICINE], "consent": True}
 CALL_KEYS = {
     "id", "date", "dose_time", "medicines", "status", "outcome", "message", "callback_at", "created_at", "channel",
+    "has_recording",
 }
 EVENT_KEYS = {"id", "call_id", "turn", "step", "ms", "ok", "detail", "created_at"}
 TIMING = {
@@ -67,13 +69,6 @@ def test_call_now_covers_only_scheduled_medicines(agent):
     client.put("/api/setup", json=SETUP | {"medicines": [MEDICINE, unscheduled]})
     call_id = client.post("/api/calls").json()["call_id"]
     assert calls.detail(call_id)["medicines"] == "Amlodipine 5 mg"
-
-
-def test_an_old_database_gains_the_new_column():
-    with db.connect() as conn:
-        conn.execute("ALTER TABLE family DROP COLUMN setup_saved_at")
-    db.init()
-    assert client.get("/api/setup").json()["setup_saved_at"] is None
 
 
 def test_summary_percentiles():
@@ -188,17 +183,15 @@ def test_frontend_served_with_spa_fallback(monkeypatch, tmp_path):
     assert client.get("/api/nope").json() == {"detail": "Not found."}
 
 
-def test_passcode_guards_the_api_when_set(monkeypatch):
-    monkeypatch.setattr(config, "PASSCODE", "open-sesame")
-    assert client.get("/api/setup").status_code == 401
-    assert client.get("/api/setup", headers={"X-Passcode": "wrong"}).status_code == 401
-    assert client.get("/api/setup", headers={"X-Passcode": "open-sesame"}).status_code == 200
-    assert client.get("/api/setup?key=open-sesame").status_code == 200
-    assert client.get("/api/health").status_code == 200  # the page needs it before it has a passcode
-    assert client.post("/api/phone/webhook", json={}).status_code != 401  # guarded by its own token
-    assert client.get("/").status_code == 200  # the pages themselves are not secret
-    with pytest.raises(Exception), client.websocket_connect("/api/calls/1/live"):
-        pass
+def test_the_api_needs_a_session():
+    anyone = TestClient(app, raise_server_exceptions=False)
+    assert anyone.get("/api/setup").status_code == 401
+    assert anyone.get("/api/setup", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert anyone.get("/api/setup?token=test-token").status_code == 401  # only a WebSocket may
+    assert anyone.get("/api/setup", headers=AUTH).status_code == 200
+    assert anyone.get("/api/health").status_code == 200
+    assert anyone.post("/api/phone/webhook", json={}).status_code == 403  # guarded by its own token
+    assert anyone.get("/").status_code == 200  # the pages themselves are not secret
 
 
 def _routes() -> set[tuple[str, str]]:
@@ -210,22 +203,26 @@ def _routes() -> set[tuple[str, str]]:
     return served | hosted
 
 
-def test_every_route_needs_the_passcode(monkeypatch):
-    monkeypatch.setattr(config, "PASSCODE", "open-sesame")
-    assert OPEN_PATHS == {"/api/health", "/api/phone/webhook"}  # widening this needs a reason
+def test_every_route_needs_a_session():
+    assert OPEN_PATHS == {  # widening this needs a reason
+        "/api/health", "/api/languages", "/api/accounts", "/api/login", "/api/phone/webhook",
+        "/api/admin/usage",
+    }
+    anyone = TestClient(app, raise_server_exceptions=False)
     guarded = [(method, path) for method, path in _routes() if path not in OPEN_PATHS]
     assert ("POST", "/api/calls/{call_id}/live-start") in guarded and len(guarded) > 10
     for method, path in guarded:
-        assert path.startswith("/api/"), f"{path} is outside /api, where nothing asks for the passcode"
-        assert client.request(method, path.replace("{call_id}", "1")).status_code == 401, (method, path)
+        assert path.startswith("/api/"), f"{path} is outside /api, where nothing asks for a session"
+        url = path.replace("{call_id}", "1")
+        assert anyone.request(method, url).status_code == 401, (method, path)
 
 
-def test_every_websocket_needs_the_passcode(monkeypatch):
-    monkeypatch.setattr(config, "PASSCODE", "open-sesame")
+def test_every_websocket_needs_a_session():
+    anyone = TestClient(app)
     sockets = [route.path for route in api.router.routes if not hasattr(route, "methods")]
     assert sockets
     for path in sockets:
         with pytest.raises(WebSocketDisconnect) as refused:
-            with client.websocket_connect(path.replace("{call_id}", "1") + "?key=wrong"):
+            with anyone.websocket_connect(path.replace("{call_id}", "1") + "?token=wrong"):
                 pass
         assert refused.value.code == 4401, path

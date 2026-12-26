@@ -1,7 +1,7 @@
 // A typed connection for one call: a direct WebSocket, or AppSync Events when the build names one.
 
 import type { ClientMessage, ServerMessage } from './protocol'
-import { passcode } from '../../api'
+import { token } from '../../api'
 import { openEventsSocket } from './eventsSocket'
 
 export interface Handlers {
@@ -23,7 +23,7 @@ export interface CallSocket {
 function liveUrl(callId: number): URL {
   const url = new URL(`${import.meta.env.VITE_API_URL ?? ''}/api/calls/${callId}/live`, window.location.href)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
-  if (passcode()) url.searchParams.set('key', passcode())
+  url.searchParams.set('token', token())
   return url
 }
 

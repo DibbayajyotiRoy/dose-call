@@ -6,5 +6,5 @@ db.init()
 
 def handler(event: dict, context: object) -> None:
     """Ring whatever is due, then let background work finish before Lambda freezes the process."""
-    scheduler.tick(config.now())
+    scheduler.tick_all(config.now())
     calls.drain()

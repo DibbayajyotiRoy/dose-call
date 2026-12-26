@@ -10,6 +10,7 @@ from moto import mock_aws
 from app import calls, config, db, metrics, store
 from app.main import app
 from app.store import WrongState, dynamo
+from tests.conftest import AUTH, add_account
 
 IN_BACKGROUND = calls._in_background  # before conftest switches it off
 
@@ -40,6 +41,7 @@ def dynamodb(monkeypatch):
             ],
         )
         db.init()
+        add_account()
         yield
     dynamo._client.cache_clear()
 
@@ -146,7 +148,7 @@ def test_events(backend):
 
 
 def test_a_call_from_setup_to_callback_on_dynamodb(dynamodb, agent, say, clock):
-    client = TestClient(app)
+    client = TestClient(app, headers=AUTH)
     setup = FAMILY | {"medicines": [MEDICINE]}
     assert client.put("/api/setup", json=setup).json() == setup | {"setup_saved_at": "2026-03-10 08:00:00"}
 

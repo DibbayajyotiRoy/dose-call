@@ -1,4 +1,4 @@
-const STEPS = ['Prescription', 'Schedule', 'Who to call']
+const STEPS = ['Who', 'Prescription', 'Check']
 
 export default function Progress({ step }: { step: number }) {
   return (

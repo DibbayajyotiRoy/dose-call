@@ -21,7 +21,7 @@ def run(tmp_path, exists, env=None, credentials=None, dotenv=None):
 
 
 def test_existing_stack_keeps_what_is_not_supplied(tmp_path):
-    """CI: no key, passcode or phone settings. Sending "" would switch phone calls off."""
+    """CI: no key, admin key or phone settings. Sending "" would switch phone calls off."""
     assert set(run(tmp_path, exists=True)) == ALWAYS
 
 
@@ -34,19 +34,22 @@ def test_supplied_values_are_sent(tmp_path):
     values = run(
         tmp_path,
         exists=True,
-        env={"DOSE_CALL_PASSCODE": "chosen-passcode", "DOSE_CALL_VA_APP_ID": "from-env"},
+        env={"DOSE_CALL_ADMIN_KEY": "chosen-key", "DOSE_CALL_VA_APP_ID": "from-env"},
         credentials="api_key = from-file\n",
         dotenv="DOSE_CALL_VA_APP_ID=from-dotenv\nDOSE_CALL_VA_ORG_ID='org'\nDOSE_CALL_VA_AGENT_NUMBER=none\n",
     )
     assert values["SarvamApiKey"] == "from-file"
-    assert values["Passcode"] == "chosen-passcode"
+    assert values["AdminKey"] == "chosen-key"
     assert (values["VaAppId"], values["VaOrgId"], values["VaAgentNumber"]) == ("from-env", "org", "")
     assert "VaApiKey" not in values
 
 
-def test_first_deploy_makes_a_passcode_and_needs_a_key(tmp_path):
+def test_first_deploy_needs_a_key(tmp_path):
     with pytest.raises(SystemExit, match="No Sarvam key"):
         run(tmp_path, exists=False)
-    values = run(tmp_path, exists=False, env={"SARVAM_API_KEY": "k"})
-    assert set(values) == ALWAYS | {"SarvamApiKey", "Passcode"}
-    assert len(values["Passcode"]) >= 8
+    assert set(run(tmp_path, exists=False, env={"SARVAM_API_KEY": "k"})) == ALWAYS | {"SarvamApiKey"}
+
+
+def test_the_admin_key_can_come_from_dotenv_or_be_cleared(tmp_path):
+    assert run(tmp_path, exists=True, dotenv="DOSE_CALL_ADMIN_KEY=k\n")["AdminKey"] == "k"
+    assert run(tmp_path, exists=True, env={"DOSE_CALL_ADMIN_KEY": "none"})["AdminKey"] == ""

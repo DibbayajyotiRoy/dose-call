@@ -43,6 +43,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* a field brought into view stops above the sticky button */
+input,
+select {
+  scroll-margin-bottom: 6rem;
+}
+
 :focus-visible {
   outline: 3px solid #f59e0b;
   outline-offset: 2px;

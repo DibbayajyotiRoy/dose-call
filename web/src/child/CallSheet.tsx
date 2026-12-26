@@ -6,6 +6,7 @@ import OutcomeTag from '../ui/OutcomeTag'
 import Sheet from '../ui/Sheet'
 import { useTrace } from '../ui/useTrace'
 import PhoneCallTag from './PhoneCallTag'
+import Recording from './Recording'
 import Transcript from './Transcript'
 import TurnSpeeds from './TurnSpeeds'
 
@@ -26,6 +27,7 @@ export default function CallSheet({ call, name, onClose }: Props) {
         <p className="text-lg font-semibold leading-snug text-pretty">{call.message ?? 'The call is still going on.'}</p>
         <p className="text-sm text-muted">{call.medicines}</p>
       </div>
+      {call.has_recording && <Recording key={call.id} id={call.id} />}
       {error && <Banner>{error}</Banner>}
       {!trace && !error && (
         <p role="status" className="text-muted">

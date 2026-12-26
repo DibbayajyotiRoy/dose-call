@@ -1,38 +1,42 @@
 """The store on one DynamoDB table (string keys pk and sk, no indexes).
 
-pk "FAMILY" the family and medicines, "CALL" and "EVENT" one item per row with the id zero-padded
-in sk, "COUNTER" the last id of each, "LINE" present only while a call is ringing or active.
+An account's rows carry its id in pk: "FAMILY#<account>" the family and medicines, "CALL#<account>"
+and "EVENT#<account>" one item per row with the id zero-padded in sk, "COUNTER#<account>" the last id
+of each, "LINE#<account>" present only while a call is ringing or active. Records outside any
+account are pk=kind, sk=key (app.accounts, app.limits, app.usage); "COUNT" holds the limit counters.
 JSON columns are JSON strings, as in SQLite, so a transcript compares exactly. A None is left out.
 """
 import json
 import time
 from collections.abc import Callable, Iterator
+from datetime import date, timedelta
 from decimal import Decimal
 from functools import cache
-from itertools import islice
+from itertools import islice, takewhile
 
 import boto3
 from botocore.exceptions import ClientError
 
 from app import config, db
-from app.store import WrongState
+from app.store import WrongState, account_id
 
 FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None}
-NULLABLE_CALL = dict.fromkeys(("outcome", "message", "callback_at", "attempt_id", "webhook_token"))
-FAMILY_KEY = {"pk": "FAMILY", "sk": "FAMILY"}
-LINE_KEY = {"pk": "LINE", "sk": "LINE"}
+NULLABLE_CALL = dict.fromkeys(
+    ("outcome", "message", "callback_at", "attempt_id", "webhook_token", "number_hash", "interaction_id")
+)
+RECENT_PAGE = 25  # the scheduler reads only the newest calls, this many at a time
 CONFLICT_ATTEMPTS = 5  # a write that collided with another Lambda's transaction is tried again
 
 
 def get_family() -> dict:
     """parent_name, child_name, lang, phone, setup_saved_at."""
-    item = _item(FAMILY_KEY) or {}
+    item = _item(_family_key()) or {}
     return {name: item.get(name, default) for name, default in FAMILY.items()}
 
 
 def get_medicines() -> list[dict]:
     """The medicines in the order they were saved."""
-    return json.loads((_item(FAMILY_KEY) or {}).get("medicines", "[]"))
+    return json.loads((_item(_family_key()) or {}).get("medicines", "[]"))
 
 
 def save_setup(family: dict, medicines: list[dict], saved_at: str | None) -> None:
@@ -43,7 +47,7 @@ def save_setup(family: dict, medicines: list[dict], saved_at: str | None) -> Non
         values["setup_saved_at"] = saved_at
         sets.append("#setup_saved_at = if_not_exists(#setup_saved_at, :setup_saved_at)")
     _client().update_item(
-        TableName=config.TABLE, Key=FAMILY_KEY, UpdateExpression=f"SET {', '.join(sets)}",
+        TableName=config.TABLE, Key=_family_key(), UpdateExpression=f"SET {', '.join(sets)}",
         ExpressionAttributeNames={f"#{name}": name for name in values},
         ExpressionAttributeValues={f":{name}": value for name, value in values.items()},
     )
@@ -55,7 +59,7 @@ def create_call(call: dict, callback_of: int | None = None) -> int:
     item = {column: db.encode(column, value) for column, value in call.items() if value is not None}
     writes = [
         {"Put": {
-            "TableName": config.TABLE, "Item": {**LINE_KEY, "call_id": call_id},
+            "TableName": config.TABLE, "Item": {**_line_key(), "call_id": call_id},
             "ConditionExpression": "attribute_not_exists(pk)",
         }},
         {"Put": {"TableName": config.TABLE, "Item": {**_key("CALL", call_id), **item, "id": call_id}}},
@@ -109,7 +113,7 @@ def update_call(call_id: int, changes: dict, updated_by: str | None = None, **ex
     try:
         if changes.get("status") in ("done", "unanswered"):
             free = {
-                "TableName": config.TABLE, "Key": LINE_KEY,
+                "TableName": config.TABLE, "Key": _line_key(),
                 "ConditionExpression": "attribute_not_exists(pk) OR call_id = :id",
                 "ExpressionAttributeValues": {":id": call_id},
             }
@@ -134,14 +138,14 @@ def get_call(call_id: int) -> dict | None:
 
 def open_calls() -> list[dict]:
     """The calls ringing or being talked on: at most one."""
-    line = _item(LINE_KEY)
+    line = _item(_line_key())
     call = get_call(int(line["call_id"])) if line else None
     return [call] if call and call["status"] in ("ringing", "active") else []
 
 
 def has_call(date: str, dose_time: str) -> bool:
     """Whether a call exists for this dose on this date."""
-    return any(call["date"] == date and call["dose_time"] == dose_time for call in _calls())
+    return any(call["date"] == date and call["dose_time"] == dose_time for call in _calls_from(date))
 
 
 def calls_since(date: str) -> list[dict]:
@@ -157,7 +161,9 @@ def recent_calls(limit: int) -> list[dict]:
 
 def due_callbacks(oldest: str, latest: str) -> list[dict]:
     """Calls whose callback time is between the two, earliest first."""
-    found = [call for call in _calls() if oldest <= (call["callback_at"] or "") <= latest]
+    # a callback is at most hours after its call was made: a day's margin is plenty
+    since = (date.fromisoformat(oldest[:10]) - timedelta(days=1)).isoformat()
+    found = [call for call in _calls_from(since) if oldest <= (call["callback_at"] or "") <= latest]
     return sorted(found, key=lambda call: call["callback_at"])
 
 
@@ -184,28 +190,130 @@ def recent_errors(limit: int) -> list[dict]:
     return list(islice((event for event in _events(newest_first=True) if not event["ok"]), limit))
 
 
+def delete_data() -> None:
+    """Everything the current account saved and every call made for it."""
+    keys = [_family_key(), _line_key()]
+    keys += [{"pk": _pk("COUNTER"), "sk": name} for name in ("call", "event")]
+    for kind in ("CALL", "EVENT"):
+        keys += [{"pk": item["pk"], "sk": item["sk"]} for item in _query(_pk(kind))]
+    for key in keys:
+        _client().delete_item(TableName=config.TABLE, Key=key)
+
+
+# --- records: rows outside any account, found by (kind, key) ---------------------------------
+
+def add_record(kind: str, key: str, data: dict) -> bool:
+    """Insert unless it is there already. Whether it did."""
+    try:
+        _retrying(lambda: _client().put_item(
+            TableName=config.TABLE, Item={**data, "pk": kind, "sk": key},
+            ConditionExpression="attribute_not_exists(pk)",
+        ))
+    except ClientError as error:
+        if error.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return False
+        raise
+    return True
+
+
+def get_record(kind: str, key: str) -> dict | None:
+    item = _item({"pk": kind, "sk": key})
+    return _plain(item) if item else None
+
+
+def update_record(kind: str, key: str, changes: dict) -> None:
+    """Set fields of a record that exists."""
+    try:
+        _retrying(lambda: _client().update_item(
+            TableName=config.TABLE, Key={"pk": kind, "sk": key},
+            UpdateExpression="SET " + ", ".join(f"#{name} = :{name}" for name in changes),
+            ConditionExpression="attribute_exists(pk)",
+            ExpressionAttributeNames={f"#{name}": name for name in changes},
+            ExpressionAttributeValues={f":{name}": value for name, value in changes.items()},
+        ))
+    except ClientError as error:
+        if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+            raise
+
+
+def delete_record(kind: str, key: str) -> None:
+    _client().delete_item(TableName=config.TABLE, Key={"pk": kind, "sk": key})
+
+
+def records(kind: str, since: str = "") -> list[tuple[str, dict]]:
+    """Every (key, data) of a kind from key `since` on, in key order."""
+    return [(item["sk"], _plain(item)) for item in _query(kind, since=since)]
+
+
+def take(counters: list[tuple[str, int]]) -> int | None:
+    """Add one to every (key, limit) counter, or to none: the index of the first one full."""
+    for index, (_, limit) in enumerate(counters):
+        if limit < 1:
+            return index
+    writes = [{"Update": {
+        "TableName": config.TABLE, "Key": {"pk": "COUNT", "sk": key},
+        "UpdateExpression": "ADD n :one",
+        "ConditionExpression": "attribute_not_exists(n) OR n < :limit",
+        "ExpressionAttributeValues": {":one": 1, ":limit": limit},
+    }} for key, limit in counters]
+    try:
+        _retrying(lambda: _client().transact_write_items(TransactItems=writes))
+    except ClientError as error:
+        failed = [code == "ConditionalCheckFailed" for code in _reasons(error)]
+        if any(failed):
+            return failed.index(True)
+        raise
+    return None
+
+
+def give_back(keys: list[str]) -> None:
+    """Undo `take` for something that did not happen."""
+    for key in keys:
+        _retrying(lambda: _client().update_item(
+            TableName=config.TABLE, Key={"pk": "COUNT", "sk": key},
+            UpdateExpression="ADD n :less", ExpressionAttributeValues={":less": -1},
+        ))
+
+
+def count(key: str) -> int:
+    return int((_item({"pk": "COUNT", "sk": key}) or {}).get("n", 0))
+
+
 @cache
 def _client():
     """The resource's client: thread-safe, and it takes and gives plain Python values."""
     return boto3.resource("dynamodb").meta.client
 
 
+def _pk(kind: str) -> str:
+    return f"{kind}#{account_id()}"
+
+
 def _key(kind: str, row_id: int) -> dict:
-    return {"pk": kind, "sk": f"{row_id:019d}"}  # 19 digits: any id the API accepts, in order
+    return {"pk": _pk(kind), "sk": f"{row_id:019d}"}  # 19 digits: any id the API accepts, in order
+
+
+def _family_key() -> dict:
+    return {"pk": _pk("FAMILY"), "sk": "FAMILY"}
+
+
+def _line_key() -> dict:
+    return {"pk": _pk("LINE"), "sk": "LINE"}
 
 
 def _item(key: dict) -> dict | None:
     return _client().get_item(TableName=config.TABLE, Key=key, ConsistentRead=True).get("Item")
 
 
-def _query(kind: str, newest_first: bool) -> Iterator[dict]:
+def _query(pk: str, newest_first: bool = False, since: str = "", page: int = 0) -> Iterator[dict]:
     pages = _client().get_paginator("query").paginate(
-        TableName=config.TABLE, KeyConditionExpression="pk = :pk",
-        ExpressionAttributeValues={":pk": kind}, ConsistentRead=True,
-        ScanIndexForward=not newest_first,
+        TableName=config.TABLE, ConsistentRead=True, ScanIndexForward=not newest_first,
+        KeyConditionExpression="pk = :pk AND sk >= :since" if since else "pk = :pk",
+        ExpressionAttributeValues={":pk": pk, **({":since": since} if since else {})},
+        **({"PaginationConfig": {"PageSize": page}} if page else {}),
     )
-    for page in pages:
-        yield from page["Items"]
+    for found in pages:
+        yield from found["Items"]
 
 
 def _plain(item: dict) -> dict:
@@ -220,18 +328,25 @@ def _call(item: dict) -> dict:
     return db.to_dict({**NULLABLE_CALL, **_plain(item)})
 
 
-def _calls(newest_first: bool = False) -> Iterator[dict]:
-    return map(_call, _query("CALL", newest_first))
+def _calls(newest_first: bool = False, page: int = 0) -> Iterator[dict]:
+    return map(_call, _query(_pk("CALL"), newest_first, page=page))
+
+
+def _calls_from(day: str) -> Iterator[dict]:
+    """Calls made on `day` or later, newest first, reading no further back than that."""
+    return takewhile(
+        lambda call: call["created_at"][:10] >= day, _calls(newest_first=True, page=RECENT_PAGE)
+    )
 
 
 def _events(newest_first: bool = False) -> Iterator[dict]:
-    return ({"call_id": None, **_plain(item)} for item in _query("EVENT", newest_first))
+    return ({"call_id": None, **_plain(item)} for item in _query(_pk("EVENT"), newest_first))
 
 
 def _next_id(name: str) -> int:
     """Count up atomically. A create that then fails leaves a gap."""
     updated = _retrying(lambda: _client().update_item(
-        TableName=config.TABLE, Key={"pk": "COUNTER", "sk": name},
+        TableName=config.TABLE, Key={"pk": _pk("COUNTER"), "sk": name},
         UpdateExpression="ADD last_id :one", ExpressionAttributeValues={":one": 1},
         ReturnValues="UPDATED_NEW",
     ))

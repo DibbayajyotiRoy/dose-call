@@ -1,6 +1,5 @@
-"""App wiring: logging, startup, error mapping, the built frontend."""
+"""App wiring: logging, sign-in, startup, error mapping, the built frontend."""
 import asyncio
-import hmac
 import logging
 from contextlib import asynccontextmanager
 from urllib.parse import parse_qs
@@ -10,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
-from app import api, calls, config, db, sarvam, scheduler
+from app import accounts, accounts_api, api, calls, config, db, limits, phone, sarvam, scheduler, store
 
 logging.basicConfig(level=config.LOG_LEVEL, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger(__name__)
@@ -18,7 +17,8 @@ log = logging.getLogger(__name__)
 # Only errors raised on purpose. Anything else is a bug: 500, details in the log only.
 ERROR_STATUS = {
     sarvam.SarvamError: 502, calls.Forbidden: 403,
-    calls.UnknownCall: 404, calls.WrongState: 409,
+    calls.UnknownCall: 404, calls.WrongState: 409, limits.Limited: 429,
+    phone.RecordingError: 502,
 }
 NOT_BUILT = "<!doctype html><title>Dose Call</title><p>Run <code>./run.sh</code> to build the app."
 
@@ -27,7 +27,7 @@ NOT_BUILT = "<!doctype html><title>Dose Call</title><p>Run <code>./run.sh</code>
 async def lifespan(_: FastAPI):
     """Prepare the database and run the scheduler while the app is up."""
     db.init()
-    calls.close_abandoned()
+    accounts.each(calls.close_abandoned)
     if not config.has_sarvam_key():
         log.warning("No Sarvam API key: set SARVAM_API_KEY or ~/.sarvam/credentials. Calls will fail.")
     task = asyncio.create_task(scheduler.run())
@@ -35,46 +35,59 @@ async def lifespan(_: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="Dose Call", lifespan=lifespan)
+# the hosted server publishes no map of itself
+HIDDEN = {"docs_url": None, "redoc_url": None, "openapi_url": None} if config.SERVERLESS else {}
+app = FastAPI(title="Dose Call", lifespan=lifespan, **HIDDEN)
 app.include_router(api.router)
+app.include_router(accounts_api.router)
 if config.SERVERLESS:  # only there: it starts the Lambda that holds a call, and needs boto3
     from app import live_start
 
     app.include_router(live_start.router)
 
 
-OPEN_PATHS = {"/api/health", "/api/phone/webhook"}  # the webhook checks its own per-call token
+OPEN_PATHS = {  # everything else under /api needs a session
+    "/api/health", "/api/languages", "/api/accounts", "/api/login",
+    "/api/phone/webhook",  # checks its own per-call token
+    "/api/admin/usage",  # checks its own key
+}
 
 
-class Passcode:
-    """With DOSE_CALL_PASSCODE set, /api needs it: header X-Passcode, or ?key= (a WebSocket)."""
+class SignIn:
+    """/api needs `Authorization: Bearer <token>`, or ?token= (a WebSocket). Sets the account."""
 
     def __init__(self, inner):
         self.inner = inner
 
     async def __call__(self, scope, receive, send):
-        path = scope.get("path", "")
-        guarded = (
-            config.PASSCODE and scope["type"] in ("http", "websocket")
-            and path.startswith("/api/") and path not in OPEN_PATHS
-            and scope.get("method") != "OPTIONS"  # a browser's preflight carries no headers
-        )
-        if not guarded or hmac.compare_digest(_passcode(scope).encode(), config.PASSCODE.encode()):
+        if scope["type"] not in ("http", "websocket"):
             return await self.inner(scope, receive, send)
-        if scope["type"] == "websocket":
-            return await send({"type": "websocket.close", "code": 4401})
-        await JSONResponse({"detail": "Passcode needed."}, 401)(scope, receive, send)
+        path, account = scope.get("path", ""), None
+        # a browser's preflight carries no headers
+        if path.startswith("/api/") and path not in OPEN_PATHS and scope.get("method") != "OPTIONS":
+            account = await asyncio.to_thread(accounts.resolve, _token(scope))
+            if account is None:
+                if scope["type"] == "websocket":
+                    return await send({"type": "websocket.close", "code": 4401})
+                return await JSONResponse({"detail": "Please sign in."}, 401)(scope, receive, send)
+        with store.as_account(account):
+            await self.inner(scope, receive, send)
 
 
-def _passcode(scope) -> str:
-    header = dict(scope.get("headers") or []).get(b"x-passcode", b"").decode("latin-1")
-    return header or parse_qs(scope.get("query_string", b"").decode()).get("key", [""])[0]
+def _token(scope) -> str:
+    header = dict(scope.get("headers") or []).get(b"authorization", b"").decode("latin-1")
+    if header.startswith("Bearer "):
+        return header.removeprefix("Bearer ")
+    if scope["type"] != "websocket":  # a browser cannot give a WebSocket a header
+        return ""
+    return parse_qs(scope.get("query_string", b"").decode("latin-1")).get("token", [""])[0]
 
 
-app.add_middleware(Passcode)
-if config.WEB_ORIGIN:  # added last so it wraps the passcode check: a 401 still carries CORS headers
+app.add_middleware(SignIn)
+if config.WEB_ORIGIN:  # added last so it wraps the sign-in check: a 401 still carries CORS headers
     app.add_middleware(
-        CORSMiddleware, allow_origins=[config.WEB_ORIGIN], allow_methods=["*"], allow_headers=["*"]
+        CORSMiddleware, allow_origins=[config.WEB_ORIGIN], allow_methods=["*"], allow_headers=["*"],
+        expose_headers=["X-Parts"],
     )
 
 
@@ -88,6 +101,11 @@ def _error_handler(status: int):
 
 for error_type, status_code in ERROR_STATUS.items():
     app.add_exception_handler(error_type, _error_handler(status_code))
+
+
+@app.exception_handler(accounts.Refused)
+def refused(request: Request, error: accounts.Refused) -> JSONResponse:
+    return _error_handler(error.status)(request, error)
 
 
 @app.exception_handler(Exception)

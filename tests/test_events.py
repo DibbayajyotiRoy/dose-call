@@ -11,6 +11,8 @@ from fastapi.testclient import TestClient
 
 from app import calls, config, events, live_start
 from app.aws import session
+from app.main import SignIn
+from tests.conftest import ACCOUNT, AUTH
 from tests.test_live import stt  # noqa: F401  (fixture: fake Sarvam streams)
 from tests.test_store import backend, dynamodb  # noqa: F401  (fixtures)
 
@@ -162,7 +164,7 @@ def test_session_runs_the_call_and_then_drains(appsync, ring, monkeypatch):
             appsync.up({"seq": 0, "json": {"type": "hangup"}})
 
     appsync.on_event = browser
-    session.handler({"call_id": call_id, "channel": "/c"}, None)
+    session.handler({"account": ACCOUNT, "call_id": call_id, "channel": "/c"}, None)
     assert order == ["heard ping", "drained"]
     assert calls.detail(call_id)["status"] == "unanswered"  # hung up while ringing
     assert appsync.sequenced()[-1]["close"] is True and appsync.closed
@@ -182,7 +184,8 @@ def test_live_start_invokes_the_session(ring, monkeypatch):
     monkeypatch.setattr(config, "SESSION_FUNCTION", "dose-session")
     app = FastAPI()
     app.include_router(live_start.router)
-    client = TestClient(app)
+    app.add_middleware(SignIn)
+    client = TestClient(app, headers=AUTH)
     call_id = ring()
 
     channel = client.post(f"/api/calls/{call_id}/live-start").json()["channel"]
@@ -190,7 +193,7 @@ def test_live_start_invokes_the_session(ring, monkeypatch):
     assert prefix == f"/calls/{call_id}" and len(secret) == 32
     [call] = invoked
     assert (call["FunctionName"], call["InvocationType"]) == ("dose-session", "Event")
-    assert json.loads(call["Payload"]) == {"call_id": call_id, "channel": channel}
+    assert json.loads(call["Payload"]) == {"account": ACCOUNT, "call_id": call_id, "channel": channel}
     stubbed.assert_no_pending_responses()
 
     calls.decline(call_id)
@@ -219,7 +222,7 @@ def test_a_whole_conversation_over_appsync(backend, appsync, stt, ring, agent):
             up(audio=base64.b64encode(b"T:haan".ljust(3200, b"\0")).decode())
 
     appsync.on_event = browser
-    session.handler({"call_id": call_id, "channel": "/c"}, None)
+    session.handler({"account": ACCOUNT, "call_id": call_id, "channel": "/c"}, None)
 
     assert got[-2] == {"type": "ended", "outcome": "taken", "message": "Ma: taken"}, got
     assert appsync.sequenced()[-1]["close"] is True and appsync.closed

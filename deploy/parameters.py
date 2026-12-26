@@ -7,7 +7,6 @@ STACK_STATUS is empty on a first deploy.
 import json
 import os
 import re
-import secrets
 import sys
 import time
 from pathlib import Path
@@ -31,12 +30,11 @@ def parameters(env: dict, exists: bool, credentials: Path, dotenv: Path) -> dict
     elif not exists:
         sys.exit("No Sarvam key: set SARVAM_API_KEY or ~/.sarvam/credentials.")
 
-    passcode = env.get("DOSE_CALL_PASSCODE", "")
-    if passcode or not exists:
-        values["Passcode"] = passcode or secrets.token_urlsafe(12)
-
-    # Phone settings: the environment, else .env. Empty is "not supplied"; "none" clears one.
+    # The admin key and phone settings: the environment, else .env. Empty is "not supplied"; "none" clears one.
     local = read_env_file(dotenv)
+    admin = env.get("DOSE_CALL_ADMIN_KEY") or local.get("DOSE_CALL_ADMIN_KEY", "")
+    if admin:  # the owner's usage page, off while empty
+        values["AdminKey"] = "" if admin == "none" else admin
     for name in PHONE:
         setting = "DOSE_CALL_VA_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper()
         value = env.get(setting) or local.get(setting, "")

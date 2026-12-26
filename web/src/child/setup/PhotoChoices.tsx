@@ -1,4 +1,4 @@
-import { Camera, ImageUp, Keyboard } from 'lucide-react'
+import { Camera, FileText, ImageUp, Keyboard } from 'lucide-react'
 import { useRef, type ChangeEvent } from 'react'
 
 import Banner from '../../ui/Banner'
@@ -13,7 +13,7 @@ interface Props {
   onByHand: () => void
 }
 
-/** Camera or upload, plus the two quiet ways round them. */
+/** Camera or upload, a sample for those without a prescription at hand, or typing. */
 export default function PhotoChoices({ error, onFile, onCamera, onSample, onByHand }: Props) {
   const upload = useRef<HTMLInputElement>(null)
   const phoneCamera = useRef<HTMLInputElement>(null)
@@ -39,8 +39,9 @@ export default function PhotoChoices({ error, onFile, onCamera, onSample, onByHa
       </div>
       <input ref={upload} type="file" accept="image/*,application/pdf" onChange={picked} hidden />
       <input ref={phoneCamera} type="file" accept="image/*" capture="environment" onChange={picked} hidden />
-      <div className="flex flex-col items-center">
-        <Button variant="quiet" onClick={onSample}>
+      <div className="flex flex-col items-center gap-2">
+        <Button variant="soft" className="w-full" onClick={onSample}>
+          <FileText size={20} aria-hidden />
           Try a sample prescription
         </Button>
         <Button variant="quiet" className="font-medium text-muted" onClick={onByHand}>

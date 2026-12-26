@@ -6,6 +6,7 @@ update in app.store, so the scheduler, request threads and other processes canno
 call twice.
 """
 import logging
+import re
 import secrets
 import threading
 import time
@@ -14,7 +15,7 @@ from concurrent.futures import Future, wait
 from contextvars import copy_context
 from datetime import datetime, timedelta
 
-from app import config, conversation, logs, metrics, phone, sarvam, sarvam_stream, store
+from app import config, conversation, limits, logs, metrics, phone, sarvam, sarvam_stream, store, usage
 from app.store import WrongState
 
 log = logging.getLogger(__name__)
@@ -24,8 +25,8 @@ CALL_COLUMNS = "id, date, dose_time, medicines, status, outcome, message, callba
 CUT_OFF = " was cut off. Please call them."
 FAULTS = ("cut_off", "restarted", "inactive", "no_result", "phone_failed")  # ends that are our failure
 
-# Opening line and audio being made while the phone rings, by call id.
-_prepared: dict[int, Future] = {}
+# Opening line and audio being made while the phone rings, by (account, call id): ids repeat.
+_prepared: dict[tuple[str, int], Future] = {}
 # Background work not finished yet, for drain().
 _running: set[Future] = set()
 
@@ -38,33 +39,61 @@ class Forbidden(PermissionError):
     """A webhook that does not carry its call's token."""
 
 
-def start(dose_time: str, items: list[dict], date: str | None = None, callback_of: int | None = None) -> int:
+def start(
+    dose_time: str, items: list[dict], date: str | None = None, callback_of: int | None = None,
+    manual: bool = False,
+) -> int:
     """Ring the parent and return the call id. WrongState if a call is already in progress.
 
     The telephone rings when phone calls are set up and there is a number, else the browser page.
     With `callback_of`, that call's pending callback is used up in the same transaction.
+    Over a phone limit, a scheduled call rings the browser instead and a `manual` one raises
+    limits.Limited, as does any call over the browser's limit.
     """
     now = config.now()
     stamp = now.strftime(config.TIMESTAMP)
     parent = family()
-    by_phone = config.phone_enabled() and bool(parent["phone"])
+    number, taken, refused = None, [], ""
+    if config.phone_enabled() and parent["phone"]:
+        number = limits.mobile(parent["phone"])
+        if not number:
+            refused = "bad_number: Only Indian mobile numbers (+91) can be rung."
+        else:
+            try:
+                taken = limits.take_phone(number)
+            except limits.Limited as error:
+                if manual:
+                    raise
+                refused = f"limit: {error}"
+    by_phone = bool(taken)
+    if not by_phone:
+        taken = limits.take_browser()
     token = secrets.token_urlsafe(24) if by_phone else None
-    call_id = store.current().create_call({
-        "date": date or now.date().isoformat(), "dose_time": dose_time,
-        "medicines": ", ".join(map(describe, items)), "items": items, "status": "ringing",
-        "transcript": [], "created_at": stamp, "updated_at": stamp,
-        "channel": "phone" if by_phone else "browser", "webhook_token": token,
-    }, callback_of=callback_of)
+    try:
+        call_id = store.current().create_call({
+            "date": date or now.date().isoformat(), "dose_time": dose_time,
+            "medicines": ", ".join(map(describe, items)), "items": items, "status": "ringing",
+            "transcript": [], "created_at": stamp, "updated_at": stamp,
+            "channel": "phone" if by_phone else "browser", "webhook_token": token,
+            "number_hash": limits.mac(number) if by_phone else None,
+        }, callback_of=callback_of)
+    except Exception:
+        limits.give_back(taken)
+        raise
     with logs.about(call_id):
         log.info("call %s ringing dose_time=%s callback_of=%s", call_id, dose_time, callback_of)
         how = "phone" if by_phone else "browser"
-        if parent["phone"] and not by_phone:
+        if parent["phone"] and not config.phone_enabled():
             how += f": phone settings missing: {', '.join(config.phone_missing())}"
         metrics.milestone(call_id, "ringing", how)
         if by_phone:
+            limits.note_number(number)
             call = {"id": call_id, "dose_time": dose_time, "items": items, "webhook_token": token}
-            _dial(call, parent)
+            _dial(call, parent, taken)
         else:
+            if refused:
+                metrics.milestone(call_id, "phone_placed", refused, ok=False)
+            usage.record("browser_call")
             _prepare(call_id)
     return call_id
 
@@ -79,12 +108,22 @@ def ringing() -> dict | None:
 
 def phone_result(token: str, payload: dict) -> None:
     """Apply a phone call's webhook. A repeat, or one that comes after the call closed, is ignored."""
-    call, family = _webhook_call(token, payload)
-    with logs.about(call["id"]):
-        _apply_result(call, family, phone.parse_webhook(payload, family["parent_name"]))
+    config_echo = payload.get("webhook_config")
+    metadata = config_echo.get("metadata") if isinstance(config_echo, dict) else None
+    metadata = metadata if isinstance(metadata, dict) else {}
+    account = metadata.get("account")
+    if not (isinstance(account, str) and re.fullmatch(r"[0-9a-z_-]{1,64}", account)):
+        log.warning("phone webhook rejected: no account")
+        raise Forbidden("This webhook is not for one of our calls.")
+    with store.as_account(account):
+        call, family = _webhook_call(token, metadata)
+        with logs.about(call["id"]):
+            _apply_result(call, family, phone.parse_webhook(payload, family["parent_name"]))
 
 
 def _apply_result(call: dict, family: dict, result: dict) -> None:
+    if result.get("stop") and call["number_hash"]:
+        limits.block(call["number_hash"])  # first: a late or repeated webhook must still be obeyed
     changes = _phone_changes(call, family["parent_name"], result)
     if not store.current().update_call(call["id"], changes, status="ringing", channel="phone"):
         log.warning("call %s webhook ignored status=%s", call["id"], result["status"])
@@ -175,7 +214,7 @@ def decline(call_id: int) -> None:
     with logs.about(call_id):
         if not _miss(_get(call_id), config.now(), "answer", "declined", status="ringing"):
             raise WrongState(f"Call {call_id} is {_get(call_id)['status']}, not ringing.")
-        _prepared.pop(call_id, None)
+        _prepared.pop((store.account_id(), call_id), None)
         log.info("call %s declined", call_id)
 
 
@@ -223,7 +262,7 @@ def expire_unanswered(now: datetime | None = None) -> None:
             )
             why = "no_answer" if status == "ringing" else "inactive"
             if _miss(call, now, verb, why, status=status, updated_by=_before(now, timeout)):
-                _prepared.pop(call["id"], None)
+                _prepared.pop((store.account_id(), call["id"]), None)
                 log.info("call %s expired while %s", call["id"], status)
         elif status == "ringing":
             message = (
@@ -286,7 +325,18 @@ def detail(call_id: int) -> dict:
 
 
 def _summary(call: dict) -> dict:
-    return {key: call[key] for key in CALL_COLUMNS.split(", ")}
+    summary = {key: call[key] for key in CALL_COLUMNS.split(", ")}
+    return {**summary, "has_recording": _recorded(call) is not None}
+
+
+def recording_of(call_id: int) -> str | None:
+    """Sarvam's id for the current account's answered phone call, or None. UnknownCall for others'."""
+    return _recorded(_get(call_id))
+
+
+def _recorded(call: dict) -> str | None:
+    answered = call["channel"] == "phone" and call["status"] == "done"
+    return call["interaction_id"] if answered else None
 
 
 def _stamp() -> str:
@@ -342,14 +392,16 @@ def _prepare(call_id: int) -> None:
     """
     if config.SERVERLESS:
         return
-    _prepared[call_id] = _in_background(_make_opening, call_id)
+    _prepared[store.account_id(), call_id] = _in_background(_make_opening, call_id)
 
 
-def _dial(call: dict, family: dict) -> None:
+def _dial(call: dict, family: dict, taken: list[str]) -> None:
     """Ring the telephone; if that fails, ring the browser page so the dose is not skipped."""
     try:
         attempt_id = phone.place_call(call, family)
     except phone.PhoneError as error:
+        limits.give_back(taken)  # no telephone rang
+        usage.record("browser_call")
         log.warning("call %s not placed, ringing the browser instead: %s", call["id"], error)
         why = f"{error.code}: {error.detail or error}"
         metrics.milestone(call["id"], "phone_placed", why, ok=False)
@@ -357,6 +409,7 @@ def _dial(call: dict, family: dict) -> None:
         store.current().update_call(call["id"], changes, status="ringing")
         _prepare(call["id"])
         return
+    usage.record("phone_call")
     if attempt_id:
         store.current().update_call(call["id"], {"attempt_id": attempt_id})
     log.info("call %s placed by phone attempt=%s", call["id"], attempt_id)
@@ -369,11 +422,8 @@ def _browser_only(call_id: int) -> None:
         raise WrongState(f"Call {call_id} is on the telephone.")
 
 
-def _webhook_call(token: str, payload: dict) -> tuple[dict, dict]:
+def _webhook_call(token: str, metadata: dict) -> tuple[dict, dict]:
     """The call and family a webhook is for; Forbidden unless both copies of the token match."""
-    config_echo = payload.get("webhook_config")
-    metadata = config_echo.get("metadata") if isinstance(config_echo, dict) else None
-    metadata = metadata if isinstance(metadata, dict) else {}
     call_id = metadata.get("call_id")
     if type(call_id) is int and 0 < call_id < 2**62:
         call = store.current().get_call(call_id)
@@ -398,7 +448,8 @@ def _note_rejected(call_id: int, call: dict | None) -> None:
 def _phone_changes(call: dict, parent_name: str, result: dict) -> dict:
     """What a phone call's parsed webhook makes of its ringing row."""
     if result["connected"]:
-        return _turn_changes(call, result["transcript"], {**result, "done": True})
+        changes = _turn_changes(call, result["transcript"], {**result, "done": True})
+        return {**changes, "interaction_id": result["interaction_id"]}
     if result["status"] == "failed":
         message = f"The call to {parent_name} could not be placed."
     else:
@@ -462,7 +513,7 @@ def _make_opening(call_id: int) -> dict:
 
 def _ready_opening(call_id: int) -> dict | None:
     """The opening prepared while ringing (waiting for it if still being made), or None."""
-    future = _prepared.pop(call_id, None)
+    future = _prepared.pop((store.account_id(), call_id), None)
     if future is None or future.exception() is not None:
         return None
     return dict(future.result())

@@ -6,10 +6,11 @@ Parameters:
     Type: String
     NoEcho: true
     MinLength: 1
-  Passcode:
+  AdminKey:
     Type: String
+    Default: ""
     NoEcho: true
-    MinLength: 8
+    Description: Opens the owner's usage page. Empty, there is no such page.
   WebOrigin:
     Type: String
     Description: The web app's origin, e.g. https://preview-xxxx--dose-call.amplify.app (no trailing slash)
@@ -125,7 +126,6 @@ Resources:
           DOSE_CALL_EVENTS_REALTIME: !GetAtt EventsApi.Dns.Realtime
           DOSE_CALL_EVENTS_KEY: !GetAtt EventsKey.ApiKey
           DOSE_CALL_TZ: !Ref TimeZone
-          DOSE_CALL_PASSCODE: !Ref Passcode
           DOSE_CALL_WEB_ORIGIN: !Ref WebOrigin
           SARVAM_API_KEY: !Ref SarvamApiKey
   # A failed call must not be run again behind the parent's back.
@@ -160,7 +160,7 @@ Resources:
           DOSE_CALL_EVENTS_KEY: !GetAtt EventsKey.ApiKey
           DOSE_CALL_SESSION_FUNCTION: !Ref SessionFunction
           DOSE_CALL_TZ: !Ref TimeZone
-          DOSE_CALL_PASSCODE: !Ref Passcode
+          DOSE_CALL_ADMIN_KEY: !Ref AdminKey
           DOSE_CALL_WEB_ORIGIN: !Ref WebOrigin
           SARVAM_API_KEY: !Ref SarvamApiKey
           DOSE_CALL_VA_API_KEY: !Ref VaApiKey
@@ -214,7 +214,6 @@ Resources:
           DOSE_CALL_EVENTS_KEY: !GetAtt EventsKey.ApiKey
           DOSE_CALL_SESSION_FUNCTION: !Ref SessionFunction
           DOSE_CALL_TZ: !Ref TimeZone
-          DOSE_CALL_PASSCODE: !Ref Passcode
           DOSE_CALL_WEB_ORIGIN: !Ref WebOrigin
           DOSE_CALL_PUBLIC_URL: !GetAtt ApiUrl.FunctionUrl # the app strips the trailing slash
           SARVAM_API_KEY: !Ref SarvamApiKey

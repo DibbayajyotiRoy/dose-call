@@ -6,11 +6,13 @@ variables for one call and checks what comes back.
 import logging
 import math
 import re
+import time
 from datetime import datetime
+from urllib.parse import quote
 
 import httpx
 
-from app import config
+from app import accounts, config, store
 
 log = logging.getLogger(__name__)
 
@@ -18,6 +20,39 @@ OUTCOMES = ("taken", "not_yet", "problem")
 E164 = re.compile(r"\+[1-9]\d{7,14}")
 
 _client = httpx.Client(timeout=config.PHONE_REQUEST_TIMEOUT_SECONDS)
+# httpx logs every URL, and a recording's carries the call's interaction id
+logging.getLogger("httpx").addFilter(lambda record: "/recordings/" not in record.getMessage())
+
+
+class RecordingError(RuntimeError):
+    """Sarvam would not give a recording. The message is plain and carries nothing of ours."""
+
+
+def recording(interaction_id: str) -> bytes | None:
+    """One call's WAV, fetched from Sarvam and kept nowhere. None if Sarvam has none."""
+    url = (
+        f"{config.VA_ANALYTICS_URL}/{config.VA_ORG_ID}/{config.VA_WORKSPACE_ID}/{config.VA_APP_ID}"
+        f"/recordings/{quote(interaction_id, safe='')}"
+    )
+    failed = RecordingError("The recording could not be fetched just now. Please try again.")
+    deadline = time.monotonic() + config.RECORDING_TIMEOUT_SECONDS
+    audio = bytearray()
+    try:
+        with _client.stream("GET", url, headers={"X-API-Key": config.VA_API_KEY}) as response:
+            if response.status_code == 404:
+                return None
+            if not response.is_success:
+                log.warning("recording refused: HTTP %s", response.status_code)
+                raise failed
+            for chunk in response.iter_bytes():
+                audio += chunk
+                if len(audio) > config.MAX_RECORDING_BYTES or time.monotonic() > deadline:
+                    log.warning("recording too large or too slow")
+                    raise failed
+    except httpx.HTTPError as error:
+        log.warning("recording request failed: %s", type(error).__name__)  # its text has the URL
+        raise failed from None
+    return bytes(audio) or None
 
 
 class PhoneError(RuntimeError):
@@ -84,11 +119,17 @@ def parse_webhook(payload: dict, parent_name: str = "Your parent") -> dict:
         "outcome": None,
         "message": None,
         "callback_minutes": None,
+        "interaction_id": _interaction_id(payload.get("interaction_id")) if connected else None,
         "transcript": _transcript(payload.get("interaction_transcript")) if connected else [],
     }
     if connected:
         result |= _verdict(payload.get("final_agent_variables"), parent_name)
     return result
+
+
+def _interaction_id(value: object) -> str | None:
+    """What Sarvam calls the conversation, used later to fetch its recording."""
+    return value if isinstance(value, str) and re.fullmatch(r"[\w/.:-]{1,200}", value) else None
 
 
 def _refusal(response: httpx.Response, *secrets: str) -> str:
@@ -130,7 +171,7 @@ def _body(call: dict, family: dict, number: str) -> dict:
             },
             "agent_variables": {
                 "parent_name": family["parent_name"],
-                "child_name": family["child_name"] or "your child",
+                "child_name": family["child_name"] or accounts.profile()["username"],
                 "language": language,
                 "medicines_spoken": _spoken(call["items"]),
                 "medicines_detail": "\n".join(map(_detail, call["items"])),
@@ -141,7 +182,7 @@ def _body(call: dict, family: dict, number: str) -> dict:
         "user_config": {"user_phone_number": number},
         "webhook_config": {
             "url": f"{config.PUBLIC_URL}/api/phone/webhook?token={token}",
-            "metadata": {"token": token, "call_id": call["id"]},
+            "metadata": {"token": token, "call_id": call["id"], "account": store.account_id()},
         },
     }
 
@@ -202,7 +243,10 @@ def _verdict(variables: object, parent_name: str) -> dict:
     unclear = False
     outcome = variables.get("outcome")
     summary = _line(variables.get("summary"))[:config.MAX_PHONE_MESSAGE_CHARS]
-    minutes = variables.get("callback_minutes") or ""
+    minutes = variables.get("callback_minutes")
+    if type(minutes) is int and minutes >= 0:  # the agent sends a number or digits
+        minutes = str(minutes)
+    minutes = minutes or ""
     minutes_ok = isinstance(minutes, str) and re.fullmatch(r"[0-9]{0,4}", minutes.strip())
     if outcome not in OUTCOMES or not summary or not minutes_ok:
         # names only: the values are about what the parent said
@@ -212,8 +256,15 @@ def _verdict(variables: object, parent_name: str) -> dict:
     passed_on = _line(variables.get("message_for_child"))[:config.MAX_PHONE_MESSAGE_CHARS]
     if passed_on:
         summary = f"{summary} {parent_name} asked us to tell you: {passed_on}"
+    stop = _line(variables.get("stop_calls")).lower() == "yes"  # the published agent may not send it
+    if stop:
+        outcome, minutes, unclear = "problem", "", False
+        summary = f"{parent_name} asked us to stop calling. We will not ring that number again."
+        if passed_on:
+            summary = f"{summary} {parent_name} asked us to tell you: {passed_on}"
     minutes = int(minutes.strip() or 0)
     return {
+        "stop": stop,
         "outcome": outcome,
         "message": summary,
         "callback_minutes": minutes if outcome == "not_yet" and minutes else None,

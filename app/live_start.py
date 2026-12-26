@@ -6,7 +6,7 @@ import secrets
 import boto3
 from fastapi import APIRouter
 
-from app import calls, config, logs, metrics
+from app import calls, config, logs, metrics, store
 from app.api import CallId
 
 log = logging.getLogger(__name__)
@@ -25,7 +25,9 @@ def live_start(call_id: CallId) -> dict:
         try:
             boto3.client("lambda").invoke(
                 FunctionName=config.SESSION_FUNCTION, InvocationType="Event",
-                Payload=json.dumps({"call_id": call_id, "channel": channel}),
+                Payload=json.dumps(
+                    {"account": store.account_id(), "call_id": call_id, "channel": channel}
+                ),
             )
         except Exception as error:
             # the code only: AWS messages carry account ids

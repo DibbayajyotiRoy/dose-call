@@ -1,12 +1,13 @@
 """HTTP routes. Handlers are sync so blocking Sarvam calls run in the threadpool."""
 import json
 import logging
+import math
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, UploadFile, WebSocket
+from fastapi import APIRouter, HTTPException, Path, Query, Response, UploadFile, WebSocket
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app import calls, config, diagnosis, live, metrics, phone, sarvam, store
+from app import accounts, calls, config, diagnosis, limits, live, metrics, phone, sarvam, store, usage
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -47,6 +48,7 @@ class Setup(BaseModel):
     child_name: _text(config.MAX_CHILD_NAME_LENGTH) = ""
     phone: _text(config.MAX_PHONE_LENGTH, pattern=r"^[0-9 +-]*$") = ""
     medicines: Annotated[list[Medicine], Field(max_length=config.MAX_MEDICINES)]
+    consent: bool = False  # the person being rung agreed; needed with a number
 
     @field_validator("lang")
     @classmethod
@@ -87,8 +89,10 @@ def read_prescription(file: UploadFile) -> dict:
     if not (kind.startswith("image/") or kind == "application/pdf"):
         raise HTTPException(400, "Upload a photo or a PDF of the prescription.")
     data = _read(file)
+    limits.take_prescription()
     with metrics.timed("extract"):
         medicines = sarvam.extract_prescription(data, file.filename or "prescription")
+    usage.record("read_prescription")
     return {"medicines": [_fit(medicine) for medicine in medicines[:config.MAX_MEDICINES]]}
 
 
@@ -102,13 +106,16 @@ def get_setup() -> dict:
 @router.put("/setup")
 def put_setup(setup: Setup) -> dict:
     """Replace the family and medicines."""
+    if setup.phone and not setup.consent:
+        raise HTTPException(422, "Please confirm they agreed to be called.")
     # The first save with a time only: doses due before it were never going to be called.
     timed = any(medicine.times for medicine in setup.medicines)
     store.current().save_setup(
-        setup.model_dump(exclude={"medicines"}),
+        setup.model_dump(exclude={"medicines", "consent"}),
         [medicine.model_dump() for medicine in setup.medicines],
         config.now().strftime(config.TIMESTAMP) if timed else None,
     )
+    accounts.saved_setup(setup.lang, setup.phone)
     log.info("setup saved lang=%s medicines=%s", setup.lang, len(setup.medicines))
     return get_setup()
 
@@ -119,7 +126,7 @@ def call_now() -> dict:
     items = [calls.to_item(medicine) for medicine in get_setup()["medicines"] if medicine["times"]]
     if not items:
         raise HTTPException(400, "Add a medicine with a daily time and save before calling.")
-    return {"call_id": calls.start(config.now().strftime("%H:%M"), items)}
+    return {"call_id": calls.start(config.now().strftime("%H:%M"), items, manual=True)}
 
 
 @router.get("/parent/incoming")
@@ -175,9 +182,27 @@ def trace(call_id: CallId) -> dict:
     return {"call": call, "events": events, "diagnosis": diagnosis.diagnose(call, events, config.now())}
 
 
+@router.get("/calls/{call_id}/recording")
+def recording(call_id: CallId, part: Annotated[int, Query(ge=0, le=1000)] = 0) -> Response:
+    """One slice of a phone call's recording. X-Parts says how many there are.
+
+    Nothing is kept: each slice is fetched from Sarvam again.
+    """
+    interaction = calls.recording_of(call_id)
+    audio = phone.recording(interaction) if interaction else None
+    size = config.RECORDING_PART_BYTES
+    parts = math.ceil(len(audio or b"") / size)
+    if part >= parts:
+        raise HTTPException(404, "No recording for this call.")
+    return Response(
+        audio[part * size : (part + 1) * size], media_type="audio/wav",
+        headers={"Cache-Control": "no-store", "X-Parts": str(parts)},
+    )
+
+
 @router.get("/config/phone")
 def phone_config() -> dict:
-    """What still stops calls going to a real telephone, by name. Behind the passcode."""
+    """What still stops calls going to a real telephone, by name. Needs a session."""
     missing = config.phone_missing()
     if not phone.E164.fullmatch(calls.family()["phone"].replace(" ", "").replace("-", "")):
         missing.append("parent phone number with a country code (setup page)")

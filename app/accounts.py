@@ -1,0 +1,209 @@
+"""Sign up, log in, session tokens and the accounts themselves.
+
+Records: "USER" username -> account id (what makes names unique), "ACCOUNT" id -> the account,
+"SESSION" sha256(token) -> account id and expiry. The token itself is never stored.
+"""
+import hashlib
+import hmac
+import logging
+import re
+import secrets
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from functools import cache
+from zoneinfo import available_timezones
+
+from app import config, limits, store, usage
+
+log = logging.getLogger(__name__)
+
+USERNAME = re.compile(r"[a-z0-9_]{3,24}")
+SOURCE = re.compile(r"[a-z0-9_-]{1,30}")
+DEVICES = (  # in this order: Android also says Linux, an iPhone also says Mac
+    ("Android", "Android"), ("iPhone", "iPhone"), ("iPad", "iPhone"), ("Windows", "Windows"),
+    ("Macintosh", "Mac"), ("Linux", "Linux"),
+)
+OLD_ZONES = {  # names some browsers still send, which a server's time zone data may not have
+    "Asia/Calcutta": "Asia/Kolkata", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Dacca": "Asia/Dhaka",
+    "Asia/Saigon": "Asia/Ho_Chi_Minh", "Asia/Rangoon": "Asia/Yangon", "Europe/Kiev": "Europe/Kyiv",
+}
+
+
+class Refused(Exception):
+    """A request about an account that cannot be granted: the HTTP status and a plain sentence."""
+
+    def __init__(self, status: int, message: str) -> None:
+        super().__init__(message)
+        self.status = status
+
+
+def sign_up(username: str, password: str, address: str, tz: str, agent: str, source: str) -> tuple[str, str]:
+    """A new account: (session token, username)."""
+    username = username.strip().lower()
+    if not USERNAME.fullmatch(username):
+        raise Refused(422, "A username is 3 to 24 letters, numbers or underscores.")
+    if not config.MIN_PASSWORD_LENGTH <= len(password) <= config.MAX_PASSWORD_LENGTH:
+        raise Refused(422, (
+            f"A password is {config.MIN_PASSWORD_LENGTH} to {config.MAX_PASSWORD_LENGTH} characters."
+        ))
+    backend = store.current()
+    taken = limits.take_signup(address)
+    account = secrets.token_hex(16)
+    if not backend.add_record("USER", username, {"account": account}):
+        limits.give_back(taken)
+        raise Refused(409, "That username is taken.")
+    now, salt = _stamp(), secrets.token_bytes(16)
+    backend.add_record("ACCOUNT", account, {
+        "username": username, "salt": salt.hex(), "password": _hash(password, salt),
+        "joined_at": now, "last_seen_at": now, **_seen_from(tz, agent),
+        "from": source if SOURCE.fullmatch(source) else "", "parent_lang": "", "phone_masked": "",
+    })
+    with store.as_account(account):
+        usage.record("signed_up")
+    return _session(account), username
+
+
+def log_in(username: str, password: str, tz: str, agent: str, source: str) -> tuple[str, str]:
+    """(session token, username). The same refusal for an unknown name and a wrong password."""
+    username = username.strip().lower()
+    wrong = Refused(401, "That username or password is not right.")
+    if not USERNAME.fullmatch(username):
+        raise wrong
+    backend = store.current()
+    user = backend.get_record("USER", username)
+    row = backend.get_record("ACCOUNT", user["account"]) if user else None
+    if not _password_ok(username, row, password):
+        raise wrong
+    changes = {"last_seen_at": _stamp(), **_seen_from(tz, agent)}
+    if not row["from"] and SOURCE.fullmatch(source):
+        changes["from"] = source
+    backend.update_record("ACCOUNT", user["account"], changes)
+    with store.as_account(user["account"]):
+        usage.record("logged_in")
+    return _session(user["account"]), username
+
+
+def log_out(token: str) -> None:
+    store.current().delete_record("SESSION", _digest(token))
+
+
+def resolve(token: str) -> str | None:
+    """The account a session token is for, or None. Marks it as seen."""
+    if not token:
+        return None
+    backend = store.current()
+    session = backend.get_record("SESSION", _digest(token))
+    if not session:
+        return None
+    if session["expires"] <= _stamp():
+        log_out(token)
+        return None
+    row = backend.get_record("ACCOUNT", session["account"])
+    if not row:
+        return None
+    seen = datetime.strptime(row["last_seen_at"], config.TIMESTAMP)
+    if config.now() - seen > timedelta(seconds=config.LAST_SEEN_SECONDS):
+        backend.update_record("ACCOUNT", session["account"], {"last_seen_at": _stamp()})
+    return session["account"]
+
+
+def profile() -> dict:
+    """The current account's record."""
+    row = store.current().get_record("ACCOUNT", store.account_id())
+    if not row:
+        raise store.NoAccount("That account is gone.")
+    return row
+
+
+def saved_setup(lang: str, phone: str) -> None:
+    """Keep what the owner's page shows of a setup: the language and the last 4 digits."""
+    number = re.sub(r"[ -]", "", phone)
+    country = "+91 " if number.startswith("+91") else ""
+    masked = f"{country}****** {number[-4:]}" if len(number) >= 8 else ""
+    changes = {"parent_lang": lang, "phone_masked": masked}
+    store.current().update_record("ACCOUNT", store.account_id(), changes)
+    usage.record("saved_setup")
+
+
+def delete(password: str) -> None:
+    """Remove the current account and everything saved under it."""
+    backend, account, row = store.current(), store.account_id(), profile()
+    if not _password_ok(row["username"], row, password):
+        raise Refused(403, "That password is not right.")  # not 401: the session is still good
+    usage.record("deleted_account")
+    # ponytail: reads every session to find this account's; index them by account if there are many.
+    for digest, session in backend.records("SESSION"):
+        if session["account"] == account:
+            backend.delete_record("SESSION", digest)
+    backend.delete_data()
+    for hashed, _ in backend.records(f"NUMBER#{account}"):
+        backend.delete_record(f"NUMBER#{account}", hashed)
+    backend.delete_record("USER", row["username"])
+    backend.delete_record("ACCOUNT", account)
+
+
+def each(work: Callable[[], object]) -> None:
+    """Run `work` once as every account, several at a time. One failing does not stop the others."""
+    def one(account: str) -> None:
+        with store.as_account(account):
+            try:
+                work()
+            except Exception:
+                log.exception("account %s failed", account[:8])
+
+    ids = [account for account, _ in store.current().records("ACCOUNT")]
+    # ponytail: a fixed pool; TICK_WORKERS stuck accounts would still hold up the rest.
+    with ThreadPoolExecutor(config.TICK_WORKERS) as pool:
+        list(pool.map(one, ids))
+
+
+def _password_ok(username: str, row: dict | None, password: str) -> bool:
+    """Check a password, counting failures: 429 after too many for one name."""
+    backend = store.current()
+    window = int(config.now().timestamp()) // config.LOGIN_WINDOW_SECONDS
+    key = f"login#{window}#{username}"
+    # counted before the check, so guesses sent all at once cannot pass the limit
+    if backend.take([(key, config.LOGIN_FAILURES)]) is not None:
+        raise Refused(429, "Too many wrong tries. Please wait 15 minutes.")
+    salt = bytes.fromhex(row["salt"]) if row else _spare_salt()  # same work for an unknown name
+    given = _hash(password[:config.MAX_PASSWORD_LENGTH], salt)
+    good = hmac.compare_digest(given, row["password"] if row else "")
+    if good:
+        backend.give_back([key])
+    return good
+
+
+@cache
+def _spare_salt() -> bytes:
+    return secrets.token_bytes(16)
+
+
+def _hash(password: str, salt: bytes) -> str:
+    return hashlib.scrypt(password.encode(errors="surrogatepass"), salt=salt, n=2**14, r=8, p=1).hex()
+
+
+def _digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _session(account: str) -> str:
+    token = secrets.token_urlsafe(32)
+    expires = (config.now() + timedelta(days=config.SESSION_DAYS)).strftime(config.TIMESTAMP)
+    store.current().add_record("SESSION", _digest(token), {"account": account, "expires": expires})
+    return token
+
+
+@cache
+def _zones() -> frozenset[str]:
+    return frozenset(available_timezones())
+
+
+def _seen_from(tz: str, agent: str) -> dict:
+    device = next((name for mark, name in DEVICES if mark in agent), "Other")
+    tz = OLD_ZONES.get(tz, tz)
+    return {"region": tz if tz in _zones() else "", "device": device}
+
+
+def _stamp() -> str:
+    return config.now().strftime(config.TIMESTAMP)

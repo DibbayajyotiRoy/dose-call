@@ -3,7 +3,7 @@
 
 import type { CallSocket, Handlers } from './socket'
 import type { ClientMessage, ServerMessage } from './protocol'
-import { passcode } from '../../api'
+import { api } from '../../api'
 
 const PUBLISH_INTERVAL_MS = 42 // AppSync allows 25 publishes a second per connection
 const BATCH = 5 // events per publish
@@ -126,13 +126,7 @@ export function openEventsSocket(callId: number, handlers: Handlers): CallSocket
   }
 
   const connect = async () => {
-    const base = import.meta.env.VITE_API_URL ?? ''
-    const response = await fetch(`${base}/api/calls/${callId}/live-start`, {
-      method: 'POST',
-      headers: { 'X-Passcode': passcode() },
-    })
-    if (!response.ok) throw new Error(`live-start ${response.status}`)
-    channel = (await response.json()).channel
+    channel = (await api.liveStart(callId)).channel
     if (closed) return
 
     const header = btoa(JSON.stringify(authorization)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')

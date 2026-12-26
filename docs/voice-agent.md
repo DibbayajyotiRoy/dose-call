@@ -52,6 +52,7 @@ Names and enum values must match exactly (`app/phone.py`).
 | `outcome` | Enum: `taken`, `not_yet`, `problem` | "taken" only if the parent clearly said all the medicines due were taken. "not_yet" if none were taken yet and nothing else is wrong; forgetting, or agreeing to a call back, is "not_yet". "problem" for anything else: ran out, unwell, side effect, confused, cannot remember, took only some, asked for medical advice, or unclear. |
 | `summary` | String | One short English line for the child saying what happened, starting with the parent's name, using only what the parent said. No advice, no he or she. Never leave empty. |
 | `callback_minutes` | String | If the parent agreed to a call back, the number of minutes as digits only, for example 30. Otherwise empty. |
+| `stop_calls` | String | Exactly yes if the person asked not to be called again, said it is the wrong number, or never agreed. Otherwise no. A yes blocks that number for every account. |
 | `message_for_child` | String | What the parent asked to have passed on to the child, in English, one line. Otherwise empty. |
 
 ## Setup
@@ -61,6 +62,6 @@ Names and enum values must match exactly (`app/phone.py`).
 3. The agent is built and committed (app ID and version above).
 4. Create a workspace API key and note the org and workspace IDs.
 5. `cp .env.example .env` and fill in the values.
-6. Set `DOSE_CALL_PUBLIC_URL` to an https address that reaches this server, then restart. The app has no login, so let the tunnel or proxy expose **only** `/api/phone/webhook`.
+6. Set `DOSE_CALL_PUBLIC_URL` to an https address that reaches this server, then restart. A laptop server is not meant to be public, so let the tunnel or proxy expose **only** `/api/phone/webhook`.
 
 Check: `GET /api/health` shows `"phone": true`; save the parent's number with its country code (+91...) and press Call now.

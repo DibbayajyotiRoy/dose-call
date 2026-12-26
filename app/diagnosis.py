@@ -12,6 +12,7 @@ NOT_PLACED = {
     "bad_number": "The parent's phone number cannot be rung",
     "unreachable": "Sarvam could not be reached to place the call",
     "refused": "Sarvam refused the outbound call",
+    "limit": "The phone was not rung",
 }
 ENDED = {  # how a browser call closed -> (verdict, step, next thing to check)
     "declined": ("The parent declined the call.", "ringing", "Ring again later."),

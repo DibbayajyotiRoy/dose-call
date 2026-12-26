@@ -3,7 +3,7 @@ from concurrent.futures import Future
 
 import pytest
 
-from app import calls, config, conversation, db, metrics, sarvam, sarvam_stream
+from app import calls, config, conversation, db, metrics, sarvam, sarvam_stream, store
 
 
 def _fail(*args, **kwargs):
@@ -206,8 +206,8 @@ def test_a_restart_closes_open_calls(agent, ring, status):
 def _translated(monkeypatch, ring, say, lang="bn-IN", translate=lambda text, lang: f"EN {text}"):
     monkeypatch.setattr(calls, "_in_background", _inline)
     monkeypatch.setattr(sarvam, "translate", translate)
-    with db.connect() as conn:
-        conn.execute("UPDATE family SET lang = ?", (lang,))
+    family = {"parent_name": "Ma", "child_name": "", "lang": lang, "phone": ""}
+    store.current().save_setup(family, [], None)
     call_id = _active(ring)
     say(call_id, "khelam")
     calls.translate_later(call_id)

@@ -1,9 +1,10 @@
-import { ArrowRight, Camera, Plus } from 'lucide-react'
+import { Camera, Check, Phone, Plus } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
 import Banner from '../../ui/Banner'
 import Button from '../../ui/Button'
+import BottomBar from './BottomBar'
 import { blankMedicine, MAX_MEDICINES, medicineErrors, type DraftMedicine } from './draft'
 import MedicineCard from './MedicineCard'
 import StepHeading from './StepHeading'
@@ -11,12 +12,17 @@ import StepHeading from './StepHeading'
 interface Props {
   medicines: DraftMedicine[]
   parent: string // who will hear the purpose
+  phone: string // "" when calls ring on the parent's page
+  saveLabel: string
+  saving: boolean
+  error: string // why the save failed
   onChange: (medicines: DraftMedicine[]) => void
   onDone: () => void
   onRescan: () => void
+  onEditContact: () => void
 }
 
-export default function ScheduleStep({ medicines, parent, onChange, onDone, onRescan }: Props) {
+export default function ScheduleStep({ medicines, parent, phone, saveLabel, saving, error, onChange, onDone, onRescan, onEditContact }: Props) {
   const [checked, setChecked] = useState(false)
   const reduced = useReducedMotion()
   const invalid = medicines.filter((m) => Object.keys(medicineErrors(m)).length > 0).length
@@ -30,7 +36,16 @@ export default function ScheduleStep({ medicines, parent, onChange, onDone, onRe
 
   return (
     <div className="space-y-4">
-      <StepHeading title="Check the schedule" text="Compare with the prescription and fix anything that looks wrong." />
+      <StepHeading title="Check the medicines" text="Compare with the prescription and fix anything that looks wrong." />
+      <div className="flex items-center gap-3 rounded-2xl bg-brand-soft py-1.5 pl-4 pr-1.5 text-brand-strong">
+        <Phone size={18} className="shrink-0" aria-hidden />
+        <p className="min-w-0 flex-1 text-sm font-semibold break-words">
+          Calling {parent} {phone ? <span className="whitespace-nowrap">on {phone}</span> : "on the parent's phone page"}
+        </p>
+        <Button variant="quiet" className="px-3" aria-label="Edit who to call" onClick={onEditContact}>
+          Edit
+        </Button>
+      </div>
       <AnimatePresence initial={false}>
         {medicines.map((medicine) => (
           <motion.div
@@ -52,11 +67,11 @@ export default function ScheduleStep({ medicines, parent, onChange, onDone, onRe
       </AnimatePresence>
 
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="soft" className="px-3" disabled={medicines.length >= MAX_MEDICINES} onClick={() => onChange([...medicines, blankMedicine()])}>
+        <Button variant="soft" className="px-2 whitespace-nowrap" disabled={medicines.length >= MAX_MEDICINES} onClick={() => onChange([...medicines, blankMedicine()])}>
           <Plus size={18} aria-hidden />
           Add medicine
         </Button>
-        <Button variant="secondary" className="px-3" onClick={onRescan}>
+        <Button variant="secondary" className="px-2 whitespace-nowrap" onClick={onRescan}>
           <Camera size={18} aria-hidden />
           New photo
         </Button>
@@ -65,12 +80,14 @@ export default function ScheduleStep({ medicines, parent, onChange, onDone, onRe
       {checked && medicines.length === 0 && <Banner>Add at least one medicine to continue.</Banner>}
       {checked && invalid > 0 && <Banner>Please fix the {invalid === 1 ? 'medicine' : `${invalid} medicines`} marked in red.</Banner>}
 
-      <div className="sticky bottom-0 -mx-4 bg-gradient-to-t from-canvas from-70% to-transparent px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-5">
-        <Button className="w-full" onClick={next}>
-          Looks right
-          <ArrowRight size={18} aria-hidden />
+      {error && <Banner>{error}</Banner>}
+
+      <BottomBar>
+        <Button className="w-full" disabled={saving} onClick={next}>
+          <Check size={20} aria-hidden />
+          {saving ? 'Saving…' : saveLabel}
         </Button>
-      </div>
+      </BottomBar>
     </div>
   )
 }

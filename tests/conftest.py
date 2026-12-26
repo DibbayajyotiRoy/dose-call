@@ -1,13 +1,32 @@
-"""Every test gets its own database; call tests get a fake Sarvam and a clock they control."""
+"""Every test gets its own database and account; call tests get a fake Sarvam and a clock they control."""
 import inspect
 import sqlite3
 from datetime import datetime, timedelta
+from hashlib import sha256
 
 import pytest
 
-from app import calls, config, conversation, db, sarvam_stream
+from app import calls, config, conversation, db, sarvam_stream, store
 
 ITEMS = [{"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure"}]
+
+
+ACCOUNT = "a" * 32
+TOKEN = "test-token"
+AUTH = {"Authorization": f"Bearer {TOKEN}"}
+
+
+def add_account(account: str = ACCOUNT, username: str = "tester", token: str = TOKEN) -> None:
+    """An account with a session, without the cost of hashing a password."""
+    backend = store.current()
+    backend.add_record("USER", username, {"account": account})
+    backend.add_record("ACCOUNT", account, {
+        "username": username, "salt": "00", "password": "", "joined_at": "2026-03-10 08:00:00",
+        "last_seen_at": "2026-03-10 08:00:00", "region": "", "device": "Other", "from": "",
+        "parent_lang": "", "phone_masked": "",
+    })
+    session = {"account": account, "expires": "9999-12-31 00:00:00"}
+    backend.add_record("SESSION", sha256(token.encode()).hexdigest(), session)
 
 
 def faked(monkeypatch, owner, name, fake) -> None:
@@ -50,12 +69,15 @@ def temp_db(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
     monkeypatch.setattr(config, "STORE", "sqlite")
     monkeypatch.setattr(config, "SERVERLESS", False)
-    monkeypatch.setattr(config, "PASSCODE", "")  # a developer's .env must not lock the tests out
+    monkeypatch.setattr(config, "ADMIN_KEY", "")  # a developer's .env must not decide a test
     faked(monkeypatch, calls, "_in_background", lambda: None)
     for name in ("API_KEY", "ORG_ID", "WORKSPACE_ID", "APP_ID", "APP_VERSION", "CONNECTION_ID"):
         monkeypatch.setattr(config, f"VA_{name}", "")  # a developer's .env must not ring anyone
     calls._prepared.clear()
     db.init()
+    add_account()
+    with store.as_account(ACCOUNT):
+        yield
 
 
 @pytest.fixture

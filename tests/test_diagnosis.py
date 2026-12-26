@@ -10,10 +10,11 @@ from fastapi.testclient import TestClient
 from app import calls, config, live, live_start, logs, metrics, phone, sarvam, sarvam_stream, store
 from app.aws import session
 from app.main import app
+from tests.conftest import ACCOUNT, AUTH
 from tests.test_phone import SETTINGS
 from tests.test_store import backend, dynamodb  # noqa: F401  (fixtures: both stores)
 
-client = TestClient(app, raise_server_exceptions=False)
+client = TestClient(app, raise_server_exceptions=False, headers=AUTH)
 NUMBER = "+919830000000"
 
 
@@ -49,7 +50,7 @@ def _hook(call_id: int, status: str, reason: str | None = None, token: str | Non
     token = token or store.current().get_call(call_id)["webhook_token"]
     return client.post(f"/api/phone/webhook?token={token}", json={
         "status": status, "failure_reason": reason,
-        "webhook_config": {"metadata": {"token": token, "call_id": call_id}},
+        "webhook_config": {"metadata": {"token": token, "call_id": call_id, "account": ACCOUNT}},
     })
 
 
@@ -223,7 +224,7 @@ def test_a_session_that_cannot_reach_appsync(ring, monkeypatch, caplog):
     monkeypatch.setattr(session.events, "connect", refuse)
     call_id = ring()
     with pytest.raises(ConnectionError):
-        session.handler({"call_id": call_id, "channel": "/c"}, None)
+        session.handler({"account": ACCOUNT, "call_id": call_id, "channel": "/c"}, None)
     assert _verdict(call_id) == "The session failed: events_connect: ConnectionError."
     assert f"[call {call_id}] call {call_id} session failed" in caplog.text
 
@@ -234,14 +235,13 @@ def test_log_lines_carry_the_call_and_no_url_secret(caplog):
     assert caplog.messages == ['[call 7] GET "/api/phone/webhook?token=***&x=1"']
 
 
-def test_phone_settings_are_named_not_shown_and_need_the_passcode(monkeypatch):
+def test_phone_settings_are_named_not_shown_and_need_a_session(monkeypatch):
     for name, value in SETTINGS.items():
         monkeypatch.setattr(config, name, value)
     monkeypatch.setattr(config, "VA_API_KEY", "")
-    monkeypatch.setattr(config, "PASSCODE", "open sesame")
-    assert client.get("/api/config/phone").status_code == 401
+    assert TestClient(app).get("/api/config/phone").status_code == 401
     assert "DOSE_CALL" not in client.get("/api/health").text
-    report = client.get("/api/config/phone", headers={"X-Passcode": "open sesame"})
+    report = client.get("/api/config/phone")
     assert report.json() == {"ready": False, "missing": ["DOSE_CALL_VA_API_KEY"]}
 
 

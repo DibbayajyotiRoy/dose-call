@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Put Dose Call on AWS: the backend (deploy/template.yaml), then the web app on Amplify.
 # Safe to run again. `--build-only` just builds the Lambda zip and says where it is.
-# The first deploy needs SARVAM_API_KEY (or ~/.sarvam/credentials). Optional: DOSE_CALL_PASSCODE,
+# The first deploy needs SARVAM_API_KEY (or ~/.sarvam/credentials). Optional: DOSE_CALL_ADMIN_KEY,
 # DOSE_CALL_VA_* (environment or .env). On later runs, anything not supplied stays as it is.
 set -euo pipefail
 
@@ -87,11 +87,4 @@ curl -fsS --retry 5 --retry-all-errors --max-time 30 "$web_url/" >/dev/null ||
   { echo "The web app does not answer at $web_url." >&2; exit 1; }
 
 echo
-if [[ -n ${CI:-} ]]; then # CI logs of a public repository are public: no passcode, not even fetched
-  echo "Live: $web_url"
-  exit 0
-fi
-passcode=$(aws lambda get-function-configuration --function-name "$STACK-api" \
-  --query 'Environment.Variables.DOSE_CALL_PASSCODE' --output text)
-encoded=$(PASSCODE="$passcode" python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["PASSCODE"], safe=""))')
-echo "Live: $web_url/?key=$encoded"
+echo "Live: $web_url"

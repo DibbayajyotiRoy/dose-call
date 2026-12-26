@@ -1,4 +1,4 @@
-"""SQLite storage: one family, its medicines, the calls made to the parent and their timings."""
+"""SQLite storage: each account's family, medicines, calls and timings, and the accounts themselves."""
 import json
 import sqlite3
 from collections.abc import Iterator
@@ -7,8 +7,8 @@ from contextlib import contextmanager
 from app import config
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS family (
-    id INTEGER PRIMARY KEY CHECK (id = 1),   -- ponytail: single family; add accounts when needed
+CREATE TABLE IF NOT EXISTS families (
+    account_id TEXT PRIMARY KEY,
     parent_name TEXT NOT NULL DEFAULT 'Ma',
     lang TEXT NOT NULL DEFAULT 'hi-IN',      -- BCP-47, the parent's language
     phone TEXT NOT NULL DEFAULT '',
@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS family (
 );
 CREATE TABLE IF NOT EXISTS medicines (
     id INTEGER PRIMARY KEY,
+    account_id TEXT,
     name TEXT NOT NULL,
     dose TEXT NOT NULL DEFAULT '',
     purpose TEXT NOT NULL DEFAULT '',        -- what the family calls it, e.g. "blood pressure"
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS medicines (
 );
 CREATE TABLE IF NOT EXISTS calls (
     id INTEGER PRIMARY KEY,
+    account_id TEXT,                         -- NULL only on rows from before accounts: unreachable
     date TEXT NOT NULL,                      -- YYYY-MM-DD
     dose_time TEXT NOT NULL,                 -- "HH:MM" the call is about
     medicines TEXT NOT NULL,                 -- "Amlodipine 5 mg, Metformin 500 mg"
@@ -38,10 +40,13 @@ CREATE TABLE IF NOT EXISTS calls (
     updated_at TEXT NOT NULL,                -- last activity; timeouts measure from it
     channel TEXT NOT NULL DEFAULT 'browser', -- browser | phone
     attempt_id TEXT,                         -- Sarvam's id for a phone call
-    webhook_token TEXT                       -- what a phone call's webhook must present
+    webhook_token TEXT,                      -- what a phone call's webhook must present
+    number_hash TEXT,                        -- HMAC of the telephone number rung
+    interaction_id TEXT                      -- Sarvam's id for an answered call: its recording
 );
 CREATE TABLE IF NOT EXISTS call_events (
     id INTEGER PRIMARY KEY,
+    account_id TEXT,
     call_id INTEGER,                         -- NULL outside a call (prescription extraction)
     turn INTEGER NOT NULL DEFAULT 0,         -- 0 = the opening, or no turn
     step TEXT NOT NULL,                      -- extract | phone_call | opening_llm | tts | stt_final | llm | tts_first | turn_total[_silent] | client
@@ -51,16 +56,30 @@ CREATE TABLE IF NOT EXISTS call_events (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS call_events_call ON call_events (call_id);
-INSERT OR IGNORE INTO family (id) VALUES (1);
+CREATE TABLE IF NOT EXISTS records (         -- accounts, sessions, limits, usage: see app.store
+    kind TEXT NOT NULL,
+    key TEXT NOT NULL,
+    data TEXT NOT NULL DEFAULT '{}',
+    n INTEGER NOT NULL DEFAULT 0,            -- for counters
+    PRIMARY KEY (kind, key)
+);
+"""
+
+INDEXES = """
+CREATE INDEX IF NOT EXISTS calls_account ON calls (account_id);
+CREATE INDEX IF NOT EXISTS call_events_account ON call_events (account_id);
+CREATE INDEX IF NOT EXISTS medicines_account ON medicines (account_id);
 """
 
 JSON_COLUMNS = ("times", "items", "transcript")
 
 ADDED_COLUMNS = {  # table -> columns a database made earlier may lack
-    "family": {"setup_saved_at": "TEXT", "child_name": "TEXT NOT NULL DEFAULT ''"},
+    "medicines": {"account_id": "TEXT"},
     "calls": {
         "channel": "TEXT NOT NULL DEFAULT 'browser'", "attempt_id": "TEXT", "webhook_token": "TEXT",
+        "account_id": "TEXT", "number_hash": "TEXT", "interaction_id": "TEXT",
     },
+    "call_events": {"account_id": "TEXT"},
 }
 
 
@@ -74,6 +93,7 @@ def init() -> None:
             present = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
             for name in columns.keys() - present:
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {columns[name]}")
+        conn.executescript(INDEXES)
 
 
 @contextmanager
@@ -98,6 +118,7 @@ def to_dict(row: sqlite3.Row | None) -> dict | None:
     if row is None:
         return None
     record = dict(row)
+    record.pop("account_id", None)  # whose row it is, is not part of the row
     for column in JSON_COLUMNS:
         if column in record:
             record[column] = json.loads(record[column])

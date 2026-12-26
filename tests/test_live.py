@@ -9,9 +9,9 @@ from starlette.websockets import WebSocketDisconnect
 
 from app import calls, config, conversation, live, metrics, sarvam, sarvam_stream
 from app.main import app
-from tests.conftest import faked
+from tests.conftest import AUTH, faked
 
-client = TestClient(app)
+client = TestClient(app, headers=AUTH)
 MIC = bytes(3200)
 
 

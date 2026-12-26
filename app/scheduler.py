@@ -3,7 +3,7 @@ import asyncio
 import logging
 from datetime import datetime, timedelta
 
-from app import calls, config
+from app import accounts, calls, config, limits
 
 log = logging.getLogger(__name__)
 
@@ -27,10 +27,19 @@ def tick(now: datetime) -> None:
         _ring(call["dose_time"], call["items"], call["date"], callback_of=call["id"])
 
 
+def tick_all(now: datetime) -> None:
+    """One tick for every account."""
+    def one() -> None:
+        if calls.family()["setup_saved_at"]:  # never set up: nothing can be due, one read is enough
+            tick(now)
+
+    accounts.each(one)
+
+
 def _ring(dose_time: str, items: list[dict], date: str, callback_of: int | None = None) -> None:
     try:
         calls.start(dose_time, items, date=date, callback_of=callback_of)
-    except calls.WrongState as error:
+    except (calls.WrongState, limits.Limited) as error:
         log.info("not ringing dose_time=%s yet: %s", dose_time, error)
 
 
@@ -39,7 +48,7 @@ async def run() -> None:
     log.info("scheduler started, every %ss", config.SCHEDULER_TICK_SECONDS)
     while True:
         try:
-            await asyncio.to_thread(tick, config.now())
+            await asyncio.to_thread(tick_all, config.now())
         except Exception:
             log.exception("scheduler tick failed")
         await asyncio.sleep(config.SCHEDULER_TICK_SECONDS)
