@@ -1,4 +1,4 @@
-"""Sarvam Prism as the outcome judge, for `evals.run --judge prism`.
+"""Sarvam Prism as the outcome judge, for `docs.evals.run --judge prism`.
 
 It replaces only the chat model's reading of the parent's words; conversation.py still decides.
 Prism picks from fixed options, so it words no goodbye or problem summary and cannot read

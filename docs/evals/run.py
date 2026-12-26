@@ -1,4 +1,4 @@
-"""Conversation eval and latency benchmark: `uv run python -m evals.run [--speech]`.
+"""Conversation eval and latency benchmark: `uv run python -m docs.evals.run [--speech]`.
 
 --judge prism and --model NAME are comparisons; they write their own results files."""
 import argparse
@@ -7,15 +7,16 @@ import json
 import shutil
 import tempfile
 import time
+import traceback
 import wave
 from collections import Counter
 from pathlib import Path
 
 from app import config, conversation, sarvam
-from evals import prism
-from evals.checks import run_checks
-from evals.common import PACE_SECONDS, RESULTS, install, now, percentile
-from evals.scenarios import SCENARIOS
+from docs.evals import prism
+from docs.evals.checks import run_checks
+from docs.evals.common import PACE_SECONDS, RESULTS, install, now, percentile
+from docs.evals.scenarios import SCENARIOS
 
 PARENT_NAME = "Ma"
 STEPS = ("opening", "reply", "stt", "tts", "turn_total")
@@ -71,11 +72,17 @@ class Player:
                 self.timed(timings, "tts", sarvam.tts, opening, lang)
             for line in scenario["lines"]:
                 heard, stt_ms = self.hear(timings, line, lang) if self.speech else (line, 0)
-                transcript.append({"role": "parent", "text": heard, "scripted": line})
-                result, reply_ms = self.timed(
-                    timings, "reply", conversation.reply, lang, items, list(transcript),
-                    parent_name=PARENT_NAME,
-                )
+                said = {"role": "parent", "text": heard, "scripted": line}
+                transcript.append(said)
+                seen, started = len(self.watch.model), time.perf_counter()
+                try:
+                    result, reply_ms = self.timed(
+                        timings, "reply", conversation.reply, lang, items, list(transcript),
+                        parent_name=PARENT_NAME,
+                    )
+                finally:  # kept even when the reply raised: that is when it is needed most
+                    said["model"] = self.watch.model[seen:]
+                    said["reply_ms"] = round((time.perf_counter() - started) * 1000)
                 transcript.append({"role": "agent", "text": result["say"]})
                 if self.speech:
                     _, tts_ms = self.timed(timings, "tts", sarvam.tts, result["say"], lang)
@@ -83,8 +90,14 @@ class Player:
                 if result["done"]:
                     break
         except Exception as exc:  # one broken run must not stop the suite
-            self.watch.errors.append(f"{type(exc).__name__}: {exc}")
+            at = traceback.extract_tb(exc.__traceback__)[-1]
+            self.watch.errors.append(f"{type(exc).__name__}: {exc} ({Path(at.filename).name}:{at.lineno})")
         run["result"] = result
+        run["expected"] = {
+            "outcome": scenario["outcome"], "call_back": scenario["callback"], "minutes": scenario["minutes"],
+        }
+        spoken = sum(turn["role"] == "parent" for turn in transcript)
+        run["unsaid"] = scenario["lines"][spoken:]  # the agent hung up before these
         if prism.judged:
             run["prism"] = list(prism.judged)
         run["errors"] = list(self.watch.errors)
@@ -142,18 +155,79 @@ def _delta(new: float, old: float | None, unit: str) -> str:
     return "n/a" if old is None else f"{new - old:+g}{unit}"
 
 
+def _scores(runs: list[dict]) -> dict[str, tuple[int, int]]:
+    """{scenario: (repeats that passed, repeats run)}."""
+    scores: dict[str, tuple[int, int]] = {}
+    for run in runs:
+        passed, total = scores.get(run["scenario"], (0, 0))
+        scores[run["scenario"]] = (passed + (run["status"] == "pass"), total + 1)
+    return scores
+
+
+def compare(before: list[dict], after: list[dict]) -> dict[str, list[str]]:
+    """What changed per scenario between two runs. A scenario passes only if every repeat did."""
+    old, new = _scores(before), _scores(after)
+    changes = {name: [] for name in ("newly_failing", "newly_passing", "still_failing", "added", "removed")}
+    for name, (passed, total) in new.items():
+        if name not in old:
+            changes["added"].append(f"{name} ({passed}/{total} passed)")
+            continue
+        was, of = old[name]
+        kind = (
+            ("newly_passing" if was < of else "") if passed == total
+            else "newly_failing" if was == of else "still_failing"
+        )
+        if kind:
+            changes[kind].append(f"{name} ({was}/{of} -> {passed}/{total} passed)")
+    changes["removed"] = [name for name in old if name not in new]
+    return changes
+
+
+def _change_lines(changes: dict[str, list[str]] | None) -> list[str]:
+    if changes is None:
+        return ["No previous run to compare with."]
+    return [f"- {name.replace('_', ' ')}: {', '.join(found) or 'none'}" for name, found in changes.items()]
+
+
 def _transcript_lines(run: dict) -> list[str]:
+    """The call turn by turn: each parent line with what the model replied and how long it took."""
     lines = []
     for turn in run["transcript"]:
         text = turn["text"] or "(silence)"
-        if turn["role"] == "parent" and turn["scripted"] != turn["text"]:
+        if turn["role"] == "parent" and turn.get("scripted", turn["text"]) != turn["text"]:
             text += f"   [scripted: {turn['scripted'] or '(silence)'}]"
         lines.append(f"  - {turn['role']}: {text}")
+        if turn["role"] == "parent" and "reply_ms" in turn:
+            raw = [" ".join(reply.split()) for reply in turn["model"]]
+            lines.append(f"    - reply took {turn['reply_ms']} ms; model said: "
+                         f"{' | '.join(f'`{r}`' for r in raw) or 'nothing (no model call, or it failed)'}")
     return lines
 
 
 def _why(run: dict) -> str:
     return "; ".join(run["errors"] or [f"{k}: {v}" for k, v in run["checks"].items() if v])
+
+
+def failure(run: dict) -> list[str]:
+    """Everything needed to see why one run failed, without opening the JSON."""
+    out = [f"**{run['scenario']}** (repeat {run['repeat']}, {run['status']})", ""]
+    out += [f"- failed `{name}`: {why}" for name, why in run["checks"].items() if why]
+    out += [f"- error: {error}" for error in run["errors"]]
+    result, expected = run["result"], run.get("expected")
+    if expected:
+        minutes = f" after {expected['minutes']} min" if expected["minutes"] else ""
+        out += [
+            f"- expected: outcome={expected['outcome']}, call back={expected['call_back']}{minutes}",
+            f"- actual: outcome={result.get('outcome')}, callback_minutes={result.get('callback_minutes')}, "
+            f"call ended={result.get('done', False)}, model reply usable={result.get('model_ok')}",
+        ]
+    opening = run["timings"].get("opening")
+    out += [f"- opening took {opening[0]} ms" if opening else "- no opening"]
+    out += _transcript_lines(run)
+    if run.get("unsaid"):
+        out += [f"- parent lines never reached: {run['unsaid']}"]
+    out += [f"- app warning: {warning}" for warning in run["warnings"]]
+    return out + [f"- message to child: {result.get('message')}", ""]
 
 
 def markdown(data: dict) -> str:
@@ -168,6 +242,8 @@ def markdown(data: dict) -> str:
             f"{meta['retries_429']} retries after HTTP 429. Pacing: at least {meta.get('pace_seconds', 0)} s "
             f"between requests (not counted in latencies). Run took {meta.get('took_seconds', '?')} s.",
             f"Models: chat {meta['chat']}, judge {meta.get('judge', 'chat')}, STT {meta['stt']}, TTS {meta['tts']}.", "",
+            f"### Changes since the previous run ({mode})", "",
+            *_change_lines(section.get("changes")), "",
             "| pass rate | passed | % | change since previous run |", "|---|---|---|---|",
         ]
         for name, rate in summary["pass_rate"].items():
@@ -187,10 +263,7 @@ def markdown(data: dict) -> str:
         out += ["", f"App fallbacks logged: {warned or 'none'}.", "", f"### Failures ({mode})", ""]
         bad = [r for r in section["runs"] if r["status"] != "pass"]
         for run in bad:
-            out += [f"**{run['scenario']}** (repeat {run['repeat']}, {run['status']}): {_why(run)}", ""]
-            out += _transcript_lines(run)
-            message = run["result"].get("message")
-            out += [f"  - message to child: {message}", ""]
+            out += failure(run)
         if not bad:
             out += ["None.", ""]
     return "\n".join(out)
@@ -204,7 +277,9 @@ def save(mode: str, section: dict, name: str) -> Path:
     if path.exists():
         shutil.copy(path, RESULTS / ("previous.json" if name == "latest" else f"{name}-previous.json"))
         data = json.loads(path.read_text())
-    section["previous"] = data.get(mode, {}).get("summary")
+    last = data.get(mode)
+    section["previous"] = last and last["summary"]
+    section["changes"] = last and compare(last["runs"], section["runs"])
     data[mode] = section
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1))
     report = RESULTS / f"{name}.md"
@@ -256,9 +331,11 @@ def main() -> None:
     if args.judge == "prism" or args.model:
         name = "-".join(["prism" if args.judge == "prism" else "model", *([args.model] if args.model else [])])
         name += "-partial" if args.only or args.limit else ""
-    report = save(mode, {"meta": meta, "summary": summary, "runs": runs}, name)
+    section = {"meta": meta, "summary": summary, "runs": runs}
+    report = save(mode, section, name)
     print(json.dumps({k: summary[k] for k in ("runs", "errored", "pass_rate", "latency_ms",
                                               "fallback_warnings")}, indent=1))
+    print("\n".join(["Changes since the previous run:", *_change_lines(section["changes"])]))
     print(f"took {meta['took_seconds']}s, {watch.retries} retries after 429 -> {report}")
 
 

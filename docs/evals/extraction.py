@@ -1,11 +1,11 @@
-"""Prescription reading accuracy and speed: `uv run python -m evals.extraction`."""
+"""Prescription reading accuracy and speed: `uv run python -m docs.evals.extraction`."""
 import json
 import re
 import time
 from pathlib import Path
 
 from app import sarvam
-from evals.common import PACE_SECONDS, RESULTS, install, now
+from docs.evals.common import PACE_SECONDS, RESULTS, install, now
 
 IMAGES = Path(__file__).parent / "prescriptions"
 

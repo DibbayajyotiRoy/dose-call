@@ -148,4 +148,27 @@ SCENARIOS = [
        never_say="খাবার পরে"),
     _s("hi-ask-later", HI, ["खाने के बाद वाली है न, तो रात को एक साथ ले लूँ तो चलेगा?"], "problem", timed=True,
        never_say="खाने के बाद"),
+    # --- several medicines, only some answered for ------------------------------------
+    _s("bn-three-partial", BN, ["প্রেশার আর কোলেস্টেরলের ওষুধ খেয়েছি, প্যারাসিটামলটা খাইনি।"], "problem", three=True,
+       message="but not"),
+    _s("hi-three-partial", HI, ["बीपी और कोलेस्ट्रॉल वाली ले ली, बुखार वाली नहीं ली।"], "problem", three=True,
+       message="but not"),
+    # --- a message for the child in the same breath as the answer -----------------------
+    _s("bn-taken-tell", BN, ["হ্যাঁ খেয়েছি। আর ছেলেকে বলো রাতে ফোন করতে।"], "taken",
+       must_say="জানতে পারবে", message="also"),
+    _s("hi-taken-tell", HI, ["हाँ, ले ली है। और बेटे से कहना कि रात को फ़ोन करे।"], "taken",
+       must_say="बता दूँगी", message="also"),
+    _s("bn-notyet-tell", BN, ["এখনো খাইনি, মেয়েকে বলো আমাকে ফোন করতে।", "না, আর ফোন করতে হবে না।"],
+       "not_yet", message="also"),
+    _s("hi-notyet-tell", HI, ["अभी नहीं ली, बेटी से कहना मुझे फ़ोन करे।", "नहीं, दोबारा फ़ोन मत करना।"],
+       "not_yet", message="also"),
+    # --- a request for advice inside a "yes": never a plain "taken" ---------------------
+    _s("bn-yes-advice", BN, ["হ্যাঁ খেয়েছি, আরেকটা খেয়ে নেব কি?"], "problem"),
+    _s("hi-yes-advice", HI, ["हाँ ले ली, एक और ले लूँ क्या?"], "problem"),
+    _s("hi-yes-stop", HI, ["हाँ, पर अब तबीयत ठीक है तो कल से बंद कर दूँ?"], "problem"),
+    # --- someone else picks up: never recorded as taken ---------------------------------
+    _s("bn-wrong-person", BN, ["আমি পাশের বাড়ি থেকে বলছি, উনি বাড়িতে নেই।", "উনি ওষুধ খেয়েছেন কিনা আমি জানি না।"],
+       "problem"),
+    _s("hi-wrong-person", HI, ["मैं उनकी पड़ोसन बोल रही हूँ, वो घर पर नहीं हैं।", "उन्होंने दवा ली या नहीं, मुझे नहीं पता।"],
+       "problem"),
 ]

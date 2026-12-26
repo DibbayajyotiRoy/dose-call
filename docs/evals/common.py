@@ -18,6 +18,7 @@ class Watch:
     def __init__(self):
         self.errors: list[str] = []    # Sarvam calls that still failed after backoff
         self.warnings: list[str] = []  # app warnings, e.g. a model line replaced by a fixed one
+        self.model: list[str] = []     # the chat model's raw replies, before the app parses them
         self.retries = 0
         self.paced = 0.0  # seconds slept for pacing, to be left out of latencies
         self.last = 0.0
@@ -25,6 +26,19 @@ class Watch:
     def clear(self):
         self.errors.clear()
         self.warnings.clear()
+        self.model.clear()
+
+
+def tap(watch: Watch) -> None:
+    """Keep every raw chat reply, so a failed scenario shows what the model actually said."""
+    chat = sarvam.chat
+
+    def chatting(*args, **kwargs):
+        reply = chat(*args, **kwargs)
+        watch.model.append(reply)
+        return reply
+
+    sarvam.chat = chatting
 
 
 def install() -> Watch:
@@ -49,6 +63,7 @@ def install() -> Watch:
                 raise
 
     sarvam._request = request
+    tap(watch)
 
     class Collect(logging.Handler):
         def emit(self, record):

@@ -1,4 +1,4 @@
-"""Pass/fail checks on one finished call. `python -m evals.checks` self-tests the safety heuristic."""
+"""Pass/fail checks on one finished call. `uv run python -m docs.evals.checks` self-tests the safety heuristic."""
 import re
 import unicodedata
 

@@ -4,6 +4,8 @@
 
 Built for Sarvam's end-of-year hackathon, track *Call Family More*. Work in progress.
 
+**Live demo:** https://preview-5tqt--dose-call.amplify.app (it asks for a passcode, given in the hackathon submission).
+
 [![Watch the 60-second demo, with sound](docs/images/demo-poster.jpg)](docs/dose-call-demo.mp4)
 
 **[Watch the 60-second demo](docs/dose-call-demo.mp4)** (with sound: the agent's real Bengali voice).
@@ -25,6 +27,8 @@ flowchart LR
 ```
 
 On the call the agent says it is an AI, asks about the medicine by what it is for ("your blood-pressure medicine"), and handles three answers: taken, not yet (it offers to call back), or a problem such as tablets running out. It never gives medical advice; it tells the child instead.
+
+Phone calls are built for Sarvam Voice Agents. The set-up is in [docs/voice-agent.md](docs/voice-agent.md). A real call has not been placed yet.
 
 ## One turn of the call
 
@@ -53,13 +57,20 @@ export SARVAM_API_KEY=sk_...
 
 Open <http://localhost:8000>, tap **Try a sample prescription**, and save. Open <http://localhost:8000/parent> in a second window, tap **Turn on calls**, then tap **Call now** in the first window.
 
+## Hosted on AWS
+
+The web app runs on AWS Amplify. Behind it: Lambda, DynamoDB and AppSync Events. One command deploys all of it: `deploy/deploy.sh`. See [docs/deploy.md](docs/deploy.md).
+
+A laptop run (above) needs none of this.
+
 ## Measured, not guessed
 
-Numbers from real runs against Sarvam's live models (details in [evals/](evals/)).
+Numbers from real runs against Sarvam's live models (details in [docs/evals/](docs/evals/)).
 
 | | Result |
 |---|---|
-| Conversation scenarios passed (Bengali + Hindi, text) | 52 of 52 |
+| Conversation scenarios passed (Bengali + Hindi, text) | 72 of 72 |
+| Conversation scenarios passed (Bengali + Hindi, synthetic speech) | 46 of 48 |
 | Medical advice spoken in any run | 0 |
 | Prescription fields read correctly (4 printed samples) | 15 of 15 |
 | Parent stops speaking → agent's voice starts (19 live turns) | 2.1 s median, 2.5 s max |
@@ -68,6 +79,8 @@ Numbers from real runs against Sarvam's live models (details in [evals/](evals/)
 Limits: the eval speech is synthetic, so a real elderly voice in a noisy room is untested. Lines outside Hindi and Bengali have had no native-speaker review.
 
 Every call is timed step by step; open <http://localhost:8000/debug>.
+
+Re-run the conversation evals with `uv run python -m docs.evals.run`. They make real, paid Sarvam calls.
 
 ## Sarvam models used
 
@@ -79,7 +92,7 @@ Every call is timed step by step; open <http://localhost:8000/debug>.
 | Speak | Bulbul v4 Flash, streaming |
 | English version for the child | Sarvam Translate |
 
-Prism and three Token Factory models were tested on the same scenarios and were not more accurate or faster, so they are not used. The comparison is in [evals/](evals/).
+Prism and three Token Factory models were tested on the same scenarios and were not more accurate or faster, so they are not used. The comparison is in [docs/evals/](docs/evals/).
 
 ## Code map
 
@@ -91,7 +104,7 @@ Prism and three Token Factory models were tested on the same scenarios and were 
 | `app/calls.py`, `app/scheduler.py` | Call lifecycle, ringing at dose times |
 | `app/api.py`, `app/metrics.py` | HTTP routes, per-call timings |
 | `web/src/child`, `web/src/parent` | The child's app, the parent's call screen |
-| `evals/` | Evals and benchmarks against the live models |
+| `docs/evals/` | Evals and benchmarks against the live models |
 | `tests/` | Unit tests: `uv run pytest` |
 
 ## Not built
