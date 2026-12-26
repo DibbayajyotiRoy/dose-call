@@ -19,6 +19,14 @@ Parameters:
   TimeZone:
     Type: String
     Default: Asia/Kolkata
+  # Phone calls through Sarvam Voice Agents. Any left empty: calls ring in the browser instead.
+  VaApiKey: { Type: String, Default: "", NoEcho: true }
+  VaOrgId: { Type: String, Default: "" }
+  VaWorkspaceId: { Type: String, Default: "" }
+  VaAppId: { Type: String, Default: "" }
+  VaAppVersion: { Type: String, Default: "" }
+  VaConnectionId: { Type: String, Default: "" }
+  VaAgentNumber: { Type: String, Default: "" }
 
 Resources:
   Table:
@@ -155,6 +163,13 @@ Resources:
           DOSE_CALL_PASSCODE: !Ref Passcode
           DOSE_CALL_WEB_ORIGIN: !Ref WebOrigin
           SARVAM_API_KEY: !Ref SarvamApiKey
+          DOSE_CALL_VA_API_KEY: !Ref VaApiKey
+          DOSE_CALL_VA_ORG_ID: !Ref VaOrgId
+          DOSE_CALL_VA_WORKSPACE_ID: !Ref VaWorkspaceId
+          DOSE_CALL_VA_APP_ID: !Ref VaAppId
+          DOSE_CALL_VA_APP_VERSION: !Ref VaAppVersion
+          DOSE_CALL_VA_CONNECTION_ID: !Ref VaConnectionId
+          DOSE_CALL_VA_AGENT_NUMBER: !Ref VaAgentNumber
 
   # No Cors block: the app sends its own CORS headers.
   ApiUrl:
@@ -203,6 +218,13 @@ Resources:
           DOSE_CALL_WEB_ORIGIN: !Ref WebOrigin
           DOSE_CALL_PUBLIC_URL: !GetAtt ApiUrl.FunctionUrl # the app strips the trailing slash
           SARVAM_API_KEY: !Ref SarvamApiKey
+          DOSE_CALL_VA_API_KEY: !Ref VaApiKey
+          DOSE_CALL_VA_ORG_ID: !Ref VaOrgId
+          DOSE_CALL_VA_WORKSPACE_ID: !Ref VaWorkspaceId
+          DOSE_CALL_VA_APP_ID: !Ref VaAppId
+          DOSE_CALL_VA_APP_VERSION: !Ref VaAppVersion
+          DOSE_CALL_VA_CONNECTION_ID: !Ref VaConnectionId
+          DOSE_CALL_VA_AGENT_NUMBER: !Ref VaAgentNumber
   TickNoRetry:
     Type: AWS::Lambda::EventInvokeConfig
     Properties:

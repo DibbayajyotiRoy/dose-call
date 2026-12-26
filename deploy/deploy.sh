@@ -56,7 +56,7 @@ fi
 
 # Parameters go through a private file, so no secret shows in the process list or on screen.
 PASSCODE="$passcode" WEB_URL="$web_url" python3 - "$BUILD/parameters.json" <<'PY'
-import json, os, sys, time
+import json, os, re, sys, time
 from pathlib import Path
 
 key = os.environ.get("SARVAM_API_KEY", "").strip()
@@ -74,6 +74,16 @@ values = {
     "WebOrigin": os.environ["WEB_URL"],
     "EventsKeyExpires": int(time.time()) + 364 * 24 * 3600,
 }
+# Phone settings: the environment, else .env (see .env.example). Empty means browser calls.
+dotenv = {}
+if Path(".env").exists():
+    for line in Path(".env").read_text().splitlines():
+        name, separator, value = line.partition("=")
+        if separator and not name.startswith("#"):
+            dotenv[name.strip()] = value.strip().strip("\"'")
+for name in ("ApiKey", "OrgId", "WorkspaceId", "AppId", "AppVersion", "ConnectionId", "AgentNumber"):
+    setting = "DOSE_CALL_VA_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper()
+    values["Va" + name] = os.environ.get(setting, dotenv.get(setting, ""))
 with open(sys.argv[1], "w") as file:
     json.dump([f"{name}={value}" for name, value in values.items()], file)
 PY
