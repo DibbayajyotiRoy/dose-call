@@ -171,6 +171,10 @@ Resources:
                 Resource:
                   - !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/dose-call
                   - !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/dose-call/*
+              - Sid: WebIntegrations # `amplifygen3 deploy` lists them first, even when there are none
+                Effect: Allow
+                Action: amplifygen3:ListIntegrationConnections
+                Resource: !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:/integration-connections
               - Sid: WebUpload # this action has no resource type
                 Effect: Allow
                 Action: amplifygen3:CreateSourceUpload
