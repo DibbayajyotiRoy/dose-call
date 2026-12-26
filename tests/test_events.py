@@ -59,7 +59,7 @@ class FakeAppSync:
 def appsync(monkeypatch):
     fake = FakeAppSync()
 
-    async def ws_connect(url, subprotocols):
+    async def ws_connect(url, subprotocols, close_timeout):
         fake.url, fake.subprotocols = url, subprotocols
         return fake
 
