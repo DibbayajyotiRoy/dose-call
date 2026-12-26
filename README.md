@@ -10,7 +10,7 @@ Built for Sarvam's end-of-year hackathon, track *Call Family More*.
 
 [![Watch the demo, with sound](docs/images/demo-poster.jpg)](https://preview-5tqt--dose-call.amplify.app/demo.mp4)
 
-**[Watch the demo](https://preview-5tqt--dose-call.amplify.app/demo.mp4)** (4 minutes, with sound): a one-minute animated tour, then **two real phone calls in Bengali, uncut**. One is a medicine check answered by the developer; the other is to the developer's mother, shared with her consent.
+**[Watch the demo](https://preview-5tqt--dose-call.amplify.app/demo.mp4)** (under 5 minutes, with sound): a one-minute animated tour, a screen recording of the real app, then **two real phone calls in Bengali, uncut**. One is a medicine check answered by the developer; the other is to the developer's mother, shared with her consent.
 
 | Set up from a photo | The call | What the child sees |
 |---|---|---|
