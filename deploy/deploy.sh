@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Put Dose Call on AWS: the backend (deploy/template.yaml), then the web app on Amplify.
 # Safe to run again. `--build-only` just builds the Lambda zip and says where it is.
-# Optional: SARVAM_API_KEY (else ~/.sarvam/credentials), DOSE_CALL_PASSCODE.
+# The first deploy needs SARVAM_API_KEY (or ~/.sarvam/credentials). Optional: DOSE_CALL_PASSCODE,
+# DOSE_CALL_VA_* (environment or .env). On later runs, anything not supplied stays as it is.
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH" AWS_REGION=ap-south-1 AWS_DEFAULT_REGION=ap-south-1 AWS_PAGER=""
@@ -28,10 +29,11 @@ trap 'rm -rf "$BUILD"' EXIT # it will hold the secrets file
 
 command -v aws >/dev/null || { echo "Please install the AWS CLI." >&2; exit 1; }
 account=$(aws sts get-caller-identity --query Account --output text)
+[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$account"
 web_url=$(aws amplifygen3 env get "${AMPLIFY[@]}" --query Url --output text)
 web_url=${web_url%/}
 
-# Does the stack exist already? Then its passcode is kept.
+# Does the stack exist already? Then what is not supplied here is kept.
 if status=$(aws cloudformation describe-stacks --stack-name "$STACK" \
   --query 'Stacks[0].StackStatus' --output text 2>"$BUILD/error"); then
   if [[ $status == ROLLBACK_COMPLETE || $status == REVIEW_IN_PROGRESS ]]; then
@@ -45,48 +47,9 @@ else
   exit 1
 fi
 
-passcode=${DOSE_CALL_PASSCODE:-}
-if [[ -z $passcode && -n $status ]]; then
-  passcode=$(aws lambda get-function-configuration --function-name "$STACK-api" \
-    --query 'Environment.Variables.DOSE_CALL_PASSCODE' --output text)
-fi
-if [[ -z $passcode ]]; then
-  passcode=$(python3 -c 'import secrets; print(secrets.token_urlsafe(12))')
-fi
-
 # Parameters go through a private file, so no secret shows in the process list or on screen.
-PASSCODE="$passcode" WEB_URL="$web_url" python3 - "$BUILD/parameters.json" <<'PY'
-import json, os, re, sys, time
-from pathlib import Path
-
-key = os.environ.get("SARVAM_API_KEY", "").strip()
-credentials = Path.home() / ".sarvam" / "credentials"
-if not key and credentials.exists():
-    for line in credentials.read_text().splitlines():
-        name, _, value = line.partition("=")
-        if name.strip() == "api_key":
-            key = value.strip()
-if not key:
-    sys.exit("No Sarvam key: set SARVAM_API_KEY or ~/.sarvam/credentials.")
-values = {
-    "SarvamApiKey": key,
-    "Passcode": os.environ["PASSCODE"],
-    "WebOrigin": os.environ["WEB_URL"],
-    "EventsKeyExpires": int(time.time()) + 364 * 24 * 3600,
-}
-# Phone settings: the environment, else .env (see .env.example). Empty means browser calls.
-dotenv = {}
-if Path(".env").exists():
-    for line in Path(".env").read_text().splitlines():
-        name, separator, value = line.partition("=")
-        if separator and not name.startswith("#"):
-            dotenv[name.strip()] = value.strip().strip("\"'")
-for name in ("ApiKey", "OrgId", "WorkspaceId", "AppId", "AppVersion", "ConnectionId", "AgentNumber"):
-    setting = "DOSE_CALL_VA_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper()
-    values["Va" + name] = os.environ.get(setting, dotenv.get(setting, ""))
-with open(sys.argv[1], "w") as file:
-    json.dump([f"{name}={value}" for name, value in values.items()], file)
-PY
+# One that is not supplied here keeps the value the stack already has: see parameters.py.
+WEB_URL="$web_url" python3 deploy/parameters.py "$BUILD/parameters.json" "$status"
 
 echo "== Deploying the backend"
 bucket="$STACK-artifacts-$account-$AWS_REGION"
@@ -120,6 +83,15 @@ aws amplifygen3 var set VITE_EVENTS_REALTIME "$events_realtime" "${AMPLIFY[@]}"
 aws amplifygen3 var set VITE_EVENTS_KEY "$events_key" "${AMPLIFY[@]}"
 (cd "$ROOT/web" && aws amplifygen3 deploy "${AMPLIFY[@]}")
 
-encoded=$(PASSCODE="$passcode" python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["PASSCODE"], safe=""))')
+curl -fsS --retry 5 --retry-all-errors --max-time 30 "$web_url/" >/dev/null ||
+  { echo "The web app does not answer at $web_url." >&2; exit 1; }
+
 echo
+if [[ -n ${CI:-} ]]; then # CI logs of a public repository are public: no passcode, not even fetched
+  echo "Live: $web_url"
+  exit 0
+fi
+passcode=$(aws lambda get-function-configuration --function-name "$STACK-api" \
+  --query 'Environment.Variables.DOSE_CALL_PASSCODE' --output text)
+encoded=$(PASSCODE="$passcode" python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["PASSCODE"], safe=""))')
 echo "Live: $web_url/?key=$encoded"

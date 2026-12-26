@@ -1,0 +1,181 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: The role GitHub Actions assumes to run deploy/deploy.sh on an existing dose-call stack.
+
+# It can update the stack but not create it, delete it, delete its data or change IAM. A change to the
+# stack's IAM role, or a new table or AppSync API, needs one deploy.sh run from a laptop.
+# The account needs GitHub's OIDC provider once:
+#   aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com \
+#     --client-id-list sts.amazonaws.com
+
+Parameters:
+  GitHubSubject:
+    Type: String
+    # This repository signs with the immutable form, owner@id/repo@id. Check with:
+    #   gh api repos/OWNER/REPO/actions/oidc/customization/sub
+    Default: repo:DibbayajyotiRoy@125145390/dose-call@1511064918:ref:refs/heads/main
+  EventsApiId:
+    Type: String
+    Description: The stack's AppSync API id (the logical resource EventsApi, after its last slash)
+    AllowedPattern: "[a-z0-9]+"
+
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: dose-call-github-deploy
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Stack
+                Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:GetTemplateSummary
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteChangeSet
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/dose-call/*
+              - Sid: Artifacts
+                Effect: Allow
+                Action: [s3:ListBucket, s3:GetObject, s3:PutObject]
+                Resource:
+                  - !Sub arn:${AWS::Partition}:s3:::dose-call-artifacts-${AWS::AccountId}-${AWS::Region}
+                  - !Sub arn:${AWS::Partition}:s3:::dose-call-artifacts-${AWS::AccountId}-${AWS::Region}/*
+              - Sid: Functions
+                Effect: Allow
+                Action:
+                  - lambda:GetFunction
+                  - lambda:GetFunctionConfiguration
+                  - lambda:GetFunctionCodeSigningConfig
+                  - lambda:GetFunctionRecursionConfig
+                  - lambda:GetRuntimeManagementConfig
+                  - lambda:GetFunctionScalingConfig
+                  - lambda:CreateFunction
+                  - lambda:UpdateFunctionCode
+                  - lambda:UpdateFunctionConfiguration
+                  - lambda:DeleteFunction
+                  - lambda:ListTags
+                  - lambda:TagResource
+                  - lambda:UntagResource
+                  - lambda:GetPolicy
+                  - lambda:AddPermission
+                  - lambda:RemovePermission
+                  - lambda:GetFunctionUrlConfig
+                  - lambda:CreateFunctionUrlConfig
+                  - lambda:UpdateFunctionUrlConfig
+                  - lambda:DeleteFunctionUrlConfig
+                  - lambda:GetFunctionEventInvokeConfig
+                  - lambda:PutFunctionEventInvokeConfig
+                  - lambda:UpdateFunctionEventInvokeConfig
+                  - lambda:DeleteFunctionEventInvokeConfig
+                Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:dose-call-*
+              - Sid: ReadStackRole
+                Effect: Allow
+                Action: [iam:GetRole, iam:GetRolePolicy, iam:ListRolePolicies, iam:ListAttachedRolePolicies]
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/dose-call-Role-*
+              - Sid: PassStackRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/dose-call-Role-*
+                Condition:
+                  StringEquals: { "iam:PassedToService": lambda.amazonaws.com }
+              - Sid: Table
+                Effect: Allow
+                Action:
+                  - dynamodb:DescribeTable
+                  - dynamodb:DescribeTimeToLive
+                  - dynamodb:DescribeContinuousBackups
+                  - dynamodb:DescribeContributorInsights
+                  - dynamodb:DescribeKinesisStreamingDestination
+                  - dynamodb:GetResourcePolicy
+                  - dynamodb:ListTagsOfResource
+                  - dynamodb:TagResource
+                  - dynamodb:UntagResource
+                  - dynamodb:UpdateTable
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/dose-call-Table-*
+              - Sid: Events
+                Effect: Allow
+                Action:
+                  - appsync:GetApi
+                  - appsync:UpdateApi
+                  - appsync:ListTagsForResource
+                  - appsync:TagResource
+                  - appsync:UntagResource
+                  - appsync:GetChannelNamespace
+                  - appsync:CreateChannelNamespace
+                  - appsync:UpdateChannelNamespace
+                  - appsync:DeleteChannelNamespace
+                  - appsync:ListApiKeys
+                  - appsync:CreateApiKey
+                  - appsync:UpdateApiKey
+                  - appsync:DeleteApiKey
+                Resource:
+                  - !Sub arn:${AWS::Partition}:appsync:${AWS::Region}:${AWS::AccountId}:apis/${EventsApiId}
+                  - !Sub arn:${AWS::Partition}:appsync:${AWS::Region}:${AWS::AccountId}:apis/${EventsApiId}/*
+              - Sid: FindLogGroups # DescribeLogGroups cannot be narrowed to one group
+                Effect: Allow
+                Action: [logs:DescribeLogGroups, logs:DescribeIndexPolicies, logs:DescribeResourcePolicies]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:*
+              - Sid: LogGroup
+                Effect: Allow
+                Action:
+                  - logs:ListTagsForResource
+                  - logs:GetDataProtectionPolicy
+                  - logs:PutRetentionPolicy
+                  - logs:TagResource
+                  - logs:UntagResource
+                Resource:
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/dose-call
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/dose-call:*
+              - Sid: TickRule
+                Effect: Allow
+                Action:
+                  - events:DescribeRule
+                  - events:PutRule
+                  - events:DeleteRule
+                  - events:ListTargetsByRule
+                  - events:PutTargets
+                  - events:RemoveTargets
+                  - events:ListTagsForResource
+                  - events:TagResource
+                  - events:UntagResource
+                Resource: !Sub arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:rule/dose-call-*
+              - Sid: WebApp
+                Effect: Allow
+                Action:
+                  - amplifygen3:GetApp
+                  - amplifygen3:GetBranch
+                  - amplifygen3:ListEnvironments
+                  - amplifygen3:GetEnvironment
+                  - amplifygen3:ListEnvironmentVariables
+                  - amplifygen3:PutEnvironmentVariables
+                  - amplifygen3:CreateDeployment
+                  - amplifygen3:GetDeployment
+                  - amplifygen3:ListAliases
+                  - amplifygen3:GetAlias
+                Resource:
+                  - !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/dose-call
+                  - !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/dose-call/*
+              - Sid: WebUpload # this action has no resource type
+                Effect: Allow
+                Action: amplifygen3:CreateSourceUpload
+                Resource: "*"
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt DeployRole.Arn

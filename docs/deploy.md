@@ -4,9 +4,20 @@
 deploy/deploy.sh
 ```
 
-Needs `uv`, `zip`, the AWS CLI (logged in) and a Sarvam key (`SARVAM_API_KEY` or `~/.sarvam/credentials`).
-Run it again after any change. At the end it prints the live link, `…amplify.app/?key=<passcode>`.
-Anyone with that link can use the app. To choose the passcode, set `DOSE_CALL_PASSCODE`.
+Needs `uv`, `zip`, the AWS CLI (logged in) and, the first time, a Sarvam key (`SARVAM_API_KEY` or
+`~/.sarvam/credentials`). At the end it prints the live link, `…amplify.app/?key=<passcode>`.
+Anyone with that link can use the app. Settings you do not supply (key, `DOSE_CALL_PASSCODE`,
+`DOSE_CALL_VA_*`) keep their deployed values; `none` clears a `DOSE_CALL_VA_*` one.
+
+## Automatic deploy
+
+A push to `main` runs the tests and web checks (`.github/workflows/ci.yml`), then `deploy.sh` through
+the role in `deploy/github-role.yaml`. GitHub holds no app secrets. CI cannot change IAM, or create
+the table or AppSync API: run `deploy.sh` from a laptop for those.
+
+- **Why did it fail?** GitHub → Actions → the run → the red step (`gh run view --log-failed`). For a
+  stack failure read CloudFormation → `dose-call` → Events in the AWS console.
+- **Roll back:** `git revert <commit> && git push`. Faster: re-run the last good run's Deploy job.
 
 ## What it creates (stack `dose-call`)
 
@@ -19,7 +30,7 @@ Anyone with that link can use the app. To choose the passcode, set `DOSE_CALL_PA
 | AppSync Events API | audio and messages between browser and session |
 | IAM role, log group (14 days), S3 bucket | permissions, logs, the code zip |
 
-The web app stays on Amplify; the script points it at the new backend and redeploys it.
+The web app stays on Amplify; the script repoints and redeploys it.
 
 ## Cost
 
@@ -29,8 +40,8 @@ S3 cost cents. Sarvam usage is billed separately, by Sarvam.
 ## Limits
 
 - Prescription files: 4 MB (a Function URL takes 6 MB, and files grow by a third on the way).
-- Real telephone calls are not set up: the `DOSE_CALL_VA_*` settings are not passed to AWS.
-- The AppSync key lasts 364 days. Run the script again to extend it.
+- Telephone calls need all seven `DOSE_CALL_VA_*` settings ([voice-agent.md](voice-agent.md)).
+- The AppSync key lasts 364 days. Any deploy extends it.
 
 ## Delete
 
