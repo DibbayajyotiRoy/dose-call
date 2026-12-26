@@ -2,7 +2,9 @@
 
 **Photograph your parent's prescription. It calls them at each dose in their language and tells you what they said.**
 
-Built for Sarvam's end-of-year hackathon, track *Call Family More*. Work in progress.
+Built for Sarvam's end-of-year hackathon, track *Call Family More*.
+
+**Languages:** Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, English.
 
 **Live demo:** https://preview-5tqt--dose-call.amplify.app (it asks for a passcode, given in the hackathon submission).
 
@@ -29,6 +31,19 @@ flowchart LR
 On the call the agent says it is an AI, asks about the medicine by what it is for ("your blood-pressure medicine"), and handles three answers: taken, not yet (it offers to call back), or a problem such as tablets running out. It never gives medical advice; it tells the child instead.
 
 Phone calls are built for Sarvam Voice Agents. The set-up is in [docs/voice-agent.md](docs/voice-agent.md). Real calls have been placed in Bengali, with the agent replying in about half a second. The live demo rings in the browser, not on a phone.
+
+## Sarvam products used
+
+| Job | Product | In the code |
+|---|---|---|
+| Read the prescription | Document AI (Sarvam Vision) | [app/sarvam.py](app/sarvam.py) |
+| Hear the parent | Saaras v4, realtime | [app/sarvam_stream.py](app/sarvam_stream.py) |
+| Understand the answer | sarvam-105b-conversations | [app/conversation.py](app/conversation.py) |
+| Speak | Bulbul v4 Flash, streaming (v3 for Punjabi) | [app/sarvam_stream.py](app/sarvam_stream.py) |
+| English version for the child | Sarvam Translate | [app/sarvam.py](app/sarvam.py) |
+| Real phone calls | Voice Agents | [app/phone.py](app/phone.py) |
+
+Prism and three Token Factory models were tested on the same scenarios and were not more accurate or faster, so they are not used. The comparison is in [docs/evals/](docs/evals/).
 
 ## One turn of the call
 
@@ -61,7 +76,7 @@ Open <http://localhost:8000>, tap **Try a sample prescription**, and save. Open 
 
 The web app runs on AWS Amplify. Behind it: Lambda, DynamoDB and AppSync Events. One command deploys all of it: `deploy/deploy.sh`. See [docs/deploy.md](docs/deploy.md).
 
-A laptop run (above) needs none of this.
+Every push to `main` runs the tests and then deploys ([workflow](.github/workflows/ci.yml)). A laptop run (above) needs none of this.
 
 ## Measured, not guessed
 
@@ -69,7 +84,7 @@ Numbers from real runs against Sarvam's live models (details in [docs/evals/](do
 
 | | Result |
 |---|---|
-| Conversation scenarios passed (Bengali + Hindi, text) | 72 of 72 |
+| Conversation scenarios passed (Bengali + Hindi, text, 26 December) | 82 of 83 |
 | Conversation scenarios passed (Bengali + Hindi, synthetic speech) | 46 of 48 |
 | Medical advice spoken in any run | 0 |
 | Prescription fields read correctly (4 printed samples) | 15 of 15 |
@@ -78,21 +93,9 @@ Numbers from real runs against Sarvam's live models (details in [docs/evals/](do
 
 Limits: the eval speech is synthetic, so a real elderly voice in a noisy room is untested. Lines outside Hindi and Bengali have had no native-speaker review.
 
-Every call is timed step by step; open <http://localhost:8000/debug>.
+Every call is timed step by step; open <http://localhost:8000/debug>. It says what happened, where a call stopped and what to check ([guide](docs/debugging.md)).
 
 Re-run the conversation evals with `uv run python -m docs.evals.run`. They make real, paid Sarvam calls.
-
-## Sarvam models used
-
-| Job | Model |
-|---|---|
-| Read the prescription | Sarvam Vision (Document AI) |
-| Hear the parent | Saaras v4, realtime |
-| Understand the answer | sarvam-105b-conversations |
-| Speak | Bulbul v4 Flash, streaming |
-| English version for the child | Sarvam Translate |
-
-Prism and three Token Factory models were tested on the same scenarios and were not more accurate or faster, so they are not used. The comparison is in [docs/evals/](docs/evals/).
 
 ## Code map
 
