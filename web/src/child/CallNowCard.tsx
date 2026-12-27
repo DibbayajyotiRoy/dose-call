@@ -81,7 +81,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
 
   return (
     <section aria-label="Today">
-      {justSetUp && <p className="mb-2 font-semibold leading-snug">All set.</p>}
+      {justSetUp && !urgent && <p className="mb-2 font-semibold leading-snug">All set.</p>}
       <h1 aria-live="polite" className={`text-[1.625rem] font-bold leading-[1.15] text-balance wrap-break-word sm:text-4xl ${urgent ? 'text-problem' : title.length > 48 ? 'line-clamp-3' : ''}`}>
         {title}
       </h1>
@@ -119,9 +119,10 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
         </div>
       ) : (
         <>
-          <Button variant={dial ? 'secondary' : 'primary'} className={`w-full wrap-break-word ${dial ? 'mt-2' : 'mt-4 min-h-14 text-xl'}`} onClick={callNow} aria-label={dial ? undefined : `Call ${name} now`}>
+          {/* in an emergency, never let the AI's call pass for ringing them yourself */}
+          <Button variant={urgent ? 'secondary' : 'primary'} className={`w-full wrap-break-word ${dial ? 'mt-2' : urgent ? 'mt-4' : 'mt-4 min-h-14 text-xl'}`} onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
             <Phone size={22} className="shrink-0" aria-hidden />
-            {dial ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
+            {urgent ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
           </Button>
           {heard?.has_recording && (
             <Button variant="quiet" className={`min-h-11 px-0! ${dial ? 'mt-1' : 'mt-2'}`} onClick={() => onHear(heard.id)}>
