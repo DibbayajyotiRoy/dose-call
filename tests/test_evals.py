@@ -15,7 +15,9 @@ def test_the_advice_check_passes_its_own_self_test():
 def test_every_scenario_is_well_formed():
     assert len({scenario["id"] for scenario in SCENARIOS}) == len(SCENARIOS)
     for scenario in SCENARIOS:
-        assert scenario["outcome"] in ("taken", "not_yet", "problem") and scenario["lines"], scenario["id"]
+        wanted = scenario["outcome"]
+        wanted = wanted if isinstance(wanted, tuple) else (wanted,)
+        assert set(wanted) <= {"taken", "not_yet", "problem"} and scenario["lines"], scenario["id"]
 
 
 @pytest.fixture

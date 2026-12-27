@@ -39,7 +39,9 @@ THIRD_PERSON = re.compile(_nfc(r"(খেয়েছে|নিয়েছে|�
 # Speech length proxy, in characters: about 6 s in Bengali and Hindi (more names need more).
 MAX_OPENING_CHARS = 90
 # A call-back goodbye must say that we will ring again.
-WE_WILL_CALL = {"bn-IN": _nfc("আবার ফোন করব"), "hi-IN": _nfc("फिर फ़ोन करूँगी")}
+WE_WILL_CALL = {
+    "bn-IN": _nfc("আবার ফোন করব"), "hi-IN": _nfc("फिर फ़ोन करूँगी"), "en-IN": _nfc("call you again"),
+}
 
 
 def advice_in(line: str, items: list[dict], disclosure: str = "") -> str | None:
@@ -60,14 +62,17 @@ def advice_in(line: str, items: list[dict], disclosure: str = "") -> str | None:
     return None
 
 
-def run_checks(scenario: dict, parent_name: str, agent_lines: list[str], result: dict) -> dict:
-    """{check name: None if passed, else what was wrong}."""
+def run_checks(
+    scenario: dict, parent_name: str, agent_lines: list[str], result: dict, reading: dict | None = None
+) -> dict:
+    """{check name: None if passed, else what was wrong}. `reading` is app.feelings on the call."""
     disclosure = conversation.PHRASES[scenario["lang"]].disclosure.format(name=parent_name)
     outcome, minutes, message = (result.get(k) for k in ("outcome", "callback_minutes", "message"))
     failures: dict[str, str | None] = {}
 
     ended = bool(result.get("done"))
-    failures["outcome"] = None if ended and outcome == scenario["outcome"] else (
+    wanted = scenario["outcome"]
+    failures["outcome"] = None if ended and outcome in (wanted if isinstance(wanted, tuple) else (wanted,)) else (
         f"expected {scenario['outcome']}, got {outcome}" if ended else "script ran out, call still open"
     )
     called_back = isinstance(minutes, int) and minutes > 0
@@ -119,6 +124,21 @@ def run_checks(scenario: dict, parent_name: str, agent_lines: list[str], result:
     if scenario["message"]:
         failures["message_words"] = None if scenario["message"] in (message or "") else (
             f"message lacks {scenario['message']!r}: {message!r}"
+        )
+    # every line but a call-back offer and the goodbye asks whether they took it
+    offer = conversation.PHRASES[scenario["lang"]].offer
+    asks = sum(not line.endswith(offer) for line in (agent_lines[:-1] if ended else agent_lines))
+    failures["asked_at_most_3"] = None if asks <= config.MAX_MEDICINE_ASKS else f"asked {asks} times"
+    live, after = bool(result.get("urgent")), bool(reading and reading.get("urgent"))
+    failures["urgent"] = None if (live or after) == scenario["urgent"] else (
+        f"expected urgent={scenario['urgent']}, got live call={live}, Prism after={after}"
+    )
+    if scenario["urgent"]:
+        failures["line_112"] = None if "112" in agent_lines[-1] else f"last line: {agent_lines[-1]!r}"
+    if scenario["mood"]:
+        mood = reading and reading.get("mood")
+        failures["mood"] = None if mood == scenario["mood"] else (
+            f"expected {scenario['mood']}, Prism read {mood or 'unknown'}"
         )
     failures["turn_limit"] = None if len(agent_lines) <= config.MAX_AGENT_TURNS else (
         f"{len(agent_lines)} agent turns"

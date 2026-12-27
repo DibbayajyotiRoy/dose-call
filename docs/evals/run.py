@@ -12,7 +12,7 @@ import wave
 from collections import Counter
 from pathlib import Path
 
-from app import config, conversation, sarvam
+from app import config, conversation, feelings, sarvam
 from docs.evals import prism
 from docs.evals.checks import run_checks
 from docs.evals.common import PACE_SECONDS, RESULTS, install, now, percentile
@@ -63,6 +63,7 @@ class Player:
         self.watch.clear()
         prism.judged.clear()
         result: dict = {}
+        reading = None
         try:
             opening, _ = self.timed(
                 timings, "opening", conversation.opening, PARENT_NAME, lang, items
@@ -89,10 +90,13 @@ class Player:
                     timings.setdefault("turn_total", []).append(stt_ms + reply_ms + tts_ms)
                 if result["done"]:
                     break
+            if result.get("done"):  # as app.calls does once the call has ended
+                reading = feelings.read(transcript)
         except Exception as exc:  # one broken run must not stop the suite
             at = traceback.extract_tb(exc.__traceback__)[-1]
             self.watch.errors.append(f"{type(exc).__name__}: {exc} ({Path(at.filename).name}:{at.lineno})")
         run["result"] = result
+        run["reading"] = reading
         run["expected"] = {
             "outcome": scenario["outcome"], "call_back": scenario["callback"], "minutes": scenario["minutes"],
         }
@@ -103,10 +107,14 @@ class Player:
         run["errors"] = list(self.watch.errors)
         run["warnings"] = list(self.watch.warnings)
         agent_lines = [t["text"] for t in transcript if t["role"] == "agent"]
-        run["checks"] = run_checks(scenario, PARENT_NAME, agent_lines, result) if agent_lines else {}
+        run["checks"] = (
+            run_checks(scenario, PARENT_NAME, agent_lines, result, reading) if agent_lines else {}
+        )
         parent = [t for t in transcript if t["role"] == "parent"]
         if parent and any(not t["scripted"] for t in parent):
-            run["checks"]["silence_ignored"] = None if parent[-1]["scripted"] else (
+            # a call that was never answered is right to end on silence
+            answered = parent[-1]["scripted"] or scenario["outcome"] == "problem"
+            run["checks"]["silence_ignored"] = None if answered else (
                 f"call ended on silence, transcribed as {parent[-1]['text']!r}"
             )
         run["status"] = (
@@ -222,6 +230,7 @@ def failure(run: dict) -> list[str]:
             f"call ended={result.get('done', False)}, model reply usable={result.get('model_ok')}",
         ]
     opening = run["timings"].get("opening")
+    out += [f"- read after the call: {run.get('reading') or 'nothing'}"]
     out += [f"- opening took {opening[0]} ms" if opening else "- no opening"]
     out += _transcript_lines(run)
     if run.get("unsaid"):
@@ -230,9 +239,28 @@ def failure(run: dict) -> list[str]:
     return out + [f"- message to child: {result.get('message')}", ""]
 
 
+def _headline(data: dict) -> list[str]:
+    """One short table: the last run of each mode at a glance."""
+    checks = {
+        "calls that passed every check": "overall", "outcome right": "check: outcome",
+        "medicine asked at most 3 times": "check: asked_at_most_3", "urgent right": "check: urgent",
+        "112 line said": "check: line_112", "mood right, where obvious": "check: mood",
+        "no medical advice": "check: no_advice",
+    }
+    out = ["| " + " | ".join(["", *(f"{mode} ({s['meta']['date'][:10]})" for mode, s in data.items())]) + " |",
+           "|---" * (len(data) + 1) + "|"]
+    for label, key in checks.items():
+        cells = []
+        for section in data.values():
+            rate = section["summary"]["pass_rate"].get(key)
+            cells.append(f"{rate['passed']}/{rate['total']}" if rate else "not run")
+        out.append("| " + " | ".join([label, *cells]) + " |")
+    return out
+
+
 def markdown(data: dict) -> str:
     """The human summary of latest.json."""
-    out = ["# Dose Call eval results", ""]
+    out = ["# Dose Call eval results", "", *_headline(data), ""]
     for mode, section in data.items():
         meta, summary, before = section["meta"], section["summary"], section.get("previous") or {}
         out += [

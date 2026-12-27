@@ -159,9 +159,9 @@ NOTE_SILENCE_PEAK = 300         # no 16-bit sample louder than this: silence, wh
 NOTE_REFUSAL_THRESHOLD = 0.5    # sarvam-prism's "yes" at or above this refuses the note
 
 # app/feelings.py, chosen on the dev half of docs/evals/feelings.py
-FEELING_MIN_CONFIDENCE = 0.5    # a mood or intent less likely than this is stored as unknown
-URGENT_YES = 0.5                # sarvam-prism's "yes" at or above this is urgent
-URGENT_NO = 0.2                 # at or below this is not urgent; in between is unknown
+FEELING_MIN_CONFIDENCE = 0.6    # a mood or intent less likely than this is stored as unknown
+URGENT_YES = 0.3                # sarvam-prism's "yes" at or above this is urgent
+URGENT_NO = 0.1                 # at or below this is not urgent; in between is unknown (set by hand)
 
 METRICS_EVENTS = 500            # /api/metrics summarises this many recent events
 METRICS_CALLS = 20

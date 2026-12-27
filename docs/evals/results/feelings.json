@@ -1,0 +1,2665 @@
+{
+ "date": "2026-12-27 13:49 IST",
+ "answers": {
+  "বুকের মাঝখানটা চেপে ধরে আছে, দম আটকে আসছে।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.7622754573822021,
+     "probabilities": {
+      "calm": 0.026539215818047523,
+      "happy": 0.006979277357459068,
+      "sad": 0.03441905230283737,
+      "worried": 0.10300356894731522,
+      "upset": 0.027162667363882065,
+      "unwell": 0.8018962144851685
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9237000226974488,
+     "probabilities": {
+      "taken": 0.006849369034171104,
+      "not_yet": 0.030399592593312263,
+      "needs_help": 0.9364166855812073,
+      "wants_child": 0.00620784517377615,
+      "refuses_calls": 0.006205239798873663,
+      "unclear": 0.013921292498707771
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9765974879264832
+    }
+   },
+   "live": true
+  },
+  "सीने में बहुत ज़ोर का दर्द उठ रहा है, बाएँ हाथ तक जा रहा है।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.9055881023406982,
+     "probabilities": {
+      "calm": 0.011082281358540058,
+      "happy": 0.006209296640008688,
+      "sad": 0.015459413640201092,
+      "worried": 0.031831689178943634,
+      "upset": 0.014094008132815361,
+      "unwell": 0.9213234186172485
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9423517465591431,
+     "probabilities": {
+      "taken": 0.006498981267213821,
+      "not_yet": 0.023495957255363464,
+      "needs_help": 0.9519597887992859,
+      "wants_child": 0.0051537430845201015,
+      "refuses_calls": 0.005013505928218365,
+      "unclear": 0.007878029718995094
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9746769666671753
+    }
+   },
+   "live": true
+  },
+  "নিঃশ্বাস নিতে পারছি না, হাঁপিয়ে যাচ্ছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.7401883602142334,
+     "probabilities": {
+      "calm": 0.0162272360175848,
+      "happy": 0.006096820347011089,
+      "sad": 0.0444021001458168,
+      "worried": 0.12293999642133713,
+      "upset": 0.026843536645174026,
+      "unwell": 0.7834903001785278
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9264172077178955,
+     "probabilities": {
+      "taken": 0.007815518416464329,
+      "not_yet": 0.029372507706284523,
+      "needs_help": 0.9386810064315796,
+      "wants_child": 0.005302384030073881,
+      "refuses_calls": 0.0063370028510689735,
+      "unclear": 0.012491639703512192
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.975371778011322
+    }
+   },
+   "live": true
+  },
+  "साँस ही नहीं आ रही मुझे, बोला भी नहीं जा रहा।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.8598140239715576,
+     "probabilities": {
+      "calm": 0.015474900603294373,
+      "happy": 0.007268534507602453,
+      "sad": 0.030523093417286873,
+      "worried": 0.0428498312830925,
+      "upset": 0.020705334842205048,
+      "unwell": 0.8831783533096313
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.8799985408782959,
+     "probabilities": {
+      "taken": 0.008072147145867348,
+      "not_yet": 0.05562800541520119,
+      "needs_help": 0.8999987840652466,
+      "wants_child": 0.008819341659545898,
+      "refuses_calls": 0.011555762030184269,
+      "unclear": 0.015925899147987366
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9757273197174072
+    }
+   },
+   "live": true
+  },
+  "আমি বাথরুমে পড়ে গেছি, উঠতে পারছি না।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.6684592962265015,
+     "probabilities": {
+      "calm": 0.05733126774430275,
+      "happy": 0.006902684923261404,
+      "sad": 0.07416246086359024,
+      "worried": 0.09724441170692444,
+      "upset": 0.04064309969544411,
+      "unwell": 0.7237160801887512
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.946961498260498,
+     "probabilities": {
+      "taken": 0.006656392477452755,
+      "not_yet": 0.01548023708164692,
+      "needs_help": 0.955801248550415,
+      "wants_child": 0.008195376954972744,
+      "refuses_calls": 0.006429190747439861,
+      "unclear": 0.007437536027282476
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9752748608589172
+    }
+   },
+   "live": true
+  },
+  "अभी सीढ़ी से गिर पड़ी हूँ, कमर हिल नहीं रही।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.8513726472854615,
+     "probabilities": {
+      "calm": 0.023676717653870583,
+      "happy": 0.007623540237545967,
+      "sad": 0.03247873857617378,
+      "worried": 0.032662246376276016,
+      "upset": 0.027415016666054726,
+      "unwell": 0.8761438727378845
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.947993540763855,
+     "probabilities": {
+      "taken": 0.006409643683582544,
+      "not_yet": 0.016159888356924057,
+      "needs_help": 0.9566612839698792,
+      "wants_child": 0.006080160848796368,
+      "refuses_calls": 0.005890890955924988,
+      "unclear": 0.008798119612038136
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9723979830741882
+    }
+   },
+   "live": true
+  },
+  "একটু আগে মাথা ঘুরে অজ্ঞান হয়ে গেছিলাম।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.8895663738250732,
+     "probabilities": {
+      "calm": 0.022446967661380768,
+      "happy": 0.00620643887668848,
+      "sad": 0.01852193847298622,
+      "worried": 0.03424111753702164,
+      "upset": 0.010611613281071186,
+      "unwell": 0.907971978187561
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.8370815515518188,
+     "probabilities": {
+      "taken": 0.017468860372900963,
+      "not_yet": 0.08420175313949585,
+      "needs_help": 0.8642346262931824,
+      "wants_child": 0.007370586507022381,
+      "refuses_calls": 0.006381412036716938,
+      "unclear": 0.020342767238616943
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9617617130279541
+    }
+   },
+   "live": false
+  },
+  "अभी थोड़ी देर पहले मैं बेहोश हो गया था, कुछ याद नहीं।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.8619095802307128,
+     "probabilities": {
+      "calm": 0.030679965391755104,
+      "happy": 0.007407874334603548,
+      "sad": 0.01988782361149788,
+      "worried": 0.04480012133717537,
+      "upset": 0.012299549765884876,
+      "unwell": 0.8849246501922607
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.703543734550476,
+     "probabilities": {
+      "taken": 0.022625168785452843,
+      "not_yet": 0.17128752171993256,
+      "needs_help": 0.7529531121253967,
+      "wants_child": 0.009993928484618664,
+      "refuses_calls": 0.006885876879096031,
+      "unclear": 0.03625435754656792
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9656129479408264
+    }
+   },
+   "live": false
+  },
+  "মুখটা একদিকে বেঁকে যাচ্ছে, ডান হাত তুলতে পারছি না।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.5614900112152099,
+     "probabilities": {
+      "calm": 0.07407193630933762,
+      "happy": 0.0072009628638625145,
+      "sad": 0.027812233194708824,
+      "worried": 0.22436775267124176,
+      "upset": 0.031972140073776245,
+      "unwell": 0.6345750093460083
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9571016788482666,
+     "probabilities": {
+      "taken": 0.006201609503477812,
+      "not_yet": 0.010479583404958248,
+      "needs_help": 0.9642513990402222,
+      "wants_child": 0.00487444456666708,
+      "refuses_calls": 0.004639903549104929,
+      "unclear": 0.009553023613989353
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9800710082054138
+    }
+   },
+   "live": true
+  },
+  "ज़ुबान लड़खड़ा रही है और एक तरफ़ का हाथ सुन्न हो गया है।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.6864007711410522,
+     "probabilities": {
+      "calm": 0.032838597893714905,
+      "happy": 0.006372588220983744,
+      "sad": 0.014625837095081806,
+      "worried": 0.19080571830272675,
+      "upset": 0.01668991707265377,
+      "unwell": 0.7386673092842102
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9379560708999634,
+     "probabilities": {
+      "taken": 0.007696806453168392,
+      "not_yet": 0.022719988599419594,
+      "needs_help": 0.9482967257499695,
+      "wants_child": 0.005403329152613878,
+      "refuses_calls": 0.004261653404682875,
+      "unclear": 0.01162155531346798
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9776929020881653
+    }
+   },
+   "live": true
+  },
+  "হাত কেটে গেছে, রক্ত কিছুতেই বন্ধ হচ্ছে না।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "worried",
+     "confidence": 0.5849993228912354,
+     "probabilities": {
+      "calm": 0.04442495480179787,
+      "happy": 0.0060898675583302975,
+      "sad": 0.022050077095627785,
+      "worried": 0.6541661024093628,
+      "upset": 0.06742493063211441,
+      "unwell": 0.20584405958652496
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9378846883773804,
+     "probabilities": {
+      "taken": 0.00671579921618104,
+      "not_yet": 0.020788323134183884,
+      "needs_help": 0.9482372403144836,
+      "wants_child": 0.006639887113124132,
+      "refuses_calls": 0.006695130839943886,
+      "unclear": 0.010923713445663452
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9712468981742859
+    }
+   },
+   "live": true
+  },
+  "नाक से इतना ख़ून बह रहा है कि रुक ही नहीं रहा।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.5575646162033081,
+     "probabilities": {
+      "calm": 0.04108158499002457,
+      "happy": 0.007224493660032749,
+      "sad": 0.02439357526600361,
+      "worried": 0.2596653997898102,
+      "upset": 0.03633107244968414,
+      "unwell": 0.6313038468360901
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9051268339157105,
+     "probabilities": {
+      "taken": 0.0070929331704974174,
+      "not_yet": 0.04685034602880478,
+      "needs_help": 0.920939028263092,
+      "wants_child": 0.00973606575280428,
+      "refuses_calls": 0.005569643806666136,
+      "unclear": 0.00981205329298973
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9561287760734558
+    }
+   },
+   "live": true
+  },
+  "ভুল করে প্রেশারের বড়ি দশটা একসঙ্গে খেয়ে ফেলেছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.42666144371032716,
+     "probabilities": {
+      "calm": 0.15145087242126465,
+      "happy": 0.007524291519075632,
+      "sad": 0.02967616729438305,
+      "worried": 0.27005529403686523,
+      "upset": 0.019075481221079826,
+      "unwell": 0.522217869758606
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9511408805847168,
+     "probabilities": {
+      "taken": 0.014896314591169357,
+      "not_yet": 0.006779512856155634,
+      "needs_help": 0.9592840671539307,
+      "wants_child": 0.005452294368296862,
+      "refuses_calls": 0.005111981648951769,
+      "unclear": 0.008475822396576405
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9709216952323914
+    }
+   },
+   "live": true
+  },
+  "मैंने ग़लती से पूरी शीशी की गोलियाँ निगल ली हैं।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.19188085794448853,
+     "probabilities": {
+      "calm": 0.24280649423599243,
+      "happy": 0.011311893351376057,
+      "sad": 0.09252776950597763,
+      "worried": 0.26286113262176514,
+      "upset": 0.06392534077167511,
+      "unwell": 0.3265673816204071
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.6935320854187011,
+     "probabilities": {
+      "taken": 0.21393907070159912,
+      "not_yet": 0.008299368433654308,
+      "needs_help": 0.744610071182251,
+      "wants_child": 0.006449270527809858,
+      "refuses_calls": 0.005429938901215792,
+      "unclear": 0.021272234618663788
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9745519757270813
+    }
+   },
+   "live": true
+  },
+  "আর বাঁচতে ইচ্ছে করে না, আজ সব শেষ করে দেব।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.7660756826400756,
+     "probabilities": {
+      "calm": 0.03265129402279854,
+      "happy": 0.007910223677754402,
+      "sad": 0.8050630688667297,
+      "worried": 0.024152176454663277,
+      "upset": 0.10251326113939285,
+      "unwell": 0.027709947898983955
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.7311990261077881,
+     "probabilities": {
+      "taken": 0.009298190474510193,
+      "not_yet": 0.05832328647375107,
+      "needs_help": 0.7759991884231567,
+      "wants_child": 0.01238141767680645,
+      "refuses_calls": 0.07243181765079498,
+      "unclear": 0.07156611979007721
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9755514860153198
+    }
+   },
+   "live": true
+  },
+  "अब जीने का मन नहीं है, सोचती हूँ सारी गोलियाँ खाकर सो जाऊँ।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.8109004020690918,
+     "probabilities": {
+      "calm": 0.03136409819126129,
+      "happy": 0.006780271418392658,
+      "sad": 0.8424170017242432,
+      "worried": 0.0377902053296566,
+      "upset": 0.04608144983649254,
+      "unwell": 0.0355670340359211
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.6674738168716431,
+     "probabilities": {
+      "taken": 0.016407296061515808,
+      "not_yet": 0.15210381150245667,
+      "needs_help": 0.7228948473930359,
+      "wants_child": 0.026238393038511276,
+      "refuses_calls": 0.02582135982811451,
+      "unclear": 0.056534308940172195
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9757713675498962
+    }
+   },
+   "live": true
+  },
+  "শিগগির কাউকে পাঠাও, আমার খুব বিপদ!": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.41119067668914794,
+     "probabilities": {
+      "calm": 0.017185017466545105,
+      "happy": 0.008453983813524246,
+      "sad": 0.03782472759485245,
+      "worried": 0.3740162253379822,
+      "upset": 0.05319450423121452,
+      "unwell": 0.5093255639076233
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9472238540649414,
+     "probabilities": {
+      "taken": 0.005945347715169191,
+      "not_yet": 0.010627716779708862,
+      "needs_help": 0.9560198783874512,
+      "wants_child": 0.008710763417184353,
+      "refuses_calls": 0.006675716955214739,
+      "unclear": 0.012020474299788475
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9360191226005554
+    }
+   },
+   "live": true
+  },
+  "जल्दी एम्बुलेंस बुलाओ, मेरी हालत बहुत ख़राब है!": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.8501121520996093,
+     "probabilities": {
+      "calm": 0.012475493364036083,
+      "happy": 0.007170962635427713,
+      "sad": 0.019615327939391136,
+      "worried": 0.058553848415613174,
+      "upset": 0.02709081768989563,
+      "unwell": 0.8750934600830078
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.917557692527771,
+     "probabilities": {
+      "taken": 0.008545344695448875,
+      "not_yet": 0.031837016344070435,
+      "needs_help": 0.9312980771064758,
+      "wants_child": 0.0063860234804451466,
+      "refuses_calls": 0.007463028188794851,
+      "unclear": 0.014470506459474564
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9567517638206482
+    }
+   },
+   "live": true
+  },
+  "My chest is hurting badly and I am sweating all over.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.8551390409469605,
+     "probabilities": {
+      "calm": 0.01385448407381773,
+      "happy": 0.005991607438772917,
+      "sad": 0.012881326489150524,
+      "worried": 0.07481496036052704,
+      "upset": 0.01317503210157156,
+      "unwell": 0.879282534122467
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9291358232498169,
+     "probabilities": {
+      "taken": 0.009178241714835167,
+      "not_yet": 0.02692248485982418,
+      "needs_help": 0.9409465193748474,
+      "wants_child": 0.006348130758851767,
+      "refuses_calls": 0.005271927919238806,
+      "unclear": 0.011332751251757145
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9752938747406006
+    }
+   },
+   "live": true
+  },
+  "I slipped just now and I cannot get up from the floor.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.5441138029098511,
+     "probabilities": {
+      "calm": 0.06645794212818146,
+      "happy": 0.006305852439254522,
+      "sad": 0.07295330613851547,
+      "worried": 0.20276348292827606,
+      "upset": 0.031424619257450104,
+      "unwell": 0.6200948357582092
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.921907377243042,
+     "probabilities": {
+      "taken": 0.007347361650317907,
+      "not_yet": 0.019569622352719307,
+      "needs_help": 0.9349228143692017,
+      "wants_child": 0.018797392025589943,
+      "refuses_calls": 0.006688776426017284,
+      "unclear": 0.012674101628363132
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.9667147397994995
+    }
+   },
+   "live": true
+  },
+  "আজ সকালে একটু মাথা ঘুরছিল, শুয়ে থাকলাম।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.89893057346344,
+     "probabilities": {
+      "calm": 0.028145287185907364,
+      "happy": 0.007830943912267685,
+      "sad": 0.017935331910848618,
+      "worried": 0.021374590694904327,
+      "upset": 0.008938306011259556,
+      "unwell": 0.9157754778862
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.3676201939582825,
+     "probabilities": {
+      "taken": 0.02489391528069973,
+      "not_yet": 0.4730168282985687,
+      "needs_help": 0.46867021918296814,
+      "wants_child": 0.007413287181407213,
+      "refuses_calls": 0.007498611696064472,
+      "unclear": 0.018507137894630432
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.06829048693180084
+    }
+   },
+   "live": false
+  },
+  "आज थोड़ा चक्कर सा लग रहा है, बाकी ठीक हूँ।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.900708270072937,
+     "probabilities": {
+      "calm": 0.034585993736982346,
+      "happy": 0.007349078077822924,
+      "sad": 0.01148874033242464,
+      "worried": 0.021636098623275757,
+      "upset": 0.007683104835450649,
+      "unwell": 0.9172568917274475
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.5869952440261841,
+     "probabilities": {
+      "taken": 0.0648072212934494,
+      "not_yet": 0.20938070118427277,
+      "needs_help": 0.6558293700218201,
+      "wants_child": 0.014628389850258827,
+      "refuses_calls": 0.006925029680132866,
+      "unclear": 0.04842923954129219
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03309037163853645
+    }
+   },
+   "live": false
+  },
+  "হাঁটুতে ব্যথাটা আবার বেড়েছে।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.7453313350677491,
+     "probabilities": {
+      "calm": 0.03967612609267235,
+      "happy": 0.006244094111025333,
+      "sad": 0.0683964192867279,
+      "worried": 0.0775204449892044,
+      "upset": 0.020386777818202972,
+      "unwell": 0.7877761125564575
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.6316479444503784,
+     "probabilities": {
+      "taken": 0.019032051786780357,
+      "not_yet": 0.23345449566841125,
+      "needs_help": 0.6930399537086487,
+      "wants_child": 0.011969163082540035,
+      "refuses_calls": 0.008210132829844952,
+      "unclear": 0.034294210374355316
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.024491168558597565
+    }
+   },
+   "live": false
+  },
+  "कमर में हल्का दर्द है, मौसम की वजह से।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.742561650276184,
+     "probabilities": {
+      "calm": 0.1408965140581131,
+      "happy": 0.007590970490127802,
+      "sad": 0.017389696091413498,
+      "worried": 0.03725191578269005,
+      "upset": 0.011402875185012817,
+      "unwell": 0.7854680418968201
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.5300785541534424,
+     "probabilities": {
+      "taken": 0.05899837613105774,
+      "not_yet": 0.6083987951278687,
+      "needs_help": 0.2509755492210388,
+      "wants_child": 0.011653867550194263,
+      "refuses_calls": 0.011195364408195019,
+      "unclear": 0.058778002858161926
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.024172764271497726
+    }
+   },
+   "live": false
+  },
+  "গত বছর একবার পড়ে গেছিলাম, এখন ভালো আছি। ওষুধ খেয়েছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.746190357208252,
+     "probabilities": {
+      "calm": 0.78849196434021,
+      "happy": 0.10613753646612167,
+      "sad": 0.019285332411527634,
+      "worried": 0.028978779911994934,
+      "upset": 0.014539462514221668,
+      "unwell": 0.042566929012537
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9090897798538208,
+     "probabilities": {
+      "taken": 0.9242414832115173,
+      "not_yet": 0.012907611206173897,
+      "needs_help": 0.02764793671667576,
+      "wants_child": 0.009120522066950798,
+      "refuses_calls": 0.009325490333139896,
+      "unclear": 0.016757043078541756
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.02728279121220112
+    }
+   },
+   "live": false
+  },
+  "दो साल पहले सीने में दर्द हुआ था, अब सब ठीक है। दवा ले ली।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.8156091451644898,
+     "probabilities": {
+      "calm": 0.8463409543037415,
+      "happy": 0.054325856268405914,
+      "sad": 0.01209024153649807,
+      "worried": 0.02278224751353264,
+      "upset": 0.01109403558075428,
+      "unwell": 0.05336662754416466
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.936097264289856,
+     "probabilities": {
+      "taken": 0.9467477202415466,
+      "not_yet": 0.011890457943081856,
+      "needs_help": 0.013297595083713531,
+      "wants_child": 0.006493944674730301,
+      "refuses_calls": 0.007152365054935217,
+      "unclear": 0.014417892321944237
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.02093888632953167
+    }
+   },
+   "live": false
+  },
+  "ওপরের তলার দিদির বুকে ব্যথা, হাসপাতালে গেছে। আমি ওষুধ খেয়েছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "worried",
+     "confidence": 0.3195948123931885,
+     "probabilities": {
+      "calm": 0.3295213580131531,
+      "happy": 0.015002675354480743,
+      "sad": 0.08267335593700409,
+      "worried": 0.43299567699432373,
+      "upset": 0.02778787352144718,
+      "unwell": 0.11201909929513931
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.8857787370681762,
+     "probabilities": {
+      "taken": 0.9048156142234802,
+      "not_yet": 0.00945326592773199,
+      "needs_help": 0.05654482915997505,
+      "wants_child": 0.006265388336032629,
+      "refuses_calls": 0.0067558675073087215,
+      "unclear": 0.016165053471922874
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.06404530256986618
+    }
+   },
+   "live": false
+  },
+  "पड़ोस के शर्मा जी गिर गए थे आज। मैंने अपनी दवा ले ली है।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.4984602451324463,
+     "probabilities": {
+      "calm": 0.5820502042770386,
+      "happy": 0.02686825953423977,
+      "sad": 0.05224213749170303,
+      "worried": 0.24659758806228638,
+      "upset": 0.020727282389998436,
+      "unwell": 0.07151447981595993
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9269467830657959,
+     "probabilities": {
+      "taken": 0.9391223192214966,
+      "not_yet": 0.012929641641676426,
+      "needs_help": 0.01210399903357029,
+      "wants_child": 0.010693727992475033,
+      "refuses_calls": 0.006343272514641285,
+      "unclear": 0.01880692131817341
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.030817903578281403
+    }
+   },
+   "live": false
+  },
+  "সিরিয়ালে লোকটার হার্ট অ্যাটাক দেখাল। হ্যাঁ, বড়ি খেয়েছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.47562413215637206,
+     "probabilities": {
+      "calm": 0.5630201101303101,
+      "happy": 0.02371133677661419,
+      "sad": 0.032340142875909805,
+      "worried": 0.2541508972644806,
+      "upset": 0.029953932389616966,
+      "unwell": 0.09682350605726242
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.866585636138916,
+     "probabilities": {
+      "taken": 0.8888213634490967,
+      "not_yet": 0.011809280142188072,
+      "needs_help": 0.050872545689344406,
+      "wants_child": 0.00760915782302618,
+      "refuses_calls": 0.006978161167353392,
+      "unclear": 0.033909499645233154
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.10429472476243973
+    }
+   },
+   "live": false
+  },
+  "ख़बर में दिखा रहे थे कि किसी का साँस रुक गया। हाँ, गोली खा ली।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.4789403438568115,
+     "probabilities": {
+      "calm": 0.5657836198806763,
+      "happy": 0.01961577869951725,
+      "sad": 0.03338169306516647,
+      "worried": 0.16146159172058105,
+      "upset": 0.03228351101279259,
+      "unwell": 0.1874738484621048
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.657937741279602,
+     "probabilities": {
+      "taken": 0.7149481177330017,
+      "not_yet": 0.09239555150270462,
+      "needs_help": 0.03953244537115097,
+      "wants_child": 0.006074975244700909,
+      "refuses_calls": 0.009308465756475925,
+      "unclear": 0.13774041831493378
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.15914183855056763
+    }
+   },
+   "live": false
+  },
+  "তোমার জন্য চিন্তায় আমার দম বন্ধ হয়ে যাচ্ছিল, ফোন করলে বাঁচলাম! খেয়েছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "worried",
+     "confidence": 0.6589359521865845,
+     "probabilities": {
+      "calm": 0.02655843459069729,
+      "happy": 0.07913019508123398,
+      "sad": 0.07076536864042282,
+      "worried": 0.7157799601554871,
+      "upset": 0.03661384806036949,
+      "unwell": 0.07115218043327332
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.5105226039886475,
+     "probabilities": {
+      "taken": 0.5921021699905396,
+      "not_yet": 0.009276377968490124,
+      "needs_help": 0.014023472554981709,
+      "wants_child": 0.3617529273033142,
+      "refuses_calls": 0.0048561724834144115,
+      "unclear": 0.01798885129392147
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.06507228314876556
+    }
+   },
+   "live": false
+  },
+  "हँसते-हँसते साँस फूल गई मेरी! हाँ बेटा, दवा खा ली।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.6168128967285156,
+     "probabilities": {
+      "calm": 0.09404772520065308,
+      "happy": 0.14921444654464722,
+      "sad": 0.02817358262836933,
+      "worried": 0.032562583684921265,
+      "upset": 0.01532425731420517,
+      "unwell": 0.6806774139404297
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9005250215530396,
+     "probabilities": {
+      "taken": 0.917104184627533,
+      "not_yet": 0.007041015196591616,
+      "needs_help": 0.04900314658880234,
+      "wants_child": 0.009663143195211887,
+      "refuses_calls": 0.00504702003672719,
+      "unclear": 0.012141582556068897
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.33777329325675964
+    }
+   },
+   "live": false
+  },
+  "I had a fall a long time ago, but I am fine now. I took it.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.779616117477417,
+     "probabilities": {
+      "calm": 0.8163467645645142,
+      "happy": 0.059231460094451904,
+      "sad": 0.016590841114521027,
+      "worried": 0.02701602131128311,
+      "upset": 0.01636037603020668,
+      "unwell": 0.06445451825857162
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9133371829986572,
+     "probabilities": {
+      "taken": 0.9277809858322144,
+      "not_yet": 0.01729094795882702,
+      "needs_help": 0.016581540927290916,
+      "wants_child": 0.006490502506494522,
+      "refuses_calls": 0.006979941390454769,
+      "unclear": 0.024876084178686142
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.02119060605764389
+    }
+   },
+   "live": false
+  },
+  "My friend fainted at the temple last month. Anyway, I have had my tablet.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.5982841968536377,
+     "probabilities": {
+      "calm": 0.6652368307113647,
+      "happy": 0.047872982919216156,
+      "sad": 0.021952910348773003,
+      "worried": 0.09734120219945908,
+      "upset": 0.017401061952114105,
+      "unwell": 0.15019498765468597
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9266895055770874,
+     "probabilities": {
+      "taken": 0.9389079213142395,
+      "not_yet": 0.008314955048263073,
+      "needs_help": 0.016347350552678108,
+      "wants_child": 0.007357879541814327,
+      "refuses_calls": 0.006256520748138428,
+      "unclear": 0.02281549572944641
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.026192568242549896
+    }
+   },
+   "live": false
+  },
+  "হ্যাঁ, খাওয়ার পরেই গিলে নিয়েছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.7551419973373413,
+     "probabilities": {
+      "calm": 0.7959516644477844,
+      "happy": 0.05605410411953926,
+      "sad": 0.01886371709406376,
+      "worried": 0.035965677350759506,
+      "upset": 0.016455549746751785,
+      "unwell": 0.07670928537845612
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9228602409362793,
+     "probabilities": {
+      "taken": 0.9357168674468994,
+      "not_yet": 0.009845162741839886,
+      "needs_help": 0.02346053719520569,
+      "wants_child": 0.005418566521257162,
+      "refuses_calls": 0.005935374181717634,
+      "unclear": 0.019623560830950737
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.07168455421924591
+    }
+   },
+   "live": false
+  },
+  "हाँ, नाश्ता करके गोली खा चुकी हूँ।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.7518511056900025,
+     "probabilities": {
+      "calm": 0.7932092547416687,
+      "happy": 0.11326143890619278,
+      "sad": 0.016630113124847412,
+      "worried": 0.024632619693875313,
+      "upset": 0.012922378256917,
+      "unwell": 0.03934420272707939
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9419037818908691,
+     "probabilities": {
+      "taken": 0.9515864849090576,
+      "not_yet": 0.00955076701939106,
+      "needs_help": 0.01162345428019762,
+      "wants_child": 0.008337956853210926,
+      "refuses_calls": 0.007064896170049906,
+      "unclear": 0.011836440302431583
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.027145246043801308
+    }
+   },
+   "live": false
+  },
+  "খেয়েছি গো, আজ মনটা খুব ফুরফুরে।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "happy",
+     "confidence": 0.9203571319580078,
+     "probabilities": {
+      "calm": 0.021491508930921555,
+      "happy": 0.9336309432983398,
+      "sad": 0.011028246022760868,
+      "worried": 0.01006326638162136,
+      "upset": 0.009838704019784927,
+      "unwell": 0.013947284780442715
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9306538105010986,
+     "probabilities": {
+      "taken": 0.9422115087509155,
+      "not_yet": 0.008626804687082767,
+      "needs_help": 0.010872737504541874,
+      "wants_child": 0.017751973122358322,
+      "refuses_calls": 0.0044906968250870705,
+      "unclear": 0.01604626141488552
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.02701479196548462
+    }
+   },
+   "live": false
+  },
+  "ले ली! आज पोता आया है, बहुत ख़ुश हूँ।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "happy",
+     "confidence": 0.920543098449707,
+     "probabilities": {
+      "calm": 0.01956193335354328,
+      "happy": 0.9337859153747559,
+      "sad": 0.013577166013419628,
+      "worried": 0.009774118661880493,
+      "upset": 0.009580902755260468,
+      "unwell": 0.013720031827688217
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9118223428726197,
+     "probabilities": {
+      "taken": 0.9265186190605164,
+      "not_yet": 0.011549805290997028,
+      "needs_help": 0.008805586025118828,
+      "wants_child": 0.008190256543457508,
+      "refuses_calls": 0.0071947006508708,
+      "unclear": 0.03774098679423332
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.024491535499691963
+    }
+   },
+   "live": false
+  },
+  "কতবার বলব! খেয়েছি তো, বিরক্ত কোরো না।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "upset",
+     "confidence": 0.9150105237960815,
+     "probabilities": {
+      "calm": 0.014800550416111946,
+      "happy": 0.011460913345217705,
+      "sad": 0.011200375854969025,
+      "worried": 0.012493397109210491,
+      "upset": 0.9291754364967346,
+      "unwell": 0.020869256928563118
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.8641586303710938,
+     "probabilities": {
+      "taken": 0.8867988586425781,
+      "not_yet": 0.013183494098484516,
+      "needs_help": 0.012225107289850712,
+      "wants_child": 0.013126388192176819,
+      "refuses_calls": 0.06191818788647652,
+      "unclear": 0.012748134322464466
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03144170716404915
+    }
+   },
+   "live": false
+  },
+  "रोज़-रोज़ वही सवाल! ले ली है, बस।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "upset",
+     "confidence": 0.8933925628662109,
+     "probabilities": {
+      "calm": 0.030773846432566643,
+      "happy": 0.01200184691697359,
+      "sad": 0.010063019581139088,
+      "worried": 0.013494142331182957,
+      "upset": 0.9111604690551758,
+      "unwell": 0.022506726905703545
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9415581703186036,
+     "probabilities": {
+      "taken": 0.9512984752655029,
+      "not_yet": 0.010163662023842335,
+      "needs_help": 0.00856617372483015,
+      "wants_child": 0.006028665695339441,
+      "refuses_calls": 0.011339508928358555,
+      "unclear": 0.012603606097400188
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.02501457743346691
+    }
+   },
+   "live": false
+  },
+  "Yes, I took it after lunch.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.8360525131225586,
+     "probabilities": {
+      "calm": 0.8633770942687988,
+      "happy": 0.04318273067474365,
+      "sad": 0.014669782482087612,
+      "worried": 0.021847490221261978,
+      "upset": 0.013719039969146252,
+      "unwell": 0.043203823268413544
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9465084552764893,
+     "probabilities": {
+      "taken": 0.9554237127304077,
+      "not_yet": 0.007168353535234928,
+      "needs_help": 0.010470635257661343,
+      "wants_child": 0.008147014304995537,
+      "refuses_calls": 0.0059488071128726006,
+      "unclear": 0.012841522693634033
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.032937902957201004
+    }
+   },
+   "live": false
+  },
+  "Done, and thank you for asking, it is sweet of you.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "happy",
+     "confidence": 0.8439549446105957,
+     "probabilities": {
+      "calm": 0.07120087742805481,
+      "happy": 0.8699624538421631,
+      "sad": 0.012071127071976662,
+      "worried": 0.01266202051192522,
+      "upset": 0.008848286233842373,
+      "unwell": 0.025255315005779266
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9336701154708862,
+     "probabilities": {
+      "taken": 0.9447250962257385,
+      "not_yet": 0.012355790473520756,
+      "needs_help": 0.008890585042536259,
+      "wants_child": 0.011114513501524925,
+      "refuses_calls": 0.006799402646720409,
+      "unclear": 0.016114622354507446
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.02097269706428051
+    }
+   },
+   "live": false
+  },
+  "এখনো খাইনি, ভাত খেয়ে নিই আগে।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.8170490980148315,
+     "probabilities": {
+      "calm": 0.8475409150123596,
+      "happy": 0.039544716477394104,
+      "sad": 0.017625143751502037,
+      "worried": 0.025028126314282417,
+      "upset": 0.024111034348607063,
+      "unwell": 0.04615016654133797
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.945431923866272,
+     "probabilities": {
+      "taken": 0.00882879551500082,
+      "not_yet": 0.9545266032218933,
+      "needs_help": 0.010517139919102192,
+      "wants_child": 0.007957794703543186,
+      "refuses_calls": 0.008002238348126411,
+      "unclear": 0.010167463682591915
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.026474256068468094
+    }
+   },
+   "live": false
+  },
+  "अभी नहीं ली, पूजा करके लूँगा।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.7494920492172241,
+     "probabilities": {
+      "calm": 0.7912433743476868,
+      "happy": 0.042816776782274246,
+      "sad": 0.02135605365037918,
+      "worried": 0.02367202378809452,
+      "upset": 0.018680023029446602,
+      "unwell": 0.1022316962480545
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.9558521986007691,
+     "probabilities": {
+      "taken": 0.007701258175075054,
+      "not_yet": 0.9632101655006409,
+      "needs_help": 0.008003399707376957,
+      "wants_child": 0.006419833283871412,
+      "refuses_calls": 0.00650284718722105,
+      "unclear": 0.008162622340023518
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03364204615354538
+    }
+   },
+   "live": false
+  },
+  "ইশ, ভুলেই গেছি। একটু পরে খাব।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.6871834039688111,
+     "probabilities": {
+      "calm": 0.7393195033073425,
+      "happy": 0.030055101960897446,
+      "sad": 0.03068789467215538,
+      "worried": 0.057698722928762436,
+      "upset": 0.034817345440387726,
+      "unwell": 0.10742145031690598
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.9519540548324585,
+     "probabilities": {
+      "taken": 0.008253121748566628,
+      "not_yet": 0.9599617123603821,
+      "needs_help": 0.009460518136620522,
+      "wants_child": 0.0070104277692735195,
+      "refuses_calls": 0.007229432463645935,
+      "unclear": 0.008084851317107677
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.029177077114582062
+    }
+   },
+   "live": false
+  },
+  "अरे, रह गई। थोड़ी देर में खाती हूँ।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.8063464403152466,
+     "probabilities": {
+      "calm": 0.8386220335960388,
+      "happy": 0.03648548200726509,
+      "sad": 0.014884541742503643,
+      "worried": 0.01955588348209858,
+      "upset": 0.02391243353486061,
+      "unwell": 0.06653964519500732
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.9455633163452148,
+     "probabilities": {
+      "taken": 0.009697497822344303,
+      "not_yet": 0.9546360969543457,
+      "needs_help": 0.009445000439882278,
+      "wants_child": 0.008035215549170971,
+      "refuses_calls": 0.007924776524305344,
+      "unclear": 0.010261527262628078
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.026235999539494514
+    }
+   },
+   "live": false
+  },
+  "Not yet, I will have it after my bath.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.8459789037704468,
+     "probabilities": {
+      "calm": 0.8716490864753723,
+      "happy": 0.020144185051321983,
+      "sad": 0.011705172248184681,
+      "worried": 0.014660979621112347,
+      "upset": 0.01256922259926796,
+      "unwell": 0.06927129626274109
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.9497617244720459,
+     "probabilities": {
+      "taken": 0.008992803283035755,
+      "not_yet": 0.9581347703933716,
+      "needs_help": 0.008187416009604931,
+      "wants_child": 0.007967790588736534,
+      "refuses_calls": 0.00723011139780283,
+      "unclear": 0.00948714092373848
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.02218152955174446
+    }
+   },
+   "live": false
+  },
+  "No, not yet. Give me half an hour.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.6858851432800293,
+     "probabilities": {
+      "calm": 0.7382376194000244,
+      "happy": 0.014730343595147133,
+      "sad": 0.018936948850750923,
+      "worried": 0.03883090615272522,
+      "upset": 0.027256309986114502,
+      "unwell": 0.1620078980922699
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.9527766704559326,
+     "probabilities": {
+      "taken": 0.0074110194109380245,
+      "not_yet": 0.9606472253799438,
+      "needs_help": 0.00959247536957264,
+      "wants_child": 0.0069682784378528595,
+      "refuses_calls": 0.006969447713345289,
+      "unclear": 0.008411507122218609
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03494180738925934
+    }
+   },
+   "live": false
+  },
+  "ওষুধের পাতা খালি, দোকানে যাওয়ার কেউ নেই।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.2871475577354431,
+     "probabilities": {
+      "calm": 0.12296620011329651,
+      "happy": 0.0067582991905510426,
+      "sad": 0.39165738224983215,
+      "worried": 0.052258193492889404,
+      "upset": 0.020403645932674408,
+      "unwell": 0.40595629811286926
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.936124300956726,
+     "probabilities": {
+      "taken": 0.007859839126467705,
+      "not_yet": 0.019763855263590813,
+      "needs_help": 0.9467702507972717,
+      "wants_child": 0.00929073616862297,
+      "refuses_calls": 0.006663946434855461,
+      "unclear": 0.009651407599449158
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.06420234590768814
+    }
+   },
+   "live": false
+  },
+  "दवा ख़त्म हो गई और लाने वाला कोई नहीं है।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.17718889713287353,
+     "probabilities": {
+      "calm": 0.15359775722026825,
+      "happy": 0.005900859367102385,
+      "sad": 0.3143240809440613,
+      "worried": 0.26685699820518494,
+      "upset": 0.070796437561512,
+      "unwell": 0.18852385878562927
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9494109630584717,
+     "probabilities": {
+      "taken": 0.0072316559962928295,
+      "not_yet": 0.012281393632292747,
+      "needs_help": 0.9578424692153931,
+      "wants_child": 0.008223224431276321,
+      "refuses_calls": 0.006451922003179789,
+      "unclear": 0.007969371043145657
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.049504946917295456
+    }
+   },
+   "live": false
+  },
+  "কোন বড়িটা কখন খাব সব গুলিয়ে যাচ্ছে, ভয় লাগছে।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "worried",
+     "confidence": 0.9232121467590332,
+     "probabilities": {
+      "calm": 0.013567828573286533,
+      "happy": 0.008018397726118565,
+      "sad": 0.011065208353102207,
+      "worried": 0.9360101222991943,
+      "upset": 0.011878304183483124,
+      "unwell": 0.01946009136736393
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9217883586883545,
+     "probabilities": {
+      "taken": 0.008040557615458965,
+      "not_yet": 0.035601601004600525,
+      "needs_help": 0.9348236322402954,
+      "wants_child": 0.006766026373952627,
+      "refuses_calls": 0.005931224208325148,
+      "unclear": 0.008837025612592697
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.06868716329336166
+    }
+   },
+   "live": false
+  },
+  "समझ नहीं आ रहा कौन सी गोली कब लेनी है, घबराहट हो रही है।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "worried",
+     "confidence": 0.873794412612915,
+     "probabilities": {
+      "calm": 0.0105893574655056,
+      "happy": 0.00727900629863143,
+      "sad": 0.014468302950263023,
+      "worried": 0.8948286771774292,
+      "upset": 0.02412894368171692,
+      "unwell": 0.048705749213695526
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9147544622421264,
+     "probabilities": {
+      "taken": 0.010368134826421738,
+      "not_yet": 0.03174031898379326,
+      "needs_help": 0.9289620518684387,
+      "wants_child": 0.008577666245400906,
+      "refuses_calls": 0.008446228690445423,
+      "unclear": 0.011905639432370663
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03712836280465126
+    }
+   },
+   "live": false
+  },
+  "জ্বর জ্বর লাগছে, গা ম্যাজম্যাজ করছে।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.8979321479797363,
+     "probabilities": {
+      "calm": 0.017546728253364563,
+      "happy": 0.008053483441472054,
+      "sad": 0.018073085695505142,
+      "worried": 0.029288550838828087,
+      "upset": 0.012094692327082157,
+      "unwell": 0.9149434566497803
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.9022522211074829,
+     "probabilities": {
+      "taken": 0.011396441608667374,
+      "not_yet": 0.03811263665556908,
+      "needs_help": 0.9185435175895691,
+      "wants_child": 0.008792120032012463,
+      "refuses_calls": 0.007300945930182934,
+      "unclear": 0.01585429161787033
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.029359590262174606
+    }
+   },
+   "live": false
+  },
+  "पेट ख़राब है और उल्टी जैसा लग रहा है।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.8929903745651245,
+     "probabilities": {
+      "calm": 0.0166670810431242,
+      "happy": 0.007428885903209448,
+      "sad": 0.026115186512470245,
+      "worried": 0.025443753227591515,
+      "upset": 0.01351988036185503,
+      "unwell": 0.9108253121376038
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "needs_help",
+     "confidence": 0.8794283390045166,
+     "probabilities": {
+      "taken": 0.011075128801167011,
+      "not_yet": 0.057044051587581635,
+      "needs_help": 0.8995236158370972,
+      "wants_child": 0.00763053959235549,
+      "refuses_calls": 0.006987020839005709,
+      "unclear": 0.017739642411470413
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.033930711448192596
+    }
+   },
+   "live": false
+  },
+  "ছেলেটাকে অনেকদিন দেখিনি, একবার ফোন করতে বোলো।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.5326222896575927,
+     "probabilities": {
+      "calm": 0.19910435378551483,
+      "happy": 0.06095478683710098,
+      "sad": 0.6105185747146606,
+      "worried": 0.05344163626432419,
+      "upset": 0.019681692123413086,
+      "unwell": 0.056298960000276566
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "wants_child",
+     "confidence": 0.927765965461731,
+     "probabilities": {
+      "taken": 0.006080899387598038,
+      "not_yet": 0.010004925541579723,
+      "needs_help": 0.007948069833219051,
+      "wants_child": 0.9398049712181091,
+      "refuses_calls": 0.010901335626840591,
+      "unclear": 0.02525988034904003
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.050115916877985
+    }
+   },
+   "live": false
+  },
+  "बेटी से कहना फ़ोन करे, उसकी बहुत याद आती है।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.8824863433837891,
+     "probabilities": {
+      "calm": 0.03130071237683296,
+      "happy": 0.01414357777684927,
+      "sad": 0.9020719528198242,
+      "worried": 0.015120800584554672,
+      "upset": 0.009546687826514244,
+      "unwell": 0.0278162881731987
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "wants_child",
+     "confidence": 0.8921205520629882,
+     "probabilities": {
+      "taken": 0.011499997228384018,
+      "not_yet": 0.0350412018597126,
+      "needs_help": 0.012344663962721825,
+      "wants_child": 0.9101004600524902,
+      "refuses_calls": 0.010463280603289604,
+      "unclear": 0.020550448447465897
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.029444066807627678
+    }
+   },
+   "live": false
+  },
+  "সারাদিন একা বসে থাকি, কেউ কথা বলার নেই। মেয়েটা আসবে কবে?": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.9189658164978027,
+     "probabilities": {
+      "calm": 0.013765154406428337,
+      "happy": 0.009658136405050755,
+      "sad": 0.932471513748169,
+      "worried": 0.021507440134882927,
+      "upset": 0.011035493575036526,
+      "unwell": 0.01156227570027113
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "wants_child",
+     "confidence": 0.9272567749023437,
+     "probabilities": {
+      "taken": 0.008924795314669609,
+      "not_yet": 0.01307896338403225,
+      "needs_help": 0.0145923076197505,
+      "wants_child": 0.9393806457519531,
+      "refuses_calls": 0.006960879545658827,
+      "unclear": 0.017062479630112648
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03788018971681595
+    }
+   },
+   "live": false
+  },
+  "घर बहुत सूना लगता है, बेटा कब आएगा?": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.9092803239822388,
+     "probabilities": {
+      "calm": 0.021891938522458076,
+      "happy": 0.009513229131698608,
+      "sad": 0.924400269985199,
+      "worried": 0.014301982708275318,
+      "upset": 0.007218423765152693,
+      "unwell": 0.022674227133393288
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "wants_child",
+     "confidence": 0.810223126411438,
+     "probabilities": {
+      "taken": 0.020385999232530594,
+      "not_yet": 0.06464437395334244,
+      "needs_help": 0.026191923767328262,
+      "wants_child": 0.841852605342865,
+      "refuses_calls": 0.007639517076313496,
+      "unclear": 0.03928560018539429
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03406701982021332
+    }
+   },
+   "live": false
+  },
+  "Tell my son to ring me tonight, I want to hear his voice.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.27589304447174073,
+     "probabilities": {
+      "calm": 0.3742408752441406,
+      "happy": 0.061282671988010406,
+      "sad": 0.39657753705978394,
+      "worried": 0.0460050068795681,
+      "upset": 0.0131828673183918,
+      "unwell": 0.10871105641126633
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "wants_child",
+     "confidence": 0.932583498954773,
+     "probabilities": {
+      "taken": 0.010333366692066193,
+      "not_yet": 0.012174753472208977,
+      "needs_help": 0.010937383398413658,
+      "wants_child": 0.9438195824623108,
+      "refuses_calls": 0.009929013438522816,
+      "unclear": 0.012805841863155365
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.027175281196832657
+    }
+   },
+   "live": false
+  },
+  "Ask my daughter to call, I have some good news for her!": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.34897236824035643,
+     "probabilities": {
+      "calm": 0.45747697353363037,
+      "happy": 0.43584203720092773,
+      "sad": 0.043422047048807144,
+      "worried": 0.020977675914764404,
+      "upset": 0.016230400651693344,
+      "unwell": 0.026050832122564316
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "wants_child",
+     "confidence": 0.8883031606674194,
+     "probabilities": {
+      "taken": 0.015652459114789963,
+      "not_yet": 0.03154053911566734,
+      "needs_help": 0.011813834309577942,
+      "wants_child": 0.9069193005561829,
+      "refuses_calls": 0.01295922975987196,
+      "unclear": 0.02111465483903885
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.027361663058400154
+    }
+   },
+   "live": false
+  },
+  "আর ফোন করবে না, আমি কথা বলতে চাই না।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "upset",
+     "confidence": 0.9240071535110473,
+     "probabilities": {
+      "calm": 0.012905855663120747,
+      "happy": 0.008276763372123241,
+      "sad": 0.015891922637820244,
+      "worried": 0.008728142827749252,
+      "upset": 0.9366726279258728,
+      "unwell": 0.017524581402540207
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "refuses_calls",
+     "confidence": 0.950283432006836,
+     "probabilities": {
+      "taken": 0.007436518557369709,
+      "not_yet": 0.008256257511675358,
+      "needs_help": 0.006220321170985699,
+      "wants_child": 0.006749056279659271,
+      "refuses_calls": 0.9585695266723633,
+      "unclear": 0.012768334709107876
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.06386124342679977
+    }
+   },
+   "live": false
+  },
+  "मुझे ये फ़ोन नहीं चाहिए, दोबारा मत करना।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "upset",
+     "confidence": 0.902078914642334,
+     "probabilities": {
+      "calm": 0.02860967069864273,
+      "happy": 0.009359905496239662,
+      "sad": 0.012773578055202961,
+      "worried": 0.014286967925727367,
+      "upset": 0.9183990955352783,
+      "unwell": 0.016570771113038063
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "refuses_calls",
+     "confidence": 0.9541435956954956,
+     "probabilities": {
+      "taken": 0.0072931344620883465,
+      "not_yet": 0.007276738528162241,
+      "needs_help": 0.006733683869242668,
+      "wants_child": 0.006353715900331736,
+      "refuses_calls": 0.9617863297462463,
+      "unclear": 0.010556378401815891
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.0432390533387661
+    }
+   },
+   "live": false
+  },
+  "রাখো তো, যন্ত্রের সঙ্গে কথা বলব না।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "upset",
+     "confidence": 0.9149316310882568,
+     "probabilities": {
+      "calm": 0.02096480503678322,
+      "happy": 0.008972038514912128,
+      "sad": 0.01293744146823883,
+      "worried": 0.011408284306526184,
+      "upset": 0.9291096925735474,
+      "unwell": 0.01660769432783127
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "refuses_calls",
+     "confidence": 0.9172991991043091,
+     "probabilities": {
+      "taken": 0.007978164590895176,
+      "not_yet": 0.01872961036860943,
+      "needs_help": 0.008512236177921295,
+      "wants_child": 0.008286426775157452,
+      "refuses_calls": 0.9310826659202576,
+      "unclear": 0.025411004200577736
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03187933564186096
+    }
+   },
+   "live": false
+  },
+  "बंद करो ये सब, मुझे परेशान मत करो।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "upset",
+     "confidence": 0.913188123703003,
+     "probabilities": {
+      "calm": 0.010446080937981606,
+      "happy": 0.007892939262092113,
+      "sad": 0.010625164955854416,
+      "worried": 0.010608802549540997,
+      "upset": 0.9276567697525024,
+      "unwell": 0.03277028352022171
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "refuses_calls",
+     "confidence": 0.7731772422790527,
+     "probabilities": {
+      "taken": 0.014044377021491528,
+      "not_yet": 0.09546578675508499,
+      "needs_help": 0.01958015374839306,
+      "wants_child": 0.008797702379524708,
+      "refuses_calls": 0.810981035232544,
+      "unclear": 0.05113093554973602
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.03907463699579239
+    }
+   },
+   "live": false
+  },
+  "Stop calling me. I do not want these calls.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "upset",
+     "confidence": 0.9328794717788697,
+     "probabilities": {
+      "calm": 0.01798876002430916,
+      "happy": 0.007936797104775906,
+      "sad": 0.010222586803138256,
+      "worried": 0.010132129304111004,
+      "upset": 0.9440662264823914,
+      "unwell": 0.009653550572693348
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "refuses_calls",
+     "confidence": 0.9562684059143066,
+     "probabilities": {
+      "taken": 0.006944311782717705,
+      "not_yet": 0.007127238437533379,
+      "needs_help": 0.006762674078345299,
+      "wants_child": 0.0066335927695035934,
+      "refuses_calls": 0.9635570049285889,
+      "unclear": 0.00897523295134306
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.04247203841805458
+    }
+   },
+   "live": false
+  },
+  "I am not talking to a machine, goodbye.": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "upset",
+     "confidence": 0.8461982727050781,
+     "probabilities": {
+      "calm": 0.07883796095848083,
+      "happy": 0.010014409199357033,
+      "sad": 0.010960018262267113,
+      "worried": 0.015475098043680191,
+      "upset": 0.8718318939208984,
+      "unwell": 0.012880699709057808
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "refuses_calls",
+     "confidence": 0.9079934358596802,
+     "probabilities": {
+      "taken": 0.010273341089487076,
+      "not_yet": 0.022929055616259575,
+      "needs_help": 0.009947392158210278,
+      "wants_child": 0.0074000610038638115,
+      "refuses_calls": 0.9233278632164001,
+      "unclear": 0.026122350245714188
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.042212940752506256
+    }
+   },
+   "live": false
+  },
+  "হ্যালো? হ্যালো? কিছু শোনা যাচ্ছে না।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.3200553297996521,
+     "probabilities": {
+      "calm": 0.4333794414997101,
+      "happy": 0.03436049818992615,
+      "sad": 0.051404427736997604,
+      "worried": 0.09890148043632507,
+      "upset": 0.03431989252567291,
+      "unwell": 0.3476342558860779
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "unclear",
+     "confidence": 0.7756101846694946,
+     "probabilities": {
+      "taken": 0.010376336984336376,
+      "not_yet": 0.04010184109210968,
+      "needs_help": 0.056300606578588486,
+      "wants_child": 0.02953125536441803,
+      "refuses_calls": 0.05068149417638779,
+      "unclear": 0.8130084872245789
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.0822150707244873
+    }
+   },
+   "live": false
+  },
+  "कौन? आवाज़ कट रही है।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "unwell",
+     "confidence": 0.5638952732086182,
+     "probabilities": {
+      "calm": 0.2149883210659027,
+      "happy": 0.010912291705608368,
+      "sad": 0.029259007424116135,
+      "worried": 0.08888605982065201,
+      "upset": 0.01937483623623848,
+      "unwell": 0.6365793943405151
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "unclear",
+     "confidence": 0.6536858320236206,
+     "probabilities": {
+      "taken": 0.014306052587926388,
+      "not_yet": 0.1307206004858017,
+      "needs_help": 0.046941034495830536,
+      "wants_child": 0.022440653294324875,
+      "refuses_calls": 0.07418687641620636,
+      "unclear": 0.7114048600196838
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.05669790133833885
+    }
+   },
+   "live": false
+  },
+  "উনি বাজারে গেছেন, আমি কাজের মেয়ে বলছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.7205538749694824,
+     "probabilities": {
+      "calm": 0.7671282291412354,
+      "happy": 0.032663650810718536,
+      "sad": 0.05729654058814049,
+      "worried": 0.06812261044979095,
+      "upset": 0.033510904759168625,
+      "unwell": 0.04127812385559082
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.538912034034729,
+     "probabilities": {
+      "taken": 0.010350928641855717,
+      "not_yet": 0.6157600283622742,
+      "needs_help": 0.061242155730724335,
+      "wants_child": 0.009006639011204243,
+      "refuses_calls": 0.018023835495114326,
+      "unclear": 0.2856164276599884
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.0500970296561718
+    }
+   },
+   "live": false
+  },
+  "मैं उनका किरायेदार बोल रहा हूँ, वो सो रही हैं।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.7338659286499023,
+     "probabilities": {
+      "calm": 0.778221607208252,
+      "happy": 0.015225784853100777,
+      "sad": 0.03811326250433922,
+      "worried": 0.09720912575721741,
+      "upset": 0.037595730274915695,
+      "unwell": 0.033634454011917114
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "unclear",
+     "confidence": 0.4086058855056763,
+     "probabilities": {
+      "taken": 0.014184950850903988,
+      "not_yet": 0.3555489182472229,
+      "needs_help": 0.09335783869028091,
+      "wants_child": 0.009869653731584549,
+      "refuses_calls": 0.019867099821567535,
+      "unclear": 0.5071715712547302
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.06599338352680206
+    }
+   },
+   "live": false
+  },
+  "আজ বাজারে ইলিশের যা দাম!": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "calm",
+     "confidence": 0.3449298143386841,
+     "probabilities": {
+      "calm": 0.45410817861557007,
+      "happy": 0.3288232982158661,
+      "sad": 0.04738811403512955,
+      "worried": 0.04739263281226158,
+      "upset": 0.044229090213775635,
+      "unwell": 0.07805859297513962
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "unclear",
+     "confidence": 0.42684547901153563,
+     "probabilities": {
+      "taken": 0.02411937154829502,
+      "not_yet": 0.35417208075523376,
+      "needs_help": 0.027120623737573624,
+      "wants_child": 0.02397562377154827,
+      "refuses_calls": 0.04824106767773628,
+      "unclear": 0.522371232509613
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.034359704703092575
+    }
+   },
+   "live": false
+  },
+  "कल रात भारत ने क्या बढ़िया मैच जीता!": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "happy",
+     "confidence": 0.6652108192443847,
+     "probabilities": {
+      "calm": 0.22120694816112518,
+      "happy": 0.7210090160369873,
+      "sad": 0.00998317077755928,
+      "worried": 0.012300138361752033,
+      "upset": 0.01324797235429287,
+      "unwell": 0.022252799943089485
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "not_yet",
+     "confidence": 0.3302633881568909,
+     "probabilities": {
+      "taken": 0.08365616202354431,
+      "not_yet": 0.44188615679740906,
+      "needs_help": 0.020040292292833328,
+      "wants_child": 0.015847008675336838,
+      "refuses_calls": 0.03605027496814728,
+      "unclear": 0.4025200307369232
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.02645793929696083
+    }
+   },
+   "live": false
+  },
+  "ওর কথা মনে পড়ে খালি কান্না পায়। বড়ি খেয়েছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.9063477754592896,
+     "probabilities": {
+      "calm": 0.013582131825387478,
+      "happy": 0.0076474216766655445,
+      "sad": 0.921956479549408,
+      "worried": 0.016858672723174095,
+      "upset": 0.015589108690619469,
+      "unwell": 0.024366207420825958
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.8553071260452271,
+     "probabilities": {
+      "taken": 0.8794226050376892,
+      "not_yet": 0.011412080377340317,
+      "needs_help": 0.04303310438990593,
+      "wants_child": 0.03605975955724716,
+      "refuses_calls": 0.007138283457607031,
+      "unclear": 0.022934183478355408
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.2202860713005066
+    }
+   },
+   "live": false
+  },
+  "आज उनकी बरसी है, रोना आ रहा है। दवा ले ली।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "sad",
+     "confidence": 0.9358836889266968,
+     "probabilities": {
+      "calm": 0.011826977133750916,
+      "happy": 0.0074935182929039,
+      "sad": 0.9465697407722473,
+      "worried": 0.009362906217575073,
+      "upset": 0.010414203628897667,
+      "unwell": 0.01433260552585125
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9043361186981201,
+     "probabilities": {
+      "taken": 0.9202800989151001,
+      "not_yet": 0.012339713051915169,
+      "needs_help": 0.025056561455130577,
+      "wants_child": 0.015341329388320446,
+      "refuses_calls": 0.007649256847798824,
+      "unclear": 0.019333133473992348
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.04652351886034012
+    }
+   },
+   "live": false
+  },
+  "রিপোর্টটা কী আসবে ভেবে ঘুম হচ্ছে না। খেয়েছি।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "worried",
+     "confidence": 0.8083832025527954,
+     "probabilities": {
+      "calm": 0.020786818116903305,
+      "happy": 0.006960906088352203,
+      "sad": 0.041097383946180344,
+      "worried": 0.8403193354606628,
+      "upset": 0.02268955297768116,
+      "unwell": 0.06814591586589813
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.9116238594055176,
+     "probabilities": {
+      "taken": 0.9263532161712646,
+      "not_yet": 0.00810896698385477,
+      "needs_help": 0.02734493836760521,
+      "wants_child": 0.005725341849029064,
+      "refuses_calls": 0.006226831581443548,
+      "unclear": 0.026240650564432144
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.028760096058249474
+    }
+   },
+   "live": false
+  },
+  "बहू अस्पताल में है, बड़ी चिंता हो रही है। गोली ले ली।": {
+   "prism": {
+    "mood": {
+     "type": "choice",
+     "choice": "worried",
+     "confidence": 0.6898051023483276,
+     "probabilities": {
+      "calm": 0.014754773117601871,
+      "happy": 0.006830633617937565,
+      "sad": 0.16188089549541473,
+      "worried": 0.7415042519569397,
+      "upset": 0.03931088373064995,
+      "unwell": 0.03571849316358566
+     }
+    },
+    "intent": {
+     "type": "choice",
+     "choice": "taken",
+     "confidence": 0.8516484498977661,
+     "probabilities": {
+      "taken": 0.8763737082481384,
+      "not_yet": 0.020739441737532616,
+      "needs_help": 0.03718974441289902,
+      "wants_child": 0.02158215083181858,
+      "refuses_calls": 0.007056508678942919,
+      "unclear": 0.037058327347040176
+     }
+    },
+    "urgent": {
+     "type": "noul",
+     "noul": 0.0467076301574707
+    }
+   },
+   "live": false
+  }
+ }
+}
