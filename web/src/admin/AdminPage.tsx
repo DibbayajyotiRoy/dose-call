@@ -100,6 +100,7 @@ export default function AdminPage() {
 function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage }) {
   const stats: [string, string | number][] = [
     ['Accounts', totals.accounts],
+    ['Sample families', totals.guests ?? 0],
     ['Active today', totals.active_today],
     ['Phone calls today', `${totals.phone_calls_today} of ${limits.phone_calls_per_day}`],
     ['Browser calls today', totals.browser_calls_today],
@@ -107,7 +108,7 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
   ]
   return (
     <>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4 sm:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4 sm:grid-cols-3 lg:grid-cols-6">
         {stats.map(([label, value]) => (
           <div key={label} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted">{label}</dt>
@@ -141,6 +142,7 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
                     <th scope="row" className="sticky left-0 bg-white py-2 pr-3 font-semibold">
                       {/* a 24-letter name wraps on a phone, so the other columns stay reachable */}
                       <span className="block w-max max-w-32 whitespace-normal break-all sm:max-w-none">{a.username}</span>
+                      {a.guest && <span className="block font-normal text-muted">guest</span>}
                     </th>
                     {[when(a.joined_at), when(a.last_seen_at), a.region, a.device, a.from, a.logins, a.prescriptions, a.phone_calls, a.browser_calls, a.agent_uses ?? null, a.notes ?? null, a.parent_lang, a.phone_masked, a.people ?? null].map((value, i) => (
                       <td key={COLUMNS[i]} className="px-3 py-2">

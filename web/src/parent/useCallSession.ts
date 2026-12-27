@@ -4,7 +4,7 @@ import { MicOff } from 'lucide-react'
 import { useMotionValue, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { api, ApiError, type IncomingCall } from '../api'
+import { api, ApiError, isGuest, type IncomingCall } from '../api'
 import { openMicStream, type MicStream } from './audio/micStream'
 import { startRinging } from './audio/ringtone'
 import type { ShownError } from './components/ErrorLine'
@@ -39,6 +39,8 @@ export interface Line {
 export interface CallSession {
   state: CallState
   call: IncomingCall | null
+  /** Who this phone belongs to, "" until known. */
+  name: string
   /** The last thing said on each side, oldest first. */
   lines: Line[]
   /** The server's timings for the last agent line; for debugging, not shown to the parent. */
@@ -78,7 +80,10 @@ const keepAwake = () =>
 
 /** Drives the whole parent side: standby, ringing, the conversation and hanging up. */
 export function useCallSession(): CallSession {
-  const [state, setState] = useState<CallState>('setup')
+  // A sample's visitor has no "Turn on calls" to tap: tapping Answer allows sound and microphone.
+  const first: CallState = isGuest ? 'waiting' : 'setup'
+  const [state, setState] = useState<CallState>(first)
+  const [savedName, setSavedName] = useState('')
   const [call, setCall] = useState<IncomingCall | null>(null)
   const [lines, setLines] = useState<Line[]>([])
   const [timings, setTimings] = useState<LiveTimings | null>(null)
@@ -90,7 +95,8 @@ export function useCallSession(): CallSession {
   const [durationMs, setDurationMs] = useState(0)
   const level = useMotionValue(0)
 
-  const stateRef = useRef<CallState>('setup')
+  const stateRef = useRef<CallState>(first)
+  const pollNow = useRef(isGuest) // their call is usually already ringing when the tab opens
   const contextRef = useRef<AudioContext | null>(null)
   const micRef = useRef<MicStream | null>(null)
   const liveRef = useRef<LiveCall | null>(null)
@@ -139,7 +145,7 @@ export function useCallSession(): CallSession {
   /** Open the live connection for the ringing call. Until it is ready, a failure rings again. */
   const answer = useCallback(async () => {
     if (stateRef.current !== 'ringing' || !call) return
-    const context = contextRef.current!
+    const context = (contextRef.current ??= new AudioContext()) // a sample's first tap
     void context.resume()
     setLines([])
     setTimings(null)
@@ -154,10 +160,13 @@ export function useCallSession(): CallSession {
       }
     } catch (cause) {
       console.warn('microphone unavailable:', cause)
-      setProblem('mic')
+      // a sample's visitor never saw the setup screen, so say how to allow it here
+      if (isGuest) setSetupError(cause instanceof DOMException && cause.name === 'NotAllowedError' ? 'micBlocked' : 'noMic')
+      else setProblem('mic')
       return go('waiting')
     }
 
+    setSetupError(null)
     let ready = false
     startedRef.current = performance.now()
     setStartedAt(startedRef.current)
@@ -210,13 +219,16 @@ export function useCallSession(): CallSession {
   useEffect(() => {
     api
       .getSetup()
-      .then((setup) => setLang((current) => current || setup.lang))
+      .then((setup) => {
+        setLang((current) => current || setup.lang)
+        setSavedName(setup.parent_name)
+      })
       .catch((cause) => console.info('setup language unknown:', cause.message))
   }, [])
 
   // Ring while there is a call to answer.
   const ringing = state === 'ringing'
-  useEffect(() => (ringing ? startRinging(contextRef.current!) : undefined), [ringing])
+  useEffect(() => (ringing ? startRinging((contextRef.current ??= new AudioContext())) : undefined), [ringing])
 
   // Poll in standby and while ringing, so a cancelled or timed-out call stops ringing.
   const polling = state === 'waiting' || state === 'ringing'
@@ -245,7 +257,8 @@ export function useCallSession(): CallSession {
       if (!stopped) timer = window.setTimeout(poll, POLL_MS)
     }
     // A failed Answer should show its message for a moment before the same call rings again.
-    timer = window.setTimeout(poll, POLL_MS)
+    timer = window.setTimeout(poll, pollNow.current ? 0 : POLL_MS)
+    pollNow.current = false
     return () => {
       stopped = true
       clearTimeout(timer)
@@ -253,7 +266,7 @@ export function useCallSession(): CallSession {
   }, [polling, go])
 
   useEffect(() => {
-    if (state !== 'ended') return
+    if (state !== 'ended' || isGuest) return // a sample stays: the answer is in the first tab
     const timer = setTimeout(() => {
       setProblem(null)
       go('waiting')
@@ -282,6 +295,7 @@ export function useCallSession(): CallSession {
   return {
     state,
     call,
+    name: call?.parent_name ?? savedName,
     lines,
     timings,
     error,

@@ -2,7 +2,7 @@ import { Menu } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useState, type FormEvent } from 'react'
 
-import { api } from '../api'
+import { api, isGuest } from '../api'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Sheet from '../ui/Sheet'
@@ -25,7 +25,7 @@ export default function AccountMenu({ onEdit, onMessages, phone }: Props) {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    api.me().then((me) => setUsername(me.username), () => {})
+    if (!isGuest) api.me().then((me) => setUsername(me.username), () => {}) // a sample's name means nothing
   }, [])
 
   function close() {
@@ -83,7 +83,7 @@ export default function AccountMenu({ onEdit, onMessages, phone }: Props) {
               </li>
               <li>
                 <button type="button" className={ITEM} onClick={() => void api.logOut()}>
-                  Log out
+                  {isGuest ? 'Leave the sample' : 'Log out'}
                 </button>
               </li>
             </ul>
@@ -92,7 +92,12 @@ export default function AccountMenu({ onEdit, onMessages, phone }: Props) {
                 Signed in as <strong className="break-all">{username}</strong>
               </p>
             )}
-            {!deleting ? (
+            {isGuest ? (
+              // leaving the sample lands on the sign-up form
+              <Button variant="strong" className="w-full" onClick={() => void api.logOut()}>
+                Sign up
+              </Button>
+            ) : !deleting ? (
               <Button variant="danger" className="w-full" onClick={() => setDeleting(true)}>
                 Delete my account
               </Button>
