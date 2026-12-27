@@ -83,7 +83,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       </h1>
       {!busy && loaded && (
         <p className="mt-2 leading-snug text-muted text-pretty">
-          {again || (title.startsWith('First call') ? null : next.when ? `${justSetUp ? 'First' : 'Next'} call ${next.when}.` : 'You can still call right now.')}
+          {again || (title.startsWith('First call') ? null : next.when ? `${justSetUp && calls.length === 0 ? 'First' : 'Next'} call ${next.when}.` : 'You can still call right now.')}
           {!again && next.onPage && <> Rings on {page}.</>}
           {!again && !next.onPage && <span className="hidden sm:inline"> To {setup.phone.replaceAll(' ', '\u00a0')}.</span>}
           {phoneRings && left !== null && <span className={left === 0 ? '' : 'hidden sm:inline'}> {left} {left === 1 ? 'call' : 'calls'} left today.</span>}
