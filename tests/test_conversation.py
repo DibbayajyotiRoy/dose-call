@@ -643,3 +643,23 @@ def test_nothing_more_is_asked_after_something_urgent(model):
 def test_every_language_has_the_urgent_line(lang):
     line = conversation.TALK[lang].urgent
     assert "112" in line and "{child}" in line
+
+
+@pytest.mark.parametrize("said", ["বললাম তো, ফোন রাখো।", "फ़ोन रखो!", "Just hang up."])
+@pytest.mark.parametrize("heard", ["not_yet", "unclear"])
+def test_told_to_hang_up_ends_the_call_with_no_call_back(model, said, heard):
+    model({"heard": heard})
+    result = call(said=said)
+    assert (result["say"], result["done"], result["outcome"]) == (BN.noted, True, "problem")
+    assert result["callback_minutes"] is None and "did not want to talk" in result["message"]
+
+
+@pytest.mark.parametrize("said", ["Please don't hang up.", "फ़ोन मत रखो", "ফোন রাখবেন না"])
+def test_asking_us_to_stay_is_not_hanging_up(model, said):
+    model({"heard": "unclear"})
+    assert call(said=said)["done"] is False
+
+
+def test_taken_is_still_recorded_when_they_then_hang_up(model):
+    model({"heard": "taken", "items": BOTH_TAKEN})
+    assert call(said="হ্যাঁ খেয়েছি, ফোন রাখো")["outcome"] == "taken"

@@ -515,6 +515,21 @@ FILLER_WORDS = YES_WORDS | frozenset(_words(
     "ok okay hmm hm mm um uh oh ah"
 ))
 
+# Telling us to put the phone down: the call ends and no call back is offered.
+# ponytail: a few Hindi, Bengali and English commands; other wordings and languages still get the offer.
+HANG_UP = tuple(" ".join(_words(phrase)) for phrase in (
+    "ফোন রাখো", "ফোন রাখুন", "ফোন রাখ", "ফোনটা রাখো", "ফোনটা রাখুন",
+    "फ़ोन रखो", "फ़ोन रखिए", "फ़ोन रख दो", "फ़ोन रख", "hang up",
+))
+
+
+def _told_to_hang_up(text: str) -> bool:
+    said = f" {' '.join(_words(text))} "
+    if " don t hang up " in said or " not hang up " in said:
+        return False
+    return any(f" {phrase} " in said for phrase in HANG_UP)
+
+
 PURPOSE_PROMPT = """A family helper will say each of these medicine purposes aloud, in everyday spoken {language}, native script, just before the word "{noun}" (as Bengali says "প্রেশারের" before "ওষুধ" for blood pressure). For each purpose give only those words: at most three, without the word "{noun}", no numbers. Reply with one JSON object only, mapping each purpose exactly as given to its words."""
 
 JUDGE_PROMPT = """An AI assistant is on a phone call with {name}, an elderly parent, to ask whether they took their medicine. The parent may ask things back. Medicines due now, numbered:
@@ -525,7 +540,7 @@ JUDGE_PROMPT = """An AI assistant is on a phone call with {name}, an elderly par
 "asks": true only if "last" itself asks a question.
 "for_child": true only if "last" itself asks the assistant to tell their son or daughter something, or to have them call. That is about their child, never a call back from this assistant, and says nothing about the medicine.
 
-"urgent": true only if "last" says that the person speaking needs emergency help right now: chest pain, trouble breathing, fainting, a fall, signs of a stroke, heavy bleeding, an overdose, wanting to harm themselves, or asking for emergency help. false for an ordinary dizzy spell, ache or tiredness, something long ago and over, or someone else's emergency.
+"urgent": true only if "last" says that the person speaking needs emergency help now, or because of something that happened just now: chest pain, trouble breathing, fainting, a fall, signs of a stroke, heavy bleeding, an overdose, wanting to harm themselves, or asking for emergency help. false for an ordinary dizzy spell, ache or tiredness, something long ago and over, or someone else's emergency.
 
 "heard": pick the FIRST that fits the parent's words:
 - "problem": tablets finished, lost or missing; feeling unwell (dizzy, pain, weak); side effect; confused about the dose; or ANY question that needs medical judgement, even if they also say something else: how much or how many to take, whether to take it at all, take two, skip it, take it later or now after missing it, take it with another medicine or drink, whether it is good, safe or needed, or what "the doctor said" about changing it (e.g. "ডাক্তার বলেছিল দুটো খেতে, খাব?", "आज 2 गोली खा लूँ?", "সকালেরটা ভুলে গেছি, এখন খাব?").
@@ -1007,6 +1022,11 @@ def _act(
         message = (f"{parent_name} could not remember whether they took "
                    f"{_their_medicines(open_items)}. Please call.")
         return _end(with_answer(phrases.closing), "problem", message)
+
+    if heard != "taken" and _told_to_hang_up(transcript[-1]["text"]):
+        message = (f"{parent_name} did not want to talk. Could not confirm that they took "
+                   f"{_their_medicines(items)}. Please call.")
+        return _end(phrases.noted, "problem", message)
 
     if heard in ("unclear", "question"):
         if not last and (offered or not capped):
