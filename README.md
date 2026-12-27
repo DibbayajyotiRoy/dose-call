@@ -14,6 +14,8 @@
 
 **Speak a note**, like "I'll visit on Sunday". We pass it on in the next call.
 
+**In an emergency**, like chest pain or a fall, it says to call 112 and marks the call urgent for you.
+
 It says it is an AI. It never gives medical advice.
 
 | Set up | Call | Answer |
@@ -33,6 +35,7 @@ It says it is an AI. It never gives medical advice.
 | Speak | Bulbul v4 Flash | [sarvam_stream.py](app/sarvam_stream.py) |
 | Translate for you | Sarvam Translate | [sarvam.py](app/sarvam.py) |
 | Take your spoken note | Dictate | [sarvam.py](app/sarvam.py) |
+| Spot emergencies, mood and intent | Prism | [feelings.py](app/feelings.py) |
 | Block unsafe notes | Prism | [notes.py](app/notes.py) |
 | Sum up the week | Token Factory (Gemma 4) | [summary.py](app/summary.py) |
 
@@ -60,13 +63,17 @@ Ask "Did Ma take her medicine?" [Connect in 3 steps](https://preview-5tqt--dose-
 
 | Test | Result |
 |---|---|
-| Conversations handled correctly (text) | 82 of 83 |
-| Same, with computer-made speech | 46 of 48 |
+| Conversations handled correctly (text) | 109 of 110 |
+| Emergencies missed | 0 of 10 |
+| False alarms | 1 of 28 |
+| Intent read correctly | 35 of 38 |
+| Mood read correctly | 29 of 38 |
+| Same, with computer-made speech (older version) | 46 of 48 |
 | Medical advice given | 0 times |
 | Prescription fields read correctly | 15 of 15 |
 | Typical reply time in the browser | 2.1 s |
 
-Tested in Bengali and Hindi, not yet in a noisy room. [Details](docs/evals/).
+Tested in Bengali and Hindi, not yet in a noisy room. We wrote the test lines ourselves. It reads words, not tone of voice. [Details](docs/evals/).
 
 ## More
 
