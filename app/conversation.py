@@ -547,7 +547,7 @@ JUDGE_PROMPT = """An AI assistant is on a phone call with {name}, a relative of 
 - "problem" also: the parent proposes doing something with the medicine and wants a yes (e.g. "is it fine if I have it with tea?", "দুটো একসঙ্গে খেয়ে নিলে হবে তো?", "कल से बंद कर दूँ, ठीक है न?"). Asking what the instruction IS ("before or after food?", "what time?") is a question; asking whether THEIR idea is all right is "problem".
 - "unsure": they do not remember, or are not sure, whether they took it (e.g. "মনে পড়ছে না", "याद नहीं").
 - "taken": they took it, or took some of the medicines, even if they also ask something.
-- "not_yet": they have not taken it, or will take it later, even if they also ask something. Only words about taking the medicine or about this assistant calling back count: "tell my daughter to call me tonight" is "question".
+- "not_yet": they have not taken it, or will take it later, even if they also ask something. Saying when they will take it is "not_yet", never a question (e.g. "নাস্তার পরে নেব", "चाय पीकर लूँगा", "I'll have it after lunch"). Only words about taking the medicine or about this assistant calling back count: "tell my daughter to call me tonight" is "question".
 - "question": they say nothing about whether they took it, but ask something, ask for something to be passed on, or make small talk.
 - "unclear": hello, cannot hear, silence, noise, anything else.
 
@@ -555,7 +555,7 @@ JUDGE_PROMPT = """An AI assistant is on a phone call with {name}, a relative of 
 - "which": which medicine is meant, or what it is called (e.g. "কোন ওষুধ?", "कौन सी दवा?").
 - "purpose": what it is for.
 - "when": at what time it is to be taken, when the next one is, or how many times a day (e.g. "রাতেরটা কখন?", "दिन में कितनी बार?"). Asking how many tablets is "problem".
-- "food": whether it is taken before or after food.
+- "food": they ask whether it is taken before or after food. "I will take it after food" asks nothing: "".
 - "who": who is calling, why, or whether this is a person or a machine.
 - "chat": a greeting that asks how you are, thanks, or a blessing. A bare hello is "unclear".
 
