@@ -226,3 +226,15 @@ def test_empty_replies_are_errors(monkeypatch, call) -> None:
     fake_transport(monkeypatch, httpx.Response(200, json={}))
     with pytest.raises(SarvamError):
         call()
+
+
+@pytest.mark.parametrize("text, detected, target, kept", [
+    ("মা, রবিবার আসব।", "bn-IN", "bn-IN", True),
+    ("I will come Sunday", "en-IN", "en-IN", True),
+    ("Ma, ami robibar asbo", "bn-IN", "bn-IN", False),  # English letters: put into Bengali script
+    ("I will come Sunday", "en-IN", "bn-IN", False),
+])
+def test_a_line_already_in_the_target_language_is_not_rewritten(monkeypatch, text, detected, target, kept):
+    body = {"translated_text": "rewritten", "source_language_code": detected}
+    monkeypatch.setattr(sarvam, "_request", lambda *args, **kwargs: body)
+    assert sarvam.translate(text, "auto", target) == (text if kept else "rewritten")

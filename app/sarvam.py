@@ -16,6 +16,9 @@ TTS_MODEL = "bulbul:v3"
 TTS_SPEAKER = "suhani"  # warm female voice, Sarvam's documented pick for both Hindi and Bengali
 TTS_PACE = 0.9          # slightly slow for elderly listeners
 TRANSLATE_MODEL = "sarvam-translate:v1"
+DETECT_MODEL = "mayura:v1"  # the translation model that accepts source "auto"
+DICTATE_MODEL = "dictate-v1"
+DICTATE_RULES = """The speaker is leaving a message for their parent. Write only that message, spoken straight to the parent in the speaker's own voice and in the language they spoke. Drop any request to pass it on, such as "tell Ma that" or "মাকে বলো". Example: "Tell Ma I'll visit on Sunday" becomes "I'll visit on Sunday." Add nothing and change no fact."""
 DECISION_MODEL = "sarvam-prism"
 CHAT_TEMPERATURE = 0.2  # steady judgements and plain wording on a live call
 
@@ -292,6 +295,23 @@ def stt(audio: bytes, filename: str, lang: str) -> str:
     return str(body.get("transcript") or "").strip()
 
 
+def dictate(wav: bytes) -> str:
+    """A clip of up to 30 s in any language -> a message to the parent ("" if nothing was said)."""
+    body = _request(
+        "POST",
+        "/v2/dictate",
+        "dictate",
+        files={"file": ("note.wav", wav, "audio/wav")},
+        data={"model": DICTATE_MODEL, "language_code": "auto", "output_rules": DICTATE_RULES},
+    )
+    # "degraded": the tidying step failed, so only the raw transcript is to be trusted
+    text = None if body.get("degraded") else body.get("text")
+    message = body.get("output")  # the same words, said to the parent rather than about them
+    if text and isinstance(message, dict) and not message.get("degraded"):
+        text = message.get("text") or text
+    return str(text or body.get("transcript") or "").strip()
+
+
 def tts(text: str, lang: str) -> bytes:
     """Text -> WAV bytes."""
     body = _request(
@@ -313,9 +333,11 @@ def tts(text: str, lang: str) -> bytes:
         raise SarvamError("Sarvam returned no audio. Please try again.") from exc
 
 
-def chat(messages: list[dict], json_mode: bool = False, max_tokens: int | None = None) -> str:
-    """Chat completion with config.CHAT_MODEL -> the reply text."""
-    model = config.CHAT_MODEL
+def chat(
+    messages: list[dict], json_mode: bool = False, max_tokens: int | None = None, model: str | None = None
+) -> str:
+    """Chat completion with `model` (default config.CHAT_MODEL) -> the reply text."""
+    model = model or config.CHAT_MODEL
     payload: dict = {"model": model, "messages": messages, "temperature": CHAT_TEMPERATURE}
     if max_tokens:
         payload["max_tokens"] = max_tokens
@@ -347,7 +369,10 @@ def _reply_text(body: dict, key: str, what: str) -> str:
 
 
 def translate(text: str, source_lang: str, target_lang: str = "en-IN") -> str:
-    """Translate one short line (at most 2000 characters), e.g. what the parent said -> English."""
+    """Translate one short line, e.g. what the parent said -> English.
+
+    At most 2000 characters, or 1000 with source "auto" (the language is detected).
+    """
     if not text.strip() or source_lang == target_lang:
         return text.strip()
     body = _request(
@@ -358,10 +383,17 @@ def translate(text: str, source_lang: str, target_lang: str = "en-IN") -> str:
             "input": text,
             "source_language_code": source_lang,
             "target_language_code": target_lang,
-            "model": TRANSLATE_MODEL,
+            "model": DETECT_MODEL if source_lang == "auto" else TRANSLATE_MODEL,
         },
     )
-    return _reply_text(body, "translated_text", "translate")
+    translated = _reply_text(body, "translated_text", "translate")
+    # "Translating" a line that is already in the target language rewrites it, and can change what
+    # it says. Keep it, unless it is an Indian language typed in English letters.
+    if source_lang == "auto" and body.get("source_language_code") == target_lang:
+        letters = [char for char in text if char.isalpha()]
+        if target_lang == "en-IN" or sum(char.isascii() for char in letters) * 2 < len(letters):
+            return text.strip()
+    return translated
 
 
 def transliterate(text: str, target_lang: str) -> str:
@@ -375,7 +407,7 @@ def transliterate(text: str, target_lang: str) -> str:
     return _reply_text(body, "transliterated_text", "transliterate")
 
 
-def decide(state: str, questions: dict) -> dict:
+def decide(state: str | dict, questions: dict) -> dict:
     """Sarvam Prism: {question id: {"type", "choice"/"noul"/"score", "probabilities"...}}."""
     body = _request(
         "POST",

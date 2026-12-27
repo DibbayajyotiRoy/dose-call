@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 import httpx
 
-from app import accounts, config, store
+from app import accounts, config, limits, notes, store
 
 log = logging.getLogger(__name__)
 
@@ -101,6 +101,11 @@ def place_call(call: dict, family: dict) -> str | None:
     return attempt_id
 
 
+def call_ref(account: str, call_id: int) -> str:
+    """What the agent quotes to say a call was picked up. It opens nothing else."""
+    return f"{account}.{call_id}.{limits.mac(f'answered {account} {call_id}')}"
+
+
 def parse_webhook(payload: dict, parent_name: str = "Your parent") -> dict:
     """What a webhook means for the call: nothing in it is trusted without a check."""
     status = payload.get("status")
@@ -119,6 +124,7 @@ def parse_webhook(payload: dict, parent_name: str = "Your parent") -> dict:
         "outcome": None,
         "message": None,
         "callback_minutes": None,
+        "note_delivered": False,
         "interaction_id": _interaction_id(payload.get("interaction_id")) if connected else None,
         "transcript": _transcript(payload.get("interaction_transcript")) if connected else [],
     }
@@ -161,6 +167,10 @@ def _scrub(text: str, *secrets: str) -> str:
 def _body(call: dict, family: dict, number: str) -> dict:
     language = config.LANGUAGES[family["lang"]]
     token = call["webhook_token"]
+    note_id, note = notes.pending(family["lang"]) or (None, "")
+    metadata = {"token": token, "call_id": call["id"], "account": store.account_id()}
+    if note_id:
+        metadata["note"] = note_id  # comes back with the webhook: which note the agent was given
     return {
         "app_config": {
             "app_id": config.VA_APP_ID,
@@ -176,13 +186,15 @@ def _body(call: dict, family: dict, number: str) -> dict:
                 "medicines_spoken": _spoken(call["items"]),
                 "medicines_detail": "\n".join(map(_detail, call["items"])),
                 "dose_time": _clock(call["dose_time"]),
+                "child_note": note,
+                "call_ref": call_ref(store.account_id(), call["id"]),
             },
             "app_overrides": {"initial_language_name": language},
         },
         "user_config": {"user_phone_number": number},
         "webhook_config": {
             "url": f"{config.PUBLIC_URL}/api/phone/webhook?token={token}",
-            "metadata": {"token": token, "call_id": call["id"], "account": store.account_id()},
+            "metadata": metadata,
         },
     }
 
@@ -264,6 +276,7 @@ def _verdict(variables: object, parent_name: str) -> dict:
             summary = f"{summary} {parent_name} asked us to tell you: {passed_on}"
     minutes = int(minutes.strip() or 0)
     return {
+        "note_delivered": _line(variables.get("note_delivered")).lower() == "yes",  # nor this
         "stop": stop,
         "outcome": outcome,
         "message": summary,

@@ -22,7 +22,8 @@ from app.store import WrongState, account_id
 
 FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None}
 NULLABLE_CALL = dict.fromkeys(
-    ("outcome", "message", "callback_at", "attempt_id", "webhook_token", "number_hash", "interaction_id")
+    ("outcome", "message", "callback_at", "attempt_id", "webhook_token", "number_hash", "interaction_id",
+     "answered_at")
 )
 RECENT_PAGE = 25  # the scheduler reads only the newest calls, this many at a time
 CONFLICT_ATTEMPTS = 5  # a write that collided with another Lambda's transaction is tried again
@@ -96,6 +97,9 @@ def update_call(call_id: int, changes: dict, updated_by: str | None = None, **ex
             values[f":{column}"] = db.encode(column, value)
     for column, value in expected.items():
         names[f"#{column}"] = column
+        if value is None:
+            conditions.append(f"attribute_not_exists(#{column})")
+            continue
         conditions.append(f"#{column} = :was_{column}")
         values[f":was_{column}"] = db.encode(column, value)
     if updated_by is not None:

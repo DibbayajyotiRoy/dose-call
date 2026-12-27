@@ -71,6 +71,9 @@ def update_call(call_id: int, changes: dict, updated_by: str | None = None, **ex
     before `updated_by`). Whether it did."""
     where, params = ["account_id = ?", "id = ?"], [account_id(), call_id]
     for column, value in expected.items():
+        if value is None:
+            where.append(f"{column} IS NULL")
+            continue
         where.append(f"json({column}) = json(?)" if column in db.JSON_COLUMNS else f"{column} = ?")
         params.append(db.encode(column, value))
     if updated_by is not None:

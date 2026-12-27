@@ -101,6 +101,30 @@ def take_prescription() -> None:
     ])
 
 
+def take_dictation() -> None:
+    message = "That is all the recordings we can take today. You can still type the note."
+    take([
+        (f"dictation#{store.account_id()}", config.DICTATIONS_PER_ACCOUNT, message),
+        ("dictation#all", config.DICTATIONS_PER_DAY, message),
+    ])
+
+
+def take_note() -> list[str]:
+    message = "That is all the notes for today. Please try again tomorrow."
+    return take([
+        (f"note#{store.account_id()}", config.NOTES_PER_ACCOUNT, message),
+        ("note#all", config.NOTES_PER_DAY, message),
+    ])
+
+
+def take_summary() -> None:
+    message = "That is all the weekly summaries for today."
+    take([
+        (f"summary#{store.account_id()}", config.SUMMARIES_PER_ACCOUNT, message),
+        ("summary#all", config.SUMMARIES_PER_DAY, message),
+    ])
+
+
 def take_signup(address: str) -> list[str]:
     message = "Too many new accounts today. Please try again tomorrow."
     today = config.now().date().isoformat()

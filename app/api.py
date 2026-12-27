@@ -1,13 +1,18 @@
 """HTTP routes. Handlers are sync so blocking Sarvam calls run in the threadpool."""
+import io
 import json
 import logging
 import math
+import wave
+from array import array
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query, Response, UploadFile, WebSocket
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response, UploadFile, WebSocket
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
-from app import accounts, calls, config, diagnosis, limits, live, metrics, phone, sarvam, store, usage
+from app import (
+    accounts, calls, config, diagnosis, limits, live, metrics, notes, phone, sarvam, store, summary, usage,
+)
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -20,6 +25,7 @@ def _text(max_length: int, min_length: int = 0, pattern: str | None = None):
 
 
 ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+MAX_ANSWERED_BYTES = 1024
 CallId = Annotated[int, Path(ge=1, le=2**62)]
 Measure = Annotated[float, Field(ge=0, le=1e9, allow_inf_nan=False)]  # browsers send fractions
 
@@ -57,6 +63,12 @@ class Setup(BaseModel):
         if lang not in config.LANGUAGES:
             raise ValueError("unsupported language")
         return lang
+
+
+class Note(BaseModel):
+    """What the child wants passed on."""
+
+    text: Annotated[str, Field(max_length=2000)]  # notes.save holds it to its real length
 
 
 class ClientTiming(BaseModel):
@@ -152,6 +164,27 @@ def phone_webhook(payload: dict, token: str = "") -> dict:
     return {"ok": True}
 
 
+async def _ref(request: Request) -> object:
+    """The "ref" of a small JSON body, read no further than it needs to be: anyone can post here."""
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_ANSWERED_BYTES:
+            raise HTTPException(413, "That request is too large.")
+    try:
+        body = json.loads(data)
+    except (ValueError, RecursionError):
+        return None
+    return body.get("ref") if isinstance(body, dict) else None
+
+
+@router.post("/phone/answered")
+def phone_answered(ref: Annotated[object, Depends(_ref)]) -> dict:
+    """The phone agent says the call was picked up."""
+    calls.phone_answered(ref)
+    return {"ok": True}
+
+
 @router.post("/calls/{call_id}/decline")
 def decline(call_id: CallId) -> dict:
     """Reject the call."""
@@ -225,6 +258,57 @@ def week() -> dict:
     return {"calls": calls.week()}
 
 
+@router.get("/week/summary")
+def week_summary() -> dict:
+    """The last 7 days in two sentences."""
+    return summary.week()
+
+
+@router.post("/note/dictate")
+def dictate_note(file: UploadFile) -> dict:
+    """A spoken note as text. Saves nothing."""
+    if file.content_type not in ("audio/wav", "audio/x-wav", "audio/wave"):
+        raise HTTPException(400, "Send the recording as a WAV file.")
+    data = _read(file, config.MAX_NOTE_AUDIO_BYTES, "That recording is too long. Keep it under 30 seconds.")
+    silent = HTTPException(422, "We didn't hear anything. Please try again.")
+    if _peak(data) <= config.NOTE_SILENCE_PEAK:
+        raise silent
+    limits.take_dictation()
+    text = sarvam.dictate(data)
+    if not text:
+        raise silent
+    return {"text": text}
+
+
+@router.get("/note")
+def get_note() -> dict:
+    """The note for the parent, and whether they have heard it."""
+    return notes.view()
+
+
+@router.put("/note")
+def put_note(note: Note) -> dict:
+    """Leave a note for the next call, in place of any earlier one."""
+    return notes.save(note.text)
+
+
+@router.delete("/note")
+def delete_note() -> dict:
+    return notes.delete()
+
+
+def _peak(wav: bytes) -> int:
+    """The loudest sample of a 16-bit WAV. HTTPException if it is not one."""
+    try:
+        with wave.open(io.BytesIO(wav)) as audio:
+            if audio.getsampwidth() == 2:
+                frames = audio.readframes(audio.getnframes())
+                return max(map(abs, array("h", frames[: len(frames) // 2 * 2])), default=0)
+    except (wave.Error, EOFError):
+        pass
+    raise HTTPException(400, "Send the recording as a WAV file.")
+
+
 def _fit(medicine: dict) -> dict:
     """An extracted medicine cut to what PUT /api/setup accepts, so saving it cannot fail on length."""
     return {
@@ -236,12 +320,13 @@ def _fit(medicine: dict) -> dict:
     }
 
 
-def _read(upload: UploadFile) -> bytes:
+def _read(upload: UploadFile, most: int | None = None, too_large: str = "") -> bytes:
     # ponytail: Starlette has already spooled the body to disk; cap it at a proxy if exposed.
+    most = config.MAX_UPLOAD_BYTES if most is None else most
     data = bytearray()
     while chunk := upload.file.read(config.UPLOAD_CHUNK_BYTES):
         data += chunk
-        if len(data) > config.MAX_UPLOAD_BYTES:
-            limit = config.MAX_UPLOAD_BYTES // (1024 * 1024)
-            raise HTTPException(400, f"That file is too large. The limit is {limit} MB.")
+        if len(data) > most:
+            limit = f"That file is too large. The limit is {most // (1024 * 1024)} MB."
+            raise HTTPException(400, too_large or limit)
     return bytes(data)

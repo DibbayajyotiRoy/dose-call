@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 MILESTONES = frozenset((
     "ringing", "answered", "session_invoked", "session_started", "session_failed",
     "browser_connected", "opening_sent", "live_error", "ended",
-    "phone_placed", "webhook_rejected", "webhook_ignored",
+    "phone_placed", "phone_answered", "webhook_rejected", "webhook_ignored",
 ))
 
 

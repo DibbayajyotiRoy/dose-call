@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS calls (
     attempt_id TEXT,                         -- Sarvam's id for a phone call
     webhook_token TEXT,                      -- what a phone call's webhook must present
     number_hash TEXT,                        -- HMAC of the telephone number rung
-    interaction_id TEXT                      -- Sarvam's id for an answered call: its recording
+    interaction_id TEXT,                     -- Sarvam's id for an answered call: its recording
+    answered_at TEXT                         -- when a phone call's agent said it was picked up
 );
 CREATE TABLE IF NOT EXISTS call_events (
     id INTEGER PRIMARY KEY,
@@ -77,7 +78,7 @@ ADDED_COLUMNS = {  # table -> columns a database made earlier may lack
     "medicines": {"account_id": "TEXT"},
     "calls": {
         "channel": "TEXT NOT NULL DEFAULT 'browser'", "attempt_id": "TEXT", "webhook_token": "TEXT",
-        "account_id": "TEXT", "number_hash": "TEXT", "interaction_id": "TEXT",
+        "account_id": "TEXT", "number_hash": "TEXT", "interaction_id": "TEXT", "answered_at": "TEXT",
     },
     "call_events": {"account_id": "TEXT"},
 }

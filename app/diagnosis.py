@@ -86,6 +86,17 @@ def _phone(call: dict, last: dict, why: str, now: datetime) -> tuple[str, str, s
             "The call ran longer than PHONE_RESULT_TIMEOUT_SECONDS, or Sarvam was slow.",
         )
     attempt = last.get("phone_placed", {}).get("detail", "no attempt id")
+    answered = call.get("answered_at")
+    if call["status"] == "ringing" and answered:
+        return (
+            f"Answered {_minutes(answered, now)} min ago, waiting for the result.",
+            "phone_answered", "Wait for the call to end.",
+        )
+    if answered:
+        return (
+            "The parent answered, but no result ever came back from Sarvam.", "phone_answered",
+            f"Check DOSE_CALL_PUBLIC_URL is reachable, and look up {attempt} in Sarvam's call logs.",
+        )
     if call["status"] == "ringing":
         return (
             f"Waiting for the phone result for {_minutes(call['created_at'], now)} min.",

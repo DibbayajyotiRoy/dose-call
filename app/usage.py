@@ -11,6 +11,7 @@ log = logging.getLogger(__name__)
 COUNTS = {  # column of the owner's page -> the action it counts
     "logins": "logged_in", "prescriptions": "read_prescription",
     "phone_calls": "phone_call", "browser_calls": "browser_call", "agent_uses": "agent_call",
+    "notes": "note",
 }
 
 

@@ -8,7 +8,7 @@ from tests.test_accounts import NUMBER, PASSWORD, User, anyone, both_stores  # n
 from tests.test_phone import sarvam_phone  # noqa: F401
 from tests.test_store import backend, dynamodb  # noqa: F401
 
-TOOLS = ["get_schedule", "get_today", "get_week", "set_medicine_times", "call_parent_now"]
+TOOLS = ["get_schedule", "get_today", "get_week", "set_medicine_times", "leave_note", "call_parent_now"]
 
 
 class Agent(User):
@@ -111,7 +111,7 @@ def test_reading_and_calling_never_shows_the_number(sarvam_phone):  # noqa: F811
     today, week = asha.read("get_today"), asha.read("get_week")
     assert today["doses"] == [{"time": "08:00", "medicines": ["Zyxopril 5 mg"], "status": "ringing"}]
     assert today["calls"] == week["calls"] and "transcript" not in week["calls"][0]
-    outputs = [asha.tool(name) for name in TOOLS]
+    outputs = [asha.tool(name) for name in TOOLS if name != "leave_note"]
     outputs.append(asha.tool("set_medicine_times", medicine="zyxopril", times=["09:00"]))
     outputs.append(asha.tool("set_medicine_times", medicine="x", times=[]))
     assert "98300" not in str(outputs)

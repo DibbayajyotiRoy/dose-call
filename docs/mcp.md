@@ -31,6 +31,7 @@ Tested with Claude Code. Codex is untested. Claude's website and phone app do no
 | `get_today` | Show today's calls and answers |
 | `get_week` | Show the last 7 days |
 | `set_medicine_times` | Change one medicine's times |
+| `leave_note` | Pass on a message in the next call |
 | `call_parent_now` | Ring your parent, for real |
 
 ## Safety

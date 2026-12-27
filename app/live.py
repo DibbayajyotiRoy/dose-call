@@ -615,7 +615,8 @@ class _Session:
         """Save a goodbye that was never heard out, so a call that ends now keeps its result."""
         if self.ending is None:
             return
-        reply, self.ending = self.ending, None
+        # not heard out, so the child's note in it stays waiting
+        reply, self.ending = {**self.ending, "note_id": None}, None
         try:
             calls.commit(self.call_id, self.unsaved, reply)
         except (calls.UnknownCall, calls.WrongState) as error:

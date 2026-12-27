@@ -8,7 +8,7 @@ and those are checked first. Anything that would need medical advice gets one fi
 
 NEEDS NATIVE REVIEW: the ta, te, mr, gu, kn, ml, pa and od lines in PHRASES and TALK (and their
 "at HH:MM" clock lines) have not been read by a native speaker; nor have the Bengali and Hindi
-lines in TALK and the time words.
+lines in TALK, the time words and NOTE_LINES.
 """
 import json
 import logging
@@ -388,6 +388,21 @@ TALK = {
     ),
 }
 
+# The child's note, said after the goodbye: (with the child's name, without it).
+NOTE_LINES = {
+    "hi-IN": ("{child} का संदेश है: {note}", "आपके बच्चे का संदेश है: {note}"),
+    "bn-IN": ("{child} বলেছে: {note}", "আপনার সন্তান বলেছে: {note}"),
+    "ta-IN": ("{child} சொல்லச் சொன்னது: {note}", "உங்கள் பிள்ளை சொல்லச் சொன்னது: {note}"),
+    "te-IN": ("{child} మీకు చెప్పమన్నది: {note}", "మీ బిడ్డ మీకు చెప్పమన్నది: {note}"),
+    "mr-IN": ("{child} यांचा निरोप आहे: {note}", "तुमच्या मुलांचा निरोप आहे: {note}"),
+    "gu-IN": ("{child} નો સંદેશ છે: {note}", "તમારા સંતાનનો સંદેશ છે: {note}"),
+    "kn-IN": ("{child} ಅವರ ಸಂದೇಶ: {note}", "ನಿಮ್ಮ ಮಗುವಿನ ಸಂದೇಶ: {note}"),
+    "ml-IN": ("{child} അറിയിക്കാൻ പറഞ്ഞത്: {note}", "നിങ്ങളുടെ മക്കൾ അറിയിക്കാൻ പറഞ്ഞത്: {note}"),
+    "pa-IN": ("{child} ਦਾ ਸੁਨੇਹਾ ਹੈ: {note}", "ਤੁਹਾਡੇ ਬੱਚੇ ਦਾ ਸੁਨੇਹਾ ਹੈ: {note}"),
+    "od-IN": ("{child}ଙ୍କ ବାର୍ତ୍ତା: {note}", "ଆପଣଙ୍କ ପିଲାଙ୍କ ବାର୍ତ୍ତା: {note}"),
+    "en-IN": ("{child} says: {note}", "Your child says: {note}"),
+}
+
 # Meal instructions in the family's notes (English), by the Talk field that says them.
 # ponytail: English notes only; anything else is "not written here".
 MEALS = {
@@ -630,6 +645,12 @@ def opening(parent_name: str, lang: str, items: list[Item], child_name: str = ""
         question = phrases.question.format(medicines=_medicine_phrase(lang, items))
     disclosure = _talk(lang).disclosure if child_name else phrases.disclosure
     return f"{disclosure.format(name=parent_name, child=child_name)} {question}"
+
+
+def note_line(lang: str, child_name: str, note: str) -> str:
+    """The child's note as the last thing said on a call. `child_name` is "" when unknown."""
+    named, unnamed = NOTE_LINES.get(lang, NOTE_LINES["en-IN"])
+    return (named if child_name else unnamed).format(child=child_name, note=note)
 
 
 def _which(lang: str, items: list[Item]) -> str:

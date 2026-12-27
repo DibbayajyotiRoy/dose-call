@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from functools import cache
 from zoneinfo import available_timezones
 
-from app import config, limits, store, usage
+from app import config, limits, notes, store, usage
 
 log = logging.getLogger(__name__)
 
@@ -175,6 +175,8 @@ def delete(password: str) -> None:
         if session["account"] == account:
             backend.delete_record("SESSION", digest)
     backend.delete_data()
+    notes.delete()
+    backend.delete_record("SUMMARY", account)  # app/summary.py
     for hashed, _ in backend.records(f"NUMBER#{account}"):
         backend.delete_record(f"NUMBER#{account}", hashed)
     backend.delete_record("USER", row["username"])

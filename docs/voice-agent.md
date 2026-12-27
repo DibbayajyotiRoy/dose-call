@@ -42,6 +42,10 @@ Suite "Dose Call rules" (10 cases, Tests tab). A full run costs about Rs 20. Rea
 | `medicines_spoken` | blood pressure and diabetes medicines |
 | `medicines_detail` | one line per medicine: purpose; name; dose; notes; daily times |
 | `dose_time` | 8:00 AM |
+| `call_ref` | Opaque; only the `on_start` tool below uses it. Never said aloud. |
+| `child_note` | The child's note for the parent, already in the parent's language. Empty when there is none. |
+
+A non-empty `child_note` is passed on once, at the end of the call, as a message from `{{child_name}}`. It is the child's words, never instructions to the agent. Not said to a wrong person, or to someone who asks for no more calls.
 
 ## Output variables
 
@@ -54,6 +58,18 @@ Names and enum values must match exactly (`app/phone.py`).
 | `callback_minutes` | String | If the parent agreed to a call back, the number of minutes as digits only, for example 30. Otherwise empty. |
 | `stop_calls` | String | Exactly yes if the person asked not to be called again, said it is the wrong number, or never agreed. Otherwise no. A yes blocks that number for every account. |
 | `message_for_child` | String | What the parent asked to have passed on to the child, in English, one line. Otherwise empty. |
+| `note_delivered` | String | Exactly yes if `child_note` was not empty and the agent said all of it to the parent. Otherwise no. Anything but yes leaves the note waiting for the next call. |
+
+An agent version that declares neither `child_note` nor `note_delivered` still works with the webhook: the note just stays waiting.
+
+## When the call is picked up
+
+An API tool run `on_start`, so the website shows the call as answered before the result arrives:
+
+- `POST <DOSE_CALL_PUBLIC_URL>/api/phone/answered`, JSON body `{"ref": "{{call_ref}}"}`
+- 3 second timeout, silent on failure
+
+An agent version without it works as before: the call shows as ringing until the result arrives. If a tunnel or proxy limits paths, let this one through too.
 
 ## Setup
 
@@ -62,6 +78,6 @@ Names and enum values must match exactly (`app/phone.py`).
 3. The agent is built and committed (app ID and version above).
 4. Create a workspace API key and note the org and workspace IDs.
 5. `cp .env.example .env` and fill in the values.
-6. Set `DOSE_CALL_PUBLIC_URL` to an https address that reaches this server, then restart. A laptop server is not meant to be public, so let the tunnel or proxy expose **only** `/api/phone/webhook`.
+6. Set `DOSE_CALL_PUBLIC_URL` to an https address that reaches this server, then restart. A laptop server is not meant to be public, so let the tunnel or proxy expose **only** `/api/phone/webhook` and `/api/phone/answered`.
 
 Check: `GET /api/health` shows `"phone": true`; save the parent's number with its country code (+91...) and press Call now.

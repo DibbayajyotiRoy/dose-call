@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app import accounts, api, calls, config, limits, store, usage
+from app import accounts, api, calls, config, limits, notes, store, usage
 
 log = logging.getLogger(__name__)
 router = APIRouter(include_in_schema=False)
@@ -40,6 +40,11 @@ class NewTimes(NoArguments):
     )
 
 
+class NewNote(NoArguments):
+    text: str = Field(min_length=1, max_length=config.MAX_NOTE_LENGTH,
+                      description="The message, in any Indian language or English.")
+
+
 def get_schedule(_: NoArguments) -> dict:
     saved = api.get_setup()
     return {
@@ -60,7 +65,10 @@ def get_today(_: NoArguments) -> dict:
          "status": latest.get(clock, "not called")}
         for clock, items in calls.dose_schedule().items()
     ]
-    return {"date": today, "time_now": config.now().strftime("%H:%M"), "doses": doses, "calls": made}
+    note = notes.view()["note"]
+    waiting = note["text"] if note and not note["delivered_at"] else None
+    return {"date": today, "time_now": config.now().strftime("%H:%M"), "doses": doses, "calls": made,
+            "note_waiting": waiting}
 
 
 def get_week(_: NoArguments) -> dict:
@@ -81,6 +89,10 @@ def set_medicine_times(new: NewTimes) -> dict:
     return {"medicine": names[found[0]], "times": after["medicines"][found[0]]["times"]}
 
 
+def leave_note(new: NewNote) -> dict:
+    return notes.save(new.text)
+
+
 def call_parent_now(_: NoArguments) -> dict:
     call_id = api.call_now()["call_id"]
     phone = calls.detail(call_id)["channel"] == "phone"
@@ -94,7 +106,10 @@ def _by_phone(phone: str) -> bool:
 def _call(call: dict) -> dict:
     """A call without what was said."""
     keys = ("date", "medicines", "status", "outcome", "message", "callback_at", "channel")
-    return {"time": call["dose_time"], **{key: call[key] for key in keys}}
+    said = {"time": call["dose_time"], **{key: call[key] for key in keys}}
+    if call["status"] == "ringing" and call["answered_at"]:
+        said["status"] = "on the call now"
+    return said
 
 
 def _tool(work, arguments: type[BaseModel], description: str, **hints: bool) -> tuple:
@@ -109,11 +124,14 @@ TOOLS = dict([
     _tool(get_schedule, NoArguments, "Who is called, in which language, the medicines and their "
           "times, and whether calls ring a telephone or the browser page.", readOnlyHint=True),
     _tool(get_today, NoArguments, "Today's doses and calls: whether each was answered, what came of "
-          "it, the message from it and any promised call back.", readOnlyHint=True),
+          "it, the message from it, any promised call back and a note still waiting to be passed "
+          "on.", readOnlyHint=True),
     _tool(get_week, NoArguments, "The calls of the last 7 days and what came of each.",
           readOnlyHint=True),
     _tool(set_medicine_times, NewTimes, "Change the daily times of one medicine already on the "
           "schedule. Use only when the user asks.", readOnlyHint=False, destructiveHint=True),
+    _tool(leave_note, NewNote, "Leave a short message the call agent passes on to the parent in the "
+          "next call. Use only when the user asks.", readOnlyHint=False, destructiveHint=True),
     _tool(call_parent_now, NoArguments, "Places a real phone call to the parent right now, about "
           "every medicine with a time (it rings the browser page if phone calls are not set up). Use "
           "only when the user asks for a call.", readOnlyHint=False, destructiveHint=True),

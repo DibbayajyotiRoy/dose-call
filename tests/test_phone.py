@@ -100,6 +100,8 @@ def test_the_request_is_as_documented(sarvam_phone):
                     "purpose: diabetes; name: Metformin; dose: 500 mg; daily times: 8:00 AM"
                 ),
                 "dose_time": "8:00 AM",
+                "child_note": "",
+                "call_ref": phone.call_ref(ACCOUNT, call_id),
             },
             "app_overrides": {"initial_language_name": "Bengali"},
         },

@@ -14,7 +14,7 @@ MEDICINE = {"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure", "
 SETUP = {"parent_name": "Ma", "child_name": "Riya", "lang": "hi-IN", "phone": "+91 98300-00000", "medicines": [MEDICINE], "consent": True}
 CALL_KEYS = {
     "id", "date", "dose_time", "medicines", "status", "outcome", "message", "callback_at", "created_at", "channel",
-    "has_recording",
+    "has_recording", "answered_at",
 }
 EVENT_KEYS = {"id", "call_id", "turn", "step", "ms", "ok", "detail", "created_at"}
 TIMING = {
@@ -206,7 +206,7 @@ def _routes() -> set[tuple[str, str]]:
 def test_every_route_needs_a_session():
     assert OPEN_PATHS == {  # widening this needs a reason
         "/api/health", "/api/languages", "/api/accounts", "/api/login", "/api/phone/webhook",
-        "/api/admin/usage",
+        "/api/phone/answered", "/api/admin/usage",
     }
     anyone = TestClient(app, raise_server_exceptions=False)
     guarded = [(method, path) for method, path in _routes() if path not in OPEN_PATHS]

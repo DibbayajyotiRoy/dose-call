@@ -15,12 +15,14 @@ from concurrent.futures import Future, wait
 from contextvars import copy_context
 from datetime import datetime, timedelta
 
-from app import config, conversation, limits, logs, metrics, phone, sarvam, sarvam_stream, store, usage
+from app import (
+    config, conversation, limits, logs, metrics, notes, phone, sarvam, sarvam_stream, store, usage,
+)
 from app.store import WrongState
 
 log = logging.getLogger(__name__)
 
-CALL_COLUMNS = "id, date, dose_time, medicines, status, outcome, message, callback_at, created_at, channel"
+CALL_COLUMNS = "id, date, dose_time, medicines, status, outcome, message, callback_at, created_at, channel, answered_at"
 
 CUT_OFF = " was cut off. Please call them."
 FAULTS = ("cut_off", "restarted", "inactive", "no_result", "phone_failed")  # ends that are our failure
@@ -36,7 +38,7 @@ class UnknownCall(LookupError):
 
 
 class Forbidden(PermissionError):
-    """A webhook that does not carry its call's token."""
+    """A request from the phone service that does not carry its call's proof."""
 
 
 def start(
@@ -118,10 +120,34 @@ def phone_result(token: str, payload: dict) -> None:
     with store.as_account(account):
         call, family = _webhook_call(token, metadata)
         with logs.about(call["id"]):
-            _apply_result(call, family, phone.parse_webhook(payload, family["parent_name"]))
+            result = phone.parse_webhook(payload, family["parent_name"])
+            _apply_result(call, family, result, metadata.get("note"))
 
 
-def _apply_result(call: dict, family: dict, result: dict) -> None:
+def phone_answered(ref: object) -> None:
+    """The phone agent says a call was picked up. Kept once, while the call is still ringing.
+
+    The status stays "ringing": only the webhook ends the call.
+    """
+    parts = ref.split(".") if isinstance(ref, str) else []
+    if len(parts) == 3:
+        account, number, _ = parts
+        if re.fullmatch(r"[0-9a-z_-]{1,64}", account) and re.fullmatch(r"[1-9][0-9]{0,17}", number):
+            call_id = int(number)
+            if secrets.compare_digest(ref.encode(), phone.call_ref(account, call_id).encode()):
+                with store.as_account(account), logs.about(call_id):
+                    now = _stamp()
+                    changes = {"answered_at": now, "updated_at": now}  # expiry counts from here
+                    if store.current().update_call(
+                        call_id, changes, status="ringing", channel="phone", answered_at=None
+                    ):
+                        metrics.milestone(call_id, "phone_answered")
+                return
+    log.warning("phone answered signal rejected")
+    raise Forbidden("This is not one of our calls.")
+
+
+def _apply_result(call: dict, family: dict, result: dict, note_id: object) -> None:
     if result.get("stop") and call["number_hash"]:
         limits.block(call["number_hash"])  # first: a late or repeated webhook must still be obeyed
     changes = _phone_changes(call, family["parent_name"], result)
@@ -133,6 +159,8 @@ def _apply_result(call: dict, family: dict, result: dict) -> None:
             call["id"], "webhook_ignored", f"{why}: Sarvam reported {result['status']}", repeat
         )
         return
+    if result["note_delivered"] and not result["stop"] and isinstance(note_id, str):
+        notes.delivered(note_id)
     if result["status"] == "failed" and not result["connected"]:
         log.warning("call %s failed: %s", call["id"], result["reason"])
     said = f"{result['status']} {result['reason']}".strip()
@@ -180,17 +208,25 @@ def think(call_id: int, heard: str) -> dict:
     """The reply to `heard`, saving nothing: conversation.reply's result plus "llm_ms"."""
     call, family = _active(call_id)
     started = time.perf_counter()
+    transcript = [*map(_without_note, call["transcript"]), _parent_line(heard)]
     result = conversation.reply(
-        family["lang"], call["items"], call["transcript"] + [_parent_line(heard)],
+        family["lang"], call["items"], transcript,
         parent_name=family["parent_name"],
         child_name=family.get("child_name", ""),
         now=config.now().strftime("%H:%M"),
     )
+    # only to someone who has said something: a call that was silent throughout told nobody
+    spoke = any(line["text"] for line in transcript if line["role"] == "parent")
+    if result["done"] and result["outcome"] in phone.OUTCOMES and spoke:
+        result = _with_note(result, family)
     return {**result, "llm_ms": round((time.perf_counter() - started) * 1000)}
 
 
 def commit(call_id: int, heard: str, result: dict) -> None:
-    """Save the parent's words and the reply `think` made, finishing the call when it says so."""
+    """Save the parent's words and the reply `think` made, finishing the call when it says so.
+
+    A finished call marks the note in its last line as heard: pass no "note_id" if it was not.
+    """
     call, _ = _active(call_id)
     _save_reply(call, heard, result)
     # never the words themselves: logs are not the place for what a parent says
@@ -269,7 +305,8 @@ def expire_unanswered(now: datetime | None = None) -> None:
                 f"We got no result for the {call['dose_time']} call to {family()['parent_name']}. "
                 "Please call them."
             )
-            stale = _before(now, config.PHONE_RESULT_TIMEOUT_SECONDS)
+            talk = config.PHONE_TALK_SECONDS if call.get("answered_at") else 0
+            stale = _before(now, config.PHONE_RESULT_TIMEOUT_SECONDS + talk)
             if _close(call["id"], now, message, "no_result", status=status, updated_by=stale):
                 log.warning("call %s had no phone result", call["id"])
 
@@ -526,15 +563,37 @@ def _save_transcript(call_id: int, old: list[dict], new: list[dict]) -> None:
         raise WrongState(f"Call {call_id} changed while this was being processed.")
 
 
+def _with_note(result: dict, family: dict) -> dict:
+    """The goodbye with the child's waiting note after it, or as it was."""
+    waiting = notes.pending(family["lang"])
+    if waiting is None:
+        return result
+    note_id, spoken = waiting
+    line = conversation.note_line(family["lang"], family.get("child_name", ""), spoken)
+    return {**result, "say": f"{result['say']} {line}", "note_id": note_id, "note_line": line}
+
+
+def _without_note(line: dict) -> dict:
+    """A transcript line as a model may see it: the note is the child's words, and stays out."""
+    if "note" not in line:
+        return line
+    return {"role": line["role"], "text": line["text"].removesuffix(line["note"]).rstrip()}
+
+
 def _save_reply(call: dict, heard: str, result: dict) -> None:
     """Store both lines of a turn and, when the call is over, its result."""
-    said = [_parent_line(heard), {"role": "agent", "text": result["say"]}]
+    agent = {"role": "agent", "text": result["say"]}
+    if result.get("note_line"):
+        agent["note"] = result["note_line"]
+    said = [_parent_line(heard), agent]
     changes = _turn_changes(call, said, result)
     if not store.current().update_call(
         call["id"], changes, status="active", transcript=call["transcript"]
     ):
         raise WrongState(f"Call {call['id']} changed while this turn was being processed.")
     if result["done"]:
+        if result.get("note_id"):
+            notes.delivered(result["note_id"])
         _ended(call["id"], f"completed: {result.get('outcome')}")
 
 

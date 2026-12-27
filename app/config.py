@@ -73,6 +73,7 @@ SERVERLESS = bool(os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))        # running i
 PUBLIC_URL = os.environ.get("DOSE_CALL_PUBLIC_URL", "").strip().rstrip("/")  # https, for webhooks
 PHONE_REQUEST_TIMEOUT_SECONDS = 10
 PHONE_RESULT_TIMEOUT_SECONDS = 600  # a phone call with no webhook by then is closed
+PHONE_TALK_SECONDS = 300        # the agent's own call limit: added once a call is known to be answered
 MAX_PHONE_MESSAGE_CHARS = 200   # each of the summary and the parent's message to the child
 
 RING_TIMEOUT_SECONDS = 60       # an unanswered ring becomes "unanswered"
@@ -131,6 +132,12 @@ BROWSER_CALLS_PER_DAY = _limit("DOSE_CALL_BROWSER_CALLS_PER_DAY", 300)
 SIGNUPS_PER_ADDRESS = _limit("DOSE_CALL_SIGNUPS_PER_ADDRESS", 20)  # Indian mobile networks share addresses
 SIGNUPS_PER_DAY = _limit("DOSE_CALL_SIGNUPS_PER_DAY", 200)
 LOGIN_FAILURES = _limit("DOSE_CALL_LOGIN_FAILURES", 10)
+DICTATIONS_PER_ACCOUNT = _limit("DOSE_CALL_DICTATIONS_PER_ACCOUNT", 20)
+DICTATIONS_PER_DAY = _limit("DOSE_CALL_DICTATIONS_PER_DAY", 300)
+NOTES_PER_ACCOUNT = _limit("DOSE_CALL_NOTES_PER_ACCOUNT", 10)
+NOTES_PER_DAY = _limit("DOSE_CALL_NOTES_PER_DAY", 300)
+SUMMARIES_PER_ACCOUNT = _limit("DOSE_CALL_SUMMARIES_PER_ACCOUNT", 20)
+SUMMARIES_PER_DAY = _limit("DOSE_CALL_SUMMARIES_PER_DAY", 500)
 USAGE_RECENT = 100
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -144,6 +151,11 @@ MAX_NOTES_LENGTH = 200
 MAX_PARENT_NAME_LENGTH = 40
 MAX_PHONE_LENGTH = 20
 MAX_CHILD_NAME_LENGTH = 40
+MAX_NOTE_LENGTH = 200           # the child's note for the parent
+MAX_NOTE_SPOKEN_CHARS = 500     # its translation; with the call's last line, well inside speech's limit
+MAX_NOTE_AUDIO_BYTES = 1_000_000  # 30 s of 16 kHz mono WAV
+NOTE_SILENCE_PEAK = 300         # no 16-bit sample louder than this: silence, which speech-to-text invents words for
+NOTE_REFUSAL_THRESHOLD = 0.5    # sarvam-prism's "yes" at or above this refuses the note
 
 METRICS_EVENTS = 500            # /api/metrics summarises this many recent events
 METRICS_CALLS = 20
