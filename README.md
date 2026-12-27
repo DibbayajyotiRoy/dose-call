@@ -6,6 +6,16 @@
 
 [![Home page: Ma hasn't taken it yet, the week, and what Ma said](docs/images/home-laptop.png)](https://preview-5tqt--dose-call.amplify.app)
 
+## In short
+
+| Question | Answer | See |
+|---|---|---|
+| Does it work? | Yes. It makes real phone calls, one of them to the builder's own mother. | [Two real calls](https://preview-5tqt--dose-call.amplify.app/demo-full.mp4) · [Live app](https://preview-5tqt--dose-call.amplify.app) |
+| How deep is Sarvam? | 9 products, each with a job in the app. | [Table](#built-on-sarvam) |
+| Who is it for? | Anyone living away from family who take medicines. | [How it works](#how-it-works) |
+| What is new? | It phones them. No app or smartphone needed. It asks again after a quick "yes". | [Phone calls](docs/voice-agent.md) |
+| Is it safe? | No medical advice. Emergencies are flagged. | [Test results](#results) |
+
 ## How it works
 
 1. **Photograph** the prescription.
