@@ -17,6 +17,7 @@ export interface SetupInput {
   parent_name: string
   lang: string // BCP-47, e.g. "bn-IN"
   phone: string
+  child_phone?: string // where an urgent call is put through to; missing from an older server
   medicines: Medicine[]
 }
 
@@ -42,6 +43,8 @@ export interface Call {
   callback_at: string | null // when the parent will be rung again, same format
   has_recording: boolean // a real phone call whose audio can be fetched
   answered_at: string | null // when they picked up; a phone call stays "ringing" until its result is in
+  urgent?: boolean | null
+  mood?: 'calm' | 'happy' | 'sad' | 'worried' | 'upset' | 'unwell' | null
 }
 
 export interface TranscriptLine {

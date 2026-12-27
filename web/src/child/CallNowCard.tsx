@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, type Call, type Setup } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
+import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
 import { isLive } from '../ui/callState'
 import { clock, dateKey, daysAgo } from '../ui/format'
 import { headline, liveLine } from './headline'
@@ -16,6 +17,7 @@ interface Props {
   now: Date
   calls: Call[]
   loaded: boolean
+  urgent: Call | undefined // shown until it is opened or a later call is answered
   onCalled: () => Promise<void>
   onHear: (id: number) => void
   onOpen: (id: number) => void
@@ -32,7 +34,7 @@ function nextCall(times: string[], phone: string, phoneCalls: boolean | null, no
 }
 
 /** The answer in a sentence, then the one big action: ring the parent now. During a call, the call. */
-export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, loaded, onCalled, onHear, onOpen }: Props) {
+export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, loaded, urgent, onCalled, onHear, onOpen }: Props) {
   const name = setup.parent_name
   const phoneRings = setup.phone !== '' && phoneCalls !== false
   const times = [...new Set(setup.medicines.flatMap((medicine) => medicine.times))].sort()
@@ -66,9 +68,11 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
     }
   }
 
-  const { title, again } = busy ? { title: liveLine(name, call, answered, seconds), again: '' } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
+  const { title, again } = urgent ? { title: `Call ${name.length > 10 ? 'them' : name} now. It may be urgent.`, again: '' } : busy ? { title: liveLine(name, call, answered, seconds), again: '' } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
   // the server's words about the latest call, unless the headline already says them
-  const said = !busy && latest?.status === 'done' && latest.message && !title.includes(latest.message) ? latest : undefined
+  const said = urgent ? (urgent.message ? urgent : undefined) : !busy && latest?.status === 'done' && latest.message && !title.includes(latest.message) ? latest : undefined
+  const heard = urgent ?? latest
+  const dial = urgent && setup.phone // their own number to ring, when there is one
   const page = (
     <a href="/parent" target="_blank" rel="noopener" className="inline-block py-1 font-semibold text-ink underline underline-offset-4">
       {name}'s phone page
@@ -78,10 +82,10 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
   return (
     <section aria-label="Today">
       {justSetUp && <p className="mb-2 font-semibold leading-snug">All set.</p>}
-      <h1 aria-live="polite" className={`text-[1.625rem] font-bold leading-[1.15] text-balance wrap-break-word sm:text-4xl ${title.length > 48 ? 'line-clamp-3' : ''}`}>
+      <h1 aria-live="polite" className={`text-[1.625rem] font-bold leading-[1.15] text-balance wrap-break-word sm:text-4xl ${urgent ? 'text-problem' : title.length > 48 ? 'line-clamp-3' : ''}`}>
         {title}
       </h1>
-      {!busy && loaded && (
+      {!busy && !urgent && loaded && (
         <p className="mt-2 leading-snug text-muted text-pretty">
           {again || (title.startsWith('First call') ? null : next.when ? `${justSetUp && calls.length === 0 ? 'First' : 'Next'} call ${next.when}.` : 'You can still call right now.')}
           {!again && next.onPage && <> Rings on {page}.</>}
@@ -91,8 +95,14 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       )}
       {said && (
         <button type="button" onClick={() => onOpen(said.id)} className="mt-2 block min-h-11 cursor-pointer text-left leading-snug">
-          <span className="line-clamp-2 wrap-break-word">{said.message}</span>
+          <span className={`wrap-break-word ${urgent ? 'line-clamp-3' : 'line-clamp-2'}`}>{said.message}</span>
         </button>
+      )}
+      {dial && (
+        <a href={`tel:${dial.replace(/[ -]/g, '')}`} className={`${BUTTON_CLASS} mt-4 min-h-14 w-full text-xl wrap-break-word ${VARIANTS.primary}`}>
+          <Phone size={22} className="shrink-0" aria-hidden />
+          {name.length > 10 ? 'Phone them yourself' : `Phone ${name} yourself`}
+        </a>
       )}
       {busy ? (
         <div ref={status} tabIndex={-1} className="mt-4 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-y border-line py-2">
@@ -103,17 +113,18 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
             </span>
           )}
           <p className="min-w-0 flex-1 basis-40 leading-snug text-pretty">
+            {urgent && `${liveLine(name, call, answered, seconds)} `}
             {!call ? 'Starting the call.' : call.channel === 'phone' ? `On ${name}'s phone. The answer shows here.` : <>Keep this page open. {name} answers on {page}.</>}
           </p>
         </div>
       ) : (
         <>
-          <Button className="mt-4 min-h-14 w-full text-xl wrap-break-word" onClick={callNow} aria-label={`Call ${name} now`}>
+          <Button variant={dial ? 'secondary' : 'primary'} className={`w-full wrap-break-word ${dial ? 'mt-2' : 'mt-4 min-h-14 text-xl'}`} onClick={callNow} aria-label={dial ? undefined : `Call ${name} now`}>
             <Phone size={22} className="shrink-0" aria-hidden />
-            {name.length > 10 ? 'Call now' : `Call ${name} now`}
+            {dial ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
           </Button>
-          {latest?.has_recording && (
-            <Button variant="quiet" className="mt-2 min-h-11 px-0!" onClick={() => onHear(latest.id)}>
+          {heard?.has_recording && (
+            <Button variant="quiet" className={`min-h-11 px-0! ${dial ? 'mt-1' : 'mt-2'}`} onClick={() => onHear(heard.id)}>
               <Play size={18} aria-hidden />
               Hear the call
             </Button>

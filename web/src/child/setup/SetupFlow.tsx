@@ -28,8 +28,9 @@ const DEV_STEPS: Record<string, number> = { first: WHO, contact: WHO, schedule: 
 export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCancel }: Props) {
   const [step, setStep] = useState(() => DEV_STEPS[devView ?? ''] ?? (saved.medicines.length > 0 ? CHECK : WHO))
   const [medicines, setMedicines] = useState(() => (devView === 'first' ? [] : saved.medicines.map(toDraft)))
-  const [contact, setContact] = useState({ child_name: saved.child_name, parent_name: saved.parent_name, phone: saved.phone, consent: saved.phone !== '', lang: saved.lang || languages[0]?.code || 'hi-IN' })
+  const [contact, setContact] = useState({ child_name: saved.child_name, parent_name: saved.parent_name, phone: saved.phone, child_phone: saved.child_phone ?? '', consent: saved.phone !== '', lang: saved.lang || languages[0]?.code || 'hi-IN' })
   const [checkContact, setCheckContact] = useState(false) // show what is wrong with the contact
+  const [refused, setRefused] = useState('') // the server's words about the child's number
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const reduced = useReducedMotion()
@@ -52,7 +53,7 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
   }
 
   async function save() {
-    const wrong = contactErrors(contact.child_name, contact.parent_name, contact.phone, contact.consent, phoneCalls)
+    const wrong = contactErrors(contact.child_name, contact.parent_name, contact.phone, contact.consent, phoneCalls, contact.child_phone)
     if (Object.keys(wrong).length > 0) {
       setCheckContact(true)
       return go(WHO)
@@ -61,10 +62,14 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
     setError('')
     const phone = contact.phone.trim()
     try {
-      onSaved(await api.saveSetup({ ...contact, child_name: contact.child_name.trim(), parent_name: name, phone, consent: contact.consent && phone !== '', medicines: medicines.map(cleanMedicine) }))
+      onSaved(await api.saveSetup({ ...contact, child_name: contact.child_name.trim(), parent_name: name, phone, child_phone: phone ? contact.child_phone.trim() : '', consent: contact.consent && phone !== '', medicines: medicines.map(cleanMedicine) }))
     } catch (failure) {
-      setError((failure as Error).message)
+      const { message } = failure as Error
       setSaving(false)
+      if (!message.startsWith('Your number')) return setError(message)
+      setRefused(message)
+      setCheckContact(true)
+      go(WHO)
     }
   }
 
@@ -99,7 +104,11 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
               languages={languages}
               phoneCalls={phoneCalls}
               checkNow={checkContact}
-              onChange={setContact}
+              refused={refused}
+              onChange={(next) => {
+                setRefused('')
+                setContact(next)
+              }}
               // someone editing has medicines already: straight back to the check
               onNext={() => go(medicines.length > 0 ? CHECK : PRESCRIPTION)}
             />

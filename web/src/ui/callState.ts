@@ -19,7 +19,11 @@ export const isLive = (call: Call) => call.status === 'ringing' || call.status =
 /** The tag state of a call: its outcome, or "calling" while it is still going on. */
 export function callState(call: Call): TagState {
   if (isLive(call)) return 'calling'
+  if (call.urgent) return 'problem'
   // "done" means the parent picked up, so an unanswered outcome is a call they cut short
   if (call.status === 'done' && call.outcome === 'unanswered') return 'ended_early'
   return call.outcome ?? 'unanswered'
 }
+
+/** How they sounded, when it is worth saying. */
+export const moodLine = (call: Call) => (call.mood && call.mood !== 'calm' ? `Sounded ${call.mood}` : '')

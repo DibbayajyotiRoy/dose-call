@@ -13,6 +13,7 @@ import { devView } from './devView'
 import Messages from './Messages'
 import NoteBox from './NoteBox'
 import Summary from './Summary'
+import { useUrgent } from './useUrgent'
 import { useWeek } from './useWeek'
 import { dueAt, scheduleTimes } from './week'
 import WeekStrip from './WeekStrip'
@@ -36,6 +37,7 @@ export default function Home({ setup, phoneCalls, justSetUp, onEdit, messagesOpe
   const now = useNow(10_000)
   const devCall = devView === 'sheet' ? calls.find((call) => call.message) : undefined
   const openedCall = typeof open === 'object' && open && 'call' in open ? calls.find((call) => call.id === open.call) : devCall
+  const urgent = useUrgent(calls, openedCall)
   // changes when a call finishes, not on every poll
   const finished = calls.filter((call) => call.status === 'done' || call.status === 'unanswered').map((call) => `${call.id}:${call.outcome}`).join()
   const name = setup.parent_name
@@ -49,7 +51,7 @@ export default function Home({ setup, phoneCalls, justSetUp, onEdit, messagesOpe
   return (
     <main className="grid grid-cols-1 items-start gap-6 pt-2 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-3">
       <div className="min-w-0 space-y-2">
-        <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} />
+        <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} />
         {error && <Banner>{error}</Banner>}
       </div>
 
@@ -60,7 +62,10 @@ export default function Home({ setup, phoneCalls, justSetUp, onEdit, messagesOpe
         {loaded ? (
           <>
             <WeekStrip setup={setup} now={now} calls={calls} onDay={(day) => setOpen({ day })} />
-            <Summary finished={finished} />
+            {/* an urgent call leaves no room, or attention, for the week's summary on a phone */}
+            <div className={urgent ? 'max-md:hidden' : ''}>
+              <Summary finished={finished} />
+            </div>
           </>
         ) : (
           <p role="status" className="text-muted">

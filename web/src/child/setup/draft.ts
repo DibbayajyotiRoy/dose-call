@@ -14,6 +14,7 @@ export interface ContactErrors {
   child_name?: string
   parent_name?: string
   phone?: string
+  child_phone?: string
   consent?: string
 }
 
@@ -33,12 +34,19 @@ export function medicineErrors(medicine: Medicine): MedicineErrors {
   return errors
 }
 
-export function contactErrors(childName: string, parentName: string, phone: string, consent: boolean, phoneCalls: boolean | null): ContactErrors {
+export function contactErrors(childName: string, parentName: string, phone: string, consent: boolean, phoneCalls: boolean | null, childPhone: string): ContactErrors {
   const errors: ContactErrors = {}
   if (!childName.trim()) errors.child_name = 'Tell us your name, so the call can say who it is from.'
   if (!parentName.trim()) errors.parent_name = 'Tell us what to call them, for example Ma or Papa.'
   if (!/^[0-9+\- ]*$/.test(phone)) errors.phone = 'Use only numbers, spaces, + and -.'
   else if (phoneCalls && phone.trim() && !/^\+91[6-9]\d{9}$/.test(phone.replace(/[ -]/g, ''))) errors.phone = 'Enter an Indian mobile number: +91, then 10 digits.'
+  // asked only when there is a number to put through from
+  if (phone.trim() && childPhone.trim()) {
+    const digits = childPhone.replace(/[ -]/g, '')
+    if (!/^[0-9+\- ]*$/.test(childPhone)) errors.child_phone = 'Use only numbers, spaces, + and -.'
+    else if (!/^(\+?91|0)?[6-9]\d{9}$/.test(digits)) errors.child_phone = 'Your number must be an Indian mobile, like +91 98765 43210.'
+    else if (digits.slice(-10) === phone.replace(/[ -]/g, '').slice(-10)) errors.child_phone = 'Your number must be different from theirs.'
+  }
   if (phone.trim() && !consent) errors.consent = 'Tick this box, or leave the phone number empty.'
   return errors
 }

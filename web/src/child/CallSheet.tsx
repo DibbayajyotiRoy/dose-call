@@ -1,7 +1,7 @@
 import type { Call } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
-import { callState, STATE_LABELS } from '../ui/callState'
+import { callState, moodLine, STATE_LABELS } from '../ui/callState'
 import { clock, dayName, parseStamp } from '../ui/format'
 import OutcomeTag from '../ui/OutcomeTag'
 import Sheet from '../ui/Sheet'
@@ -54,6 +54,7 @@ function Details({ call, name, play }: { call: Call; name: string; play?: boolea
           <PhoneCallTag channel={call.channel} />
         </p>
         <p className="text-2xl font-semibold leading-snug text-pretty wrap-break-word">{call.message ?? 'The call is still going on.'}</p>
+        {moodLine(call) && <p>{moodLine(call)}</p>}
         <p className="text-muted">{call.medicines}</p>
       </div>
       {call.has_recording && <Recording id={call.id} start={play} />}

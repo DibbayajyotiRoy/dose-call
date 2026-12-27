@@ -1,6 +1,6 @@
 import type { Call, Setup } from '../api'
 import Bubble from '../ui/Bubble'
-import { STATE_LABELS } from '../ui/callState'
+import { moodLine, STATE_LABELS } from '../ui/callState'
 import { clock } from '../ui/format'
 import Sheet from '../ui/Sheet'
 import { dayDoses, longDay } from './week'
@@ -34,6 +34,7 @@ export default function DaySheet({ setup, calls, now, date, onOpen, onClose }: P
                   <span className="block text-muted wrap-break-word first-letter:uppercase">
                     {dose.other ? `Other call: ${dose.what}` : dose.what}
                   </span>
+                  {dose.call && moodLine(dose.call) && <span className="block">{moodLine(dose.call)}</span>}
                 </span>
               </>
             )
