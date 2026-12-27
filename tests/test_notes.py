@@ -14,7 +14,7 @@ from tests.test_phone import _hook, _said, _sent, sarvam_phone  # noqa: F401
 from tests.test_store import backend, dynamodb  # noqa: F401
 
 TEXT = "I will visit on Sunday"
-LINE = f"আপনার সন্তান বলেছে: bn-IN:{TEXT}"
+LINE = f"আপনার আত্মীয় বলেছে: bn-IN:{TEXT}"
 
 
 @pytest.fixture(autouse=True)

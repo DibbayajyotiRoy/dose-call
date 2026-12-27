@@ -28,7 +28,7 @@ def tick(now: datetime) -> None:
 
 
 def tick_all(now: datetime) -> None:
-    """One tick for every account."""
+    """One tick for every person of every account."""
     def one() -> None:
         if calls.family()["setup_saved_at"]:  # never set up: nothing can be due, one read is enough
             tick(now)

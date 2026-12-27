@@ -2,6 +2,8 @@
 
 Stateless, one JSON answer per request and no stream: Lambda keeps nothing between requests. The
 SignIn middleware has already set the account from the personal key, so every tool sees only that one.
+Each tool then picks which of the account's people it is about (_run): it never guesses whom to
+change or ring.
 These are the versions that start with `initialize`; newer clients fall back to it.
 """
 import json
@@ -20,15 +22,24 @@ router = APIRouter(include_in_schema=False)
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")  # newest first
 MAX_BODY_BYTES = 64 * 1024
 INSTRUCTIONS = (
-    "Dose Call rings the user's parent at each medicine time and reports what they said. "
+    "Dose Call rings the people the user looks after at each medicine time and reports what they "
+    "said. With more than one person, say which with `person`. "
     "Change times or place a call only when the user asks."
 )
 # Errors raised on purpose: their message is a plain sentence for the person.
 EXPECTED = (limits.Limited, store.WrongState, calls.UnknownCall, accounts.Refused)
 
 
-class NoArguments(BaseModel):
+class Nothing(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class NoArguments(Nothing):
+    person: str | None = Field(
+        None, max_length=config.MAX_PARENT_NAME_LENGTH,
+        description="Whom this is about: a name or id from get_people. Needed to change or ring "
+        "anything when there are several people.",
+    )
 
 
 class NewTimes(NoArguments):
@@ -43,6 +54,10 @@ class NewTimes(NoArguments):
 class NewNote(NoArguments):
     text: str = Field(min_length=1, max_length=config.MAX_NOTE_LENGTH,
                       description="The message, in any Indian language or English.")
+
+
+def get_people(_: Nothing) -> dict:
+    return api.people()
 
 
 def get_schedule(_: NoArguments) -> dict:
@@ -85,7 +100,7 @@ def set_medicine_times(new: NewTimes) -> dict:
         raise HTTPException(400, f"{problem} that name. The medicines are: {', '.join(names) or 'none'}.")
     saved["medicines"][found[0]]["times"] = new.times
     # consent: the number is unchanged, and they agreed when it was saved
-    after = api.put_setup(api.Setup(**saved | {"consent": True}))
+    after = api.put_setup(api.Setup(**saved | {"consent": True, "relation": None}))  # None: as saved
     return {"medicine": names[found[0]], "times": after["medicines"][found[0]]["times"]}
 
 
@@ -122,6 +137,8 @@ def _tool(work, arguments: type[BaseModel], description: str, **hints: bool) -> 
 
 
 TOOLS = dict([
+    _tool(get_people, Nothing, "The people looked after: name, relation, id and how each is doing "
+          "today.", readOnlyHint=True),
     _tool(get_schedule, NoArguments, "Who is called, in which language, the medicines and their "
           "times, and whether calls ring a telephone or the browser page.", readOnlyHint=True),
     _tool(get_today, NoArguments, "Today's doses and calls: whether each was answered, what came of "
@@ -131,9 +148,9 @@ TOOLS = dict([
           readOnlyHint=True),
     _tool(set_medicine_times, NewTimes, "Change the daily times of one medicine already on the "
           "schedule. Use only when the user asks.", readOnlyHint=False, destructiveHint=True),
-    _tool(leave_note, NewNote, "Leave a short message the call agent passes on to the parent in the "
+    _tool(leave_note, NewNote, "Leave a short message the call agent passes on to the person in their "
           "next call. Use only when the user asks.", readOnlyHint=False, destructiveHint=True),
-    _tool(call_parent_now, NoArguments, "Places a real phone call to the parent right now, about "
+    _tool(call_parent_now, NoArguments, "Places a real phone call to the person right now, about "
           "every medicine with a time (it rings the browser page if phone calls are not set up). Use "
           "only when the user asks for a call.", readOnlyHint=False, destructiveHint=True),
 ])
@@ -206,7 +223,8 @@ def _run(name: str, arguments: object) -> dict:
     work, model, _ = TOOLS[name]
     usage.record("agent_call")
     try:
-        return _text(json.dumps(work(model.model_validate(arguments)), ensure_ascii=False))
+        result = _for_person(name, work, model.model_validate(arguments))
+        return _text(json.dumps(result, ensure_ascii=False))
     except ValidationError as error:  # never str(error): it repeats the values
         wrong = "; ".join(
             f"{'.'.join(map(str, e['loc'])) or 'arguments'}: {e['msg']}" for e in error.errors()
@@ -219,6 +237,37 @@ def _run(name: str, arguments: object) -> dict:
     except Exception:
         log.exception("tool %s failed", name)
         return _text("Something went wrong on our side.", failed=True)
+
+
+def _for_person(name: str, work, arguments: BaseModel) -> dict:
+    """Run a tool as the person it names. With none named: the only one there is; else a tool
+    that only reads answers for each of them, labelled, and any other refuses."""
+    if not isinstance(arguments, NoArguments):
+        return work(arguments)  # about the account, not one person
+    account, rows = store.owner_id(), []
+    for slot in accounts.slots(accounts.profile()):
+        where = accounts.space_of(account, slot)
+        with store.as_account(where):
+            rows.append((slot, store.current().get_family()["parent_name"], where))
+    wanted = (arguments.person or "").strip().casefold()
+    found = rows
+    if wanted:
+        found = [row for row in rows if row[0] == wanted] or [
+            row for row in rows if row[1].casefold() == wanted
+        ]
+    listed = ", ".join(f"{who} (id {slot})" for slot, who, _ in rows)
+    if wanted and len(found) != 1:
+        problem = "More than one person has" if found else "No one has"
+        raise HTTPException(400, f"{problem} that name or id. The people are: {listed}.")
+    if len(found) > 1 and not TOOLS[name][2]["annotations"]["readOnlyHint"]:
+        raise HTTPException(400, f"Say which person, with `person`: {listed}.")
+    answers = []
+    for slot, who, where in found:
+        with store.as_account(where):
+            answers.append({"id": slot, "person": who, **work(arguments)})
+    if len(rows) == 1:  # as it was before there could be several
+        return {key: value for key, value in answers[0].items() if key not in ("id", "person")}
+    return answers[0] if len(answers) == 1 else {"people": answers}
 
 
 def _text(text: str, failed: bool = False) -> dict:

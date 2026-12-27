@@ -9,13 +9,13 @@ WORK = {
     "stt_final": "listening", "llm": "thinking of a reply", "tts_first": "speaking the reply",
 }
 NOT_PLACED = {
-    "bad_number": "The parent's phone number cannot be rung",
+    "bad_number": "Their phone number cannot be rung",
     "unreachable": "Sarvam could not be reached to place the call",
     "refused": "Sarvam refused the outbound call",
     "limit": "The phone was not rung",
 }
 ENDED = {  # how a browser call closed -> (verdict, step, next thing to check)
-    "declined": ("The parent declined the call.", "ringing", "Ring again later."),
+    "declined": ("They declined the call.", "ringing", "Ring again later."),
     "no_answer": ("The browser rang but nobody picked up.", "ringing", "Was /parent open on the phone?"),
     "inactive": (
         "The call was answered, then nothing happened until it timed out.", "answered",
@@ -47,7 +47,7 @@ def _diagnose(call: dict, events: list[dict], now: datetime) -> tuple[str, str, 
             )
         return f"The call finished: the outcome is {call['outcome']}.", "ended", "Nothing to fix."
     if why == "hung_up":
-        return "The parent ended the call early.", "ended", "Ask them why, or ring again."
+        return "They ended the call early.", "ended", "Ask them why, or ring again."
     if call["status"] == "done" and not why:
         return f"The call finished: the outcome is {call['outcome']}.", "ended", "Nothing to fix."
     if not events:
@@ -59,7 +59,7 @@ def _diagnose(call: dict, events: list[dict], now: datetime) -> tuple[str, str, 
     if placed and not placed["ok"]:  # the telephone failed first: that is what to fix
         code, _, detail = placed["detail"].partition(": ")
         verdict = f"{NOT_PLACED.get(code, 'The phone call was not placed')}: {detail}. Rang the browser instead. {verdict}"
-        step, check = "phone_placed", "Check GET /api/config/phone and the parent's number."
+        step, check = "phone_placed", "Check GET /api/config/phone and their number."
     return verdict, step, check
 
 
@@ -70,7 +70,7 @@ def _phone(call: dict, last: dict, why: str, now: datetime) -> tuple[str, str, s
         if status == "no_answer":
             return "The phone rang but nobody answered.", "ringing", "Ring again, or call them yourself."
         if status == "busy":
-            return "The parent's line was busy.", "ringing", "Ring again later."
+            return "Their line was busy.", "ringing", "Ring again later."
         return (
             f"Sarvam could not connect the call: {reason or 'no reason given'}.", "phone_call",
             "Look up the attempt id in Sarvam's call logs.",
@@ -94,7 +94,7 @@ def _phone(call: dict, last: dict, why: str, now: datetime) -> tuple[str, str, s
         )
     if answered:
         return (
-            "The parent answered, but no result ever came back from Sarvam.", "phone_answered",
+            "They answered, but no result ever came back from Sarvam.", "phone_answered",
             f"Check DOSE_CALL_PUBLIC_URL is reachable, and look up {attempt} in Sarvam's call logs.",
         )
     if call["status"] == "ringing":
@@ -138,7 +138,7 @@ def _browser(call: dict, events: list[dict], why: str, now: datetime) -> tuple[s
     if connected and not connected["ok"]:
         return (
             "The session started but the browser never connected.", "browser_connected",
-            "Check the parent page's console, its network, and the AppSync key.",
+            "Check the call page's console, its network, and the AppSync key.",
         )
     for event in attempt:
         if event["step"] in WORK and not event["ok"] and event["detail"] != "fallback line used":
@@ -150,7 +150,7 @@ def _browser(call: dict, events: list[dict], why: str, now: datetime) -> tuple[s
         if code == "browser_gone":
             return (
                 f"The browser connection dropped mid-call: {detail}.", "live_error",
-                "Check the parent's network and whether the page was closed.",
+                "Check their network and whether the page was closed.",
             )
         return f"The call broke: {detail}", "live_error", LOGS
     if why in ENDED:

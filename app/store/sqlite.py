@@ -5,11 +5,11 @@ from app import db
 from app.store import WrongState, account_id
 
 FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None,
-          "child_phone": ""}
+          "child_phone": "", "relation": ""}
 
 
 def get_family() -> dict:
-    """parent_name, child_name, lang, phone, setup_saved_at, child_phone."""
+    """parent_name, child_name, lang, phone, setup_saved_at, child_phone, relation."""
     rows = _rows(f"SELECT {', '.join(FAMILY)} FROM families WHERE account_id = ?", account_id())
     return rows[0] if rows else dict(FAMILY)
 
@@ -29,8 +29,9 @@ def save_setup(family: dict, medicines: list[dict], saved_at: str | None) -> Non
         conn.execute("INSERT OR IGNORE INTO families (account_id) VALUES (?)", (mine,))
         conn.execute(
             "UPDATE families SET parent_name = :parent_name, child_name = :child_name, lang = :lang, "
-            "phone = :phone, child_phone = COALESCE(:child_phone, child_phone) WHERE account_id = :account_id",
-            {"child_phone": None, **family, "account_id": mine},  # not given: keep it
+            "phone = :phone, child_phone = COALESCE(:child_phone, child_phone), "
+            "relation = COALESCE(:relation, relation) WHERE account_id = :account_id",
+            {"child_phone": None, "relation": None, **family, "account_id": mine},  # not given: keep them
         )
         conn.execute(
             "UPDATE families SET setup_saved_at = COALESCE(setup_saved_at, ?) WHERE account_id = ?",
@@ -144,8 +145,9 @@ def recent_errors(limit: int) -> list[dict]:
     return _mine("call_events", "AND ok = 0 ORDER BY id DESC LIMIT ?", limit)
 
 
-def delete_data() -> None:
-    """Everything the current account saved and every call made for it."""
+def delete_data(keep_ids: bool = False) -> None:
+    """Everything the current space saved and every call made for it. Call ids are never reused
+    here (AUTOINCREMENT), so `keep_ids` has nothing to do."""
     mine = account_id()
     with db.connect() as conn:
         for table in ("families", "medicines", "calls", "call_events"):
@@ -193,6 +195,21 @@ def records(kind: str, since: str = "") -> list[tuple[str, dict]]:
             "SELECT key, data FROM records WHERE kind = ? AND key >= ? ORDER BY key", (kind, since)
         ).fetchall()
     return [(row["key"], json.loads(row["data"])) for row in rows]
+
+
+def swap_record(kind: str, key: str, name: str, was: object, value: object) -> bool:
+    """Set one field only if it still equals `was` (None: is not there). Whether it did."""
+    with db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT data FROM records WHERE kind = ? AND key = ?", (kind, key)).fetchone()
+        data = json.loads(row["data"]) if row else None
+        if data is None or data.get(name) != was:
+            return False
+        conn.execute(
+            "UPDATE records SET data = ? WHERE kind = ? AND key = ?",
+            (json.dumps(data | {name: value}), kind, key),
+        )
+    return True
 
 
 def take(counters: list[tuple[str, int]]) -> int | None:

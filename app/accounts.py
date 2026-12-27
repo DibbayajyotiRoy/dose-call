@@ -1,4 +1,7 @@
-"""Sign up, log in, session tokens and the accounts themselves.
+"""Sign up, log in, session tokens, the accounts themselves and the people each one cares for.
+
+An account has 1 to 5 people, each a slot "1" to "5" with its own space in the store; the account
+record's "people" lists the slots in use (missing: ["1"]).
 
 Records: "USER" username -> account id (what makes names unique), "ACCOUNT" id -> the account,
 "SESSION" sha256(token) -> account id and expiry, "AGENTKEY" sha256(key) -> account id (the account
@@ -22,6 +25,8 @@ log = logging.getLogger(__name__)
 USERNAME = re.compile(r"[a-z0-9_]{3,24}")
 SOURCE = re.compile(r"[a-z0-9_-]{1,30}")
 AGENT_KEY_PREFIX = "dc_"
+MAX_PEOPLE = 5
+NOT_YOURS = "That person is not in your list."
 DEVICES = (  # in this order: Android also says Linux, an iPhone also says Mac
     ("Android", "Android"), ("iPhone", "iPhone"), ("iPad", "iPhone"), ("Windows", "Windows"),
     ("Macintosh", "Mac"), ("Linux", "Linux"),
@@ -90,8 +95,9 @@ def log_out(token: str) -> None:
     store.current().delete_record("SESSION", _digest(token))
 
 
-def resolve(token: str) -> str | None:
-    """The account a session token is for, or None. Marks it as seen."""
+def resolve(token: str, person: str = "") -> str | None:
+    """The space of `person` ("": the first) in the account a session token is for, or None if
+    the token is no good. Refused if that person is not the account's. Marks it as seen."""
     if not token:
         return None
     backend = store.current()
@@ -105,7 +111,72 @@ def resolve(token: str) -> str | None:
     if not row:
         return None
     _seen(session["account"], row)
-    return session["account"]
+    return _space_in(session["account"], row, person)
+
+
+def slots(row: dict) -> list[str]:
+    """The slots an account record has in use."""
+    return row.get("people") or ["1"]
+
+
+def space_of(account: str, slot: str) -> str:
+    """Where one person's rows are kept. The first slot's is the account itself, as it always was."""
+    return account if slot == "1" else f"{account}-{slot}"
+
+
+def space(person: str = "") -> str:
+    """The space of one of the current account's people ("": the first). Refused if not one."""
+    return _space_in(store.owner_id(), profile(), person)
+
+
+def add_person() -> str:
+    """Take the lowest free slot of the current account, empty, and return it."""
+    backend, account = store.current(), store.owner_id()
+    while True:  # until nobody else changed the list in between
+        row = profile()
+        people = slots(row)
+        if len(people) >= MAX_PEOPLE:
+            raise Refused(409, f"You can add up to {MAX_PEOPLE} people.")
+        slot = min(set(map(str, range(1, MAX_PEOPLE + 1))) - set(people))
+        if backend.swap_record("ACCOUNT", account, "people", row.get("people"), sorted([*people, slot])):
+            _wipe(space_of(account, slot), keep_ids=True)  # nothing late from whoever had the slot
+            return slot
+
+
+def remove_person(slot: str) -> None:
+    """Remove one of the current account's people and everything saved for them."""
+    backend, account = store.current(), store.owner_id()
+    while True:
+        row = profile()
+        people = slots(row)
+        if slot not in people:
+            raise Refused(404, NOT_YOURS)
+        if len(people) == 1:
+            raise Refused(409, "You need at least one person.")
+        rest = [other for other in people if other != slot]
+        if backend.swap_record("ACCOUNT", account, "people", row.get("people"), rest):
+            break
+    # ponytail: the slot is free a moment before its rows are gone; adding wipes it again
+    _wipe(space_of(account, slot), keep_ids=True)
+    # the owner's page shows the last saved setup, which may have been theirs
+    backend.update_record(
+        "ACCOUNT", account, {"parent_lang": "", "phone_masked": "", "child_phone_masked": ""}
+    )
+
+
+def _space_in(account: str, row: dict, person: str) -> str:
+    people = slots(row)
+    if person and person not in people:
+        raise Refused(404, NOT_YOURS)
+    return space_of(account, person or people[0])
+
+
+def _wipe(where: str, keep_ids: bool = False) -> None:
+    """One person's setup, calls, timings, note and summary."""
+    with store.as_account(where):
+        store.current().delete_data(keep_ids=keep_ids)
+        notes.delete()
+        store.current().delete_record("SUMMARY", where)  # app/summary.py
 
 
 def resolve_agent_key(key: str) -> str | None:
@@ -130,7 +201,7 @@ def agent_key_made() -> str | None:
 def new_agent_key() -> tuple[str, str]:
     """(key, when made). The key before it stops working; this one is shown only now."""
     drop_agent_key()
-    backend, account = store.current(), store.account_id()
+    backend, account = store.current(), store.owner_id()
     key, made = AGENT_KEY_PREFIX + secrets.token_urlsafe(32), _stamp()
     backend.add_record("AGENTKEY", _digest(key), {"account": account})
     backend.update_record("ACCOUNT", account, {"agent_key": _digest(key), "agent_key_at": made})
@@ -142,12 +213,12 @@ def drop_agent_key() -> None:
     backend, old = store.current(), profile().get("agent_key")
     if old:
         backend.delete_record("AGENTKEY", old)
-        backend.update_record("ACCOUNT", store.account_id(), {"agent_key": "", "agent_key_at": ""})
+        backend.update_record("ACCOUNT", store.owner_id(), {"agent_key": "", "agent_key_at": ""})
 
 
 def profile() -> dict:
     """The current account's record."""
-    row = store.current().get_record("ACCOUNT", store.account_id())
+    row = store.current().get_record("ACCOUNT", store.owner_id())
     if not row:
         raise store.NoAccount("That account is gone.")
     return row
@@ -159,7 +230,7 @@ def saved_setup(lang: str, phone: str, child_phone: str) -> None:
         "parent_lang": lang, "phone_masked": _masked(phone),
         "child_phone_masked": _masked(child_phone),
     }
-    store.current().update_record("ACCOUNT", store.account_id(), changes)
+    store.current().update_record("ACCOUNT", store.owner_id(), changes)
     usage.record("saved_setup")
 
 
@@ -171,7 +242,7 @@ def _masked(phone: str) -> str:
 
 def delete(password: str) -> None:
     """Remove the current account and everything saved under it."""
-    backend, account, row = store.current(), store.account_id(), profile()
+    backend, account, row = store.current(), store.owner_id(), profile()
     if not _password_ok(row["username"], row, password):
         raise Refused(403, "That password is not right.")  # not 401: the session is still good
     usage.record("deleted_account")
@@ -180,9 +251,8 @@ def delete(password: str) -> None:
     for digest, session in backend.records("SESSION"):
         if session["account"] == account:
             backend.delete_record("SESSION", digest)
-    backend.delete_data()
-    notes.delete()
-    backend.delete_record("SUMMARY", account)  # app/summary.py
+    for slot in range(1, MAX_PEOPLE + 1):  # every slot, so nothing of a removed person stays either
+        _wipe(space_of(account, str(slot)))
     for hashed, _ in backend.records(f"NUMBER#{account}"):
         backend.delete_record(f"NUMBER#{account}", hashed)
     backend.delete_record("USER", row["username"])
@@ -190,7 +260,8 @@ def delete(password: str) -> None:
 
 
 def each(work: Callable[[], object]) -> None:
-    """Run `work` once as every account, several at a time. One failing does not stop the others."""
+    """Run `work` once as every person of every account, several at a time. One failing does not
+    stop the others."""
     def one(account: str) -> None:
         with store.as_account(account):
             try:
@@ -198,7 +269,11 @@ def each(work: Callable[[], object]) -> None:
             except Exception:
                 log.exception("account %s failed", account[:8])
 
-    ids = [account for account, _ in store.current().records("ACCOUNT")]
+    ids = [
+        space_of(account, slot)
+        for account, row in store.current().records("ACCOUNT")
+        for slot in slots(row)
+    ]
     # ponytail: a fixed pool; TICK_WORKERS stuck accounts would still hold up the rest.
     with ThreadPoolExecutor(config.TICK_WORKERS) as pool:
         list(pool.map(one, ids))

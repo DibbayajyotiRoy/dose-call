@@ -21,7 +21,7 @@ from app import config, db
 from app.store import WrongState, account_id
 
 FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None,
-          "child_phone": ""}
+          "child_phone": "", "relation": ""}
 NULLABLE_CALL = dict.fromkeys(
     ("outcome", "message", "callback_at", "attempt_id", "webhook_token", "number_hash", "interaction_id",
      "answered_at", "mood", "intent", "urgent")
@@ -31,7 +31,7 @@ CONFLICT_ATTEMPTS = 5  # a write that collided with another Lambda's transaction
 
 
 def get_family() -> dict:
-    """parent_name, child_name, lang, phone, setup_saved_at, child_phone."""
+    """parent_name, child_name, lang, phone, setup_saved_at, child_phone, relation."""
     item = _item(_family_key()) or {}
     return {name: item.get(name, default) for name, default in FAMILY.items()}
 
@@ -195,10 +195,12 @@ def recent_errors(limit: int) -> list[dict]:
     return list(islice((event for event in _events(newest_first=True) if not event["ok"]), limit))
 
 
-def delete_data() -> None:
-    """Everything the current account saved and every call made for it."""
+def delete_data(keep_ids: bool = False) -> None:
+    """Everything the current space saved and every call made for it. `keep_ids` keeps the id
+    counters, so that whoever uses the space next never gets an old call's id."""
     keys = [_family_key(), _line_key()]
-    keys += [{"pk": _pk("COUNTER"), "sk": name} for name in ("call", "event")]
+    if not keep_ids:
+        keys += [{"pk": _pk("COUNTER"), "sk": name} for name in ("call", "event")]
     for kind in ("CALL", "EVENT"):
         keys += [{"pk": item["pk"], "sk": item["sk"]} for item in _query(_pk(kind))]
     for key in keys:
@@ -239,6 +241,24 @@ def update_record(kind: str, key: str, changes: dict) -> None:
     except ClientError as error:
         if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
             raise
+
+
+def swap_record(kind: str, key: str, name: str, was: object, value: object) -> bool:
+    """Set one field only if it still equals `was` (None: is not there). Whether it did."""
+    try:
+        _retrying(lambda: _client().update_item(
+            TableName=config.TABLE, Key={"pk": kind, "sk": key},
+            UpdateExpression="SET #name = :value",
+            ConditionExpression="attribute_exists(pk) AND "
+            + ("attribute_not_exists(#name)" if was is None else "#name = :was"),
+            ExpressionAttributeNames={"#name": name},
+            ExpressionAttributeValues={":value": value, **({} if was is None else {":was": was})},
+        ))
+    except ClientError as error:
+        if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+            raise
+        return False
+    return True
 
 
 def delete_record(kind: str, key: str) -> None:

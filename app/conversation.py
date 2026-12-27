@@ -56,7 +56,7 @@ class Phrases(NamedTuple):
 
 PHRASES = {
     "hi-IN": Phrases(
-        "{name}, मैं आपके बच्चे की AI सहायक हूँ।",
+        "{name}, मैं आपके रिश्तेदार की AI सहायक हूँ।",
         "क्या आपने {medicines} ले ली?",
         "क्या आपने अपनी दवाएँ ले लीं?",
         "दवा",
@@ -64,14 +64,14 @@ PHRASES = {
         "माफ़ कीजिए, मैं समझ नहीं पाई। क्या आपने दवा ले ली है?",
         "आपकी आवाज़ नहीं आ रही। क्या आपने दवा ले ली है?",
         "कोई बात नहीं। क्या मैं थोड़ी देर बाद फिर से फ़ोन करूँ?",
-        "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
+        "ठीक है। दवा के बारे में मैं सलाह नहीं दे सकती, पर {child} को बता दूँगी। अपना ध्यान रखिए।",
         ("बहुत अच्छा, धन्यवाद। अपना ध्यान रखिए।", "अच्छी बात है, धन्यवाद। अपना ख़याल रखिए।"),
         ("ठीक है, मैं {when} फिर फ़ोन करूँगी।", "अच्छा, मैं आपको {when} फिर फ़ोन करूँगी।"),
-        "ठीक है, मैं आपके बच्चे को बता दूँगी। अपना ध्यान रखिए।",
+        "ठीक है, मैं {child} को बता दूँगी। अपना ध्यान रखिए।",
         "क्या आपने कहा कि आपने दवा ले ली है?",
     ),
     "bn-IN": Phrases(
-        "{name}, আমি আপনার সন্তানের AI সহায়ক।",
+        "{name}, আমি আপনার আত্মীয়ের AI সহায়ক।",
         "{medicines} খেয়েছেন?",
         "আপনার ওষুধগুলো খেয়েছেন?",
         "ওষুধ",
@@ -79,14 +79,14 @@ PHRASES = {
         "মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধ খেয়েছেন?",
         "আপনার কথা শুনতে পাচ্ছি না। আপনি কি ওষুধ খেয়েছেন?",
         "ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?",
-        "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
+        "আচ্ছা। ওষুধ নিয়ে আমি কোনো পরামর্শ দিতে পারি না, তবে {child} এটা জানতে পারবে। ভালো থাকবেন।",
         ("খুব ভালো, ধন্যবাদ। ভালো থাকবেন।", "বাহ, খুব ভালো। ভালো থাকবেন।"),
         ("আচ্ছা, আমি {when} আবার ফোন করব।", "ঠিক আছে, আমি আপনাকে {when} আবার ফোন করব।"),
-        "আচ্ছা, আমি আপনার সন্তানকে জানিয়ে দেব। ভালো থাকবেন।",
+        "আচ্ছা, {child} এটা জানতে পারবে। ভালো থাকবেন।",
         "আপনি কি বললেন যে ওষুধ খেয়েছেন?",
     ),
     "ta-IN": Phrases(
-        "வணக்கம் {name}, நான் ஒரு AI உதவியாளர், உங்கள் பிள்ளையின் சார்பாக அழைக்கிறேன்.",
+        "வணக்கம் {name}, நான் ஒரு AI உதவியாளர், உங்கள் உறவினர் சார்பாக அழைக்கிறேன்.",
         "{medicines} சாப்பிட்டீர்களா?",
         "உங்கள் மருந்துகளைச் சாப்பிட்டீர்களா?",
         "மருந்து",
@@ -94,14 +94,14 @@ PHRASES = {
         "மன்னிக்கவும், எனக்குப் புரியவில்லை. மருந்து சாப்பிட்டீர்களா?",
         "உங்கள் குரல் கேட்கவில்லை. மருந்து சாப்பிட்டீர்களா?",
         "பரவாயில்லை. கொஞ்ச நேரம் கழித்து மீண்டும் அழைக்கட்டுமா?",
-        "சரி. மருந்து பற்றி என்னால் ஆலோசனை சொல்ல முடியாது, ஆனால் உங்கள் பிள்ளையிடம் சொல்கிறேன். உடம்பைப் பார்த்துக்கொள்ளுங்கள்.",
+        "சரி. மருந்து பற்றி என்னால் ஆலோசனை சொல்ல முடியாது, ஆனால் {child} இதைத் தெரிந்துகொள்வார். உடம்பைப் பார்த்துக்கொள்ளுங்கள்.",
         ("மிகவும் நல்லது, நன்றி. உடம்பைப் பார்த்துக்கொள்ளுங்கள்.",),
         ("சரி, கொஞ்ச நேரம் கழித்து மீண்டும் அழைக்கிறேன்.",),
-        "சரி, உங்கள் பிள்ளையிடம் சொல்கிறேன். உடம்பைப் பார்த்துக்கொள்ளுங்கள்.",
+        "சரி, {child} இதைத் தெரிந்துகொள்வார். உடம்பைப் பார்த்துக்கொள்ளுங்கள்.",
         "மருந்து சாப்பிட்டதாகச் சொன்னீர்களா?",
     ),
     "te-IN": Phrases(
-        "నమస్కారం {name}, నేను ఒక AI సహాయకురాలిని, మీ బిడ్డ తరఫున ఫోన్ చేస్తున్నాను.",
+        "నమస్కారం {name}, నేను ఒక AI సహాయకురాలిని, మీ బంధువు తరఫున ఫోన్ చేస్తున్నాను.",
         "{medicines} వేసుకున్నారా?",
         "మీ మందులు వేసుకున్నారా?",
         "మందు",
@@ -109,14 +109,14 @@ PHRASES = {
         "క్షమించండి, నాకు అర్థం కాలేదు. మందు వేసుకున్నారా?",
         "మీ మాట వినిపించడం లేదు. మందు వేసుకున్నారా?",
         "పర్వాలేదు. కాసేపటి తర్వాత మళ్ళీ ఫోన్ చేయనా?",
-        "సరే. మందుల గురించి నేను సలహా ఇవ్వలేను, కానీ మీ బిడ్డకు చెబుతాను. ఆరోగ్యం జాగ్రత్త.",
+        "సరే. మందుల గురించి నేను సలహా ఇవ్వలేను, కానీ {child} ఈ విషయం తెలుసుకుంటారు. ఆరోగ్యం జాగ్రత్త.",
         ("చాలా మంచిది, ధన్యవాదాలు. ఆరోగ్యం జాగ్రత్త.",),
         ("సరే, కాసేపటి తర్వాత మళ్ళీ ఫోన్ చేస్తాను.",),
-        "సరే, మీ బిడ్డకు చెబుతాను. ఆరోగ్యం జాగ్రత్త.",
+        "సరే, {child} ఈ విషయం తెలుసుకుంటారు. ఆరోగ్యం జాగ్రత్త.",
         "మందు వేసుకున్నానని చెప్పారా?",
     ),
     "mr-IN": Phrases(
-        "नमस्कार {name}, मी एक AI सहाय्यक आहे आणि तुमच्या मुलांच्या वतीने फोन करत आहे.",
+        "नमस्कार {name}, मी एक AI सहाय्यक आहे आणि तुमच्या नातेवाईकांच्या वतीने फोन करत आहे.",
         "तुम्ही {medicines} घेतलं का?",
         "तुम्ही तुमची औषधं घेतलीत का?",
         "औषध",
@@ -124,14 +124,14 @@ PHRASES = {
         "माफ करा, मला समजलं नाही. तुम्ही औषध घेतलं का?",
         "तुमचा आवाज येत नाही. तुम्ही औषध घेतलं का?",
         "हरकत नाही. थोड्या वेळाने पुन्हा फोन करू का?",
-        "ठीक आहे. औषधाबद्दल मी सल्ला देऊ शकत नाही, पण तुमच्या मुलांना कळवते. काळजी घ्या.",
+        "ठीक आहे. औषधाबद्दल मी सल्ला देऊ शकत नाही, पण मी {child} यांना कळवते. काळजी घ्या.",
         ("खूप छान, धन्यवाद. काळजी घ्या.",),
         ("ठीक आहे, मी थोड्या वेळाने पुन्हा फोन करेन.",),
-        "ठीक आहे, मी तुमच्या मुलांना कळवते. काळजी घ्या.",
+        "ठीक आहे, मी {child} यांना कळवते. काळजी घ्या.",
         "तुम्ही औषध घेतलं असं म्हणालात का?",
     ),
     "gu-IN": Phrases(
-        "નમસ્તે {name}, હું એક AI સહાયક છું અને તમારા સંતાન વતી ફોન કરું છું.",
+        "નમસ્તે {name}, હું એક AI સહાયક છું અને તમારા સંબંધી વતી ફોન કરું છું.",
         "તમે {medicines} લીધી?",
         "તમે તમારી દવાઓ લીધી?",
         "દવા",
@@ -139,14 +139,14 @@ PHRASES = {
         "માફ કરશો, મને સમજાયું નહીં. તમે દવા લીધી?",
         "તમારો અવાજ સંભળાતો નથી. તમે દવા લીધી?",
         "કંઈ વાંધો નહીં. થોડી વાર પછી ફરી ફોન કરું?",
-        "ભલે. દવા વિશે હું સલાહ આપી શકતી નથી, પણ તમારા સંતાનને જણાવી દઈશ. તમારું ધ્યાન રાખજો.",
+        "ભલે. દવા વિશે હું સલાહ આપી શકતી નથી, પણ {child} ને જણાવી દઈશ. તમારું ધ્યાન રાખજો.",
         ("બહુ સરસ, આભાર. તમારું ધ્યાન રાખજો.",),
         ("ભલે, હું થોડી વાર પછી ફરી ફોન કરીશ.",),
-        "ભલે, હું તમારા સંતાનને જણાવી દઈશ. તમારું ધ્યાન રાખજો.",
+        "ભલે, હું {child} ને જણાવી દઈશ. તમારું ધ્યાન રાખજો.",
         "તમે દવા લીધી એમ કહ્યું?",
     ),
     "kn-IN": Phrases(
-        "ನಮಸ್ಕಾರ {name}, ನಾನು ಒಬ್ಬ AI ಸಹಾಯಕಿ, ನಿಮ್ಮ ಮಗುವಿನ ಪರವಾಗಿ ಕರೆ ಮಾಡುತ್ತಿದ್ದೇನೆ.",
+        "ನಮಸ್ಕಾರ {name}, ನಾನು ಒಬ್ಬ AI ಸಹಾಯಕಿ, ನಿಮ್ಮ ಸಂಬಂಧಿಯ ಪರವಾಗಿ ಕರೆ ಮಾಡುತ್ತಿದ್ದೇನೆ.",
         "{medicines} ತೆಗೆದುಕೊಂಡಿರಾ?",
         "ನಿಮ್ಮ ಔಷಧಿಗಳನ್ನು ತೆಗೆದುಕೊಂಡಿರಾ?",
         "ಔಷಧಿ",
@@ -154,14 +154,14 @@ PHRASES = {
         "ಕ್ಷಮಿಸಿ, ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ಔಷಧಿ ತೆಗೆದುಕೊಂಡಿರಾ?",
         "ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸುತ್ತಿಲ್ಲ. ಔಷಧಿ ತೆಗೆದುಕೊಂಡಿರಾ?",
         "ಪರವಾಗಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಕರೆ ಮಾಡಲೇ?",
-        "ಸರಿ. ಔಷಧಿಯ ಬಗ್ಗೆ ನಾನು ಸಲಹೆ ನೀಡಲಾರೆ, ಆದರೆ ನಿಮ್ಮ ಮಗುವಿಗೆ ತಿಳಿಸುತ್ತೇನೆ. ಆರೋಗ್ಯ ನೋಡಿಕೊಳ್ಳಿ.",
+        "ಸರಿ. ಔಷಧಿಯ ಬಗ್ಗೆ ನಾನು ಸಲಹೆ ನೀಡಲಾರೆ, ಆದರೆ {child} ಇದನ್ನು ತಿಳಿದುಕೊಳ್ಳುತ್ತಾರೆ. ಆರೋಗ್ಯ ನೋಡಿಕೊಳ್ಳಿ.",
         ("ತುಂಬಾ ಒಳ್ಳೆಯದು, ಧನ್ಯವಾದಗಳು. ಆರೋಗ್ಯ ನೋಡಿಕೊಳ್ಳಿ.",),
         ("ಸರಿ, ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಕರೆ ಮಾಡುತ್ತೇನೆ.",),
-        "ಸರಿ, ನಿಮ್ಮ ಮಗುವಿಗೆ ತಿಳಿಸುತ್ತೇನೆ. ಆರೋಗ್ಯ ನೋಡಿಕೊಳ್ಳಿ.",
+        "ಸರಿ, {child} ಇದನ್ನು ತಿಳಿದುಕೊಳ್ಳುತ್ತಾರೆ. ಆರೋಗ್ಯ ನೋಡಿಕೊಳ್ಳಿ.",
         "ಔಷಧಿ ತೆಗೆದುಕೊಂಡೆ ಎಂದು ಹೇಳಿದಿರಾ?",
     ),
     "ml-IN": Phrases(
-        "നമസ്കാരം {name}, ഞാൻ ഒരു AI സഹായിയാണ്, നിങ്ങളുടെ മകന്റെയോ മകളുടെയോ ഭാഗത്തുനിന്ന് വിളിക്കുന്നു.",
+        "നമസ്കാരം {name}, ഞാൻ ഒരു AI സഹായിയാണ്, നിങ്ങളുടെ ബന്ധുവിന്റെ ഭാഗത്തുനിന്ന് വിളിക്കുന്നു.",
         "{medicines} കഴിച്ചോ?",
         "നിങ്ങളുടെ മരുന്നുകൾ കഴിച്ചോ?",
         "മരുന്ന്",
@@ -169,14 +169,14 @@ PHRASES = {
         "ക്ഷമിക്കണം, എനിക്ക് മനസ്സിലായില്ല. മരുന്ന് കഴിച്ചോ?",
         "നിങ്ങൾ പറയുന്നത് കേൾക്കുന്നില്ല. മരുന്ന് കഴിച്ചോ?",
         "സാരമില്ല. കുറച്ചു കഴിഞ്ഞ് വീണ്ടും വിളിക്കട്ടെ?",
-        "ശരി. മരുന്നിനെക്കുറിച്ച് എനിക്ക് ഉപദേശം നൽകാനാവില്ല, പക്ഷേ നിങ്ങളുടെ മക്കളെ അറിയിക്കാം. ശ്രദ്ധിക്കണേ.",
+        "ശരി. മരുന്നിനെക്കുറിച്ച് എനിക്ക് ഉപദേശം നൽകാനാവില്ല, പക്ഷേ {child} ഇത് അറിയും. ശ്രദ്ധിക്കണേ.",
         ("വളരെ നല്ലത്, നന്ദി. ശ്രദ്ധിക്കണേ.",),
         ("ശരി, കുറച്ചു കഴിഞ്ഞ് വീണ്ടും വിളിക്കാം.",),
-        "ശരി, നിങ്ങളുടെ മക്കളെ അറിയിക്കാം. ശ്രദ്ധിക്കണേ.",
+        "ശരി, {child} ഇത് അറിയും. ശ്രദ്ധിക്കണേ.",
         "മരുന്ന് കഴിച്ചു എന്നാണോ പറഞ്ഞത്?",
     ),
     "pa-IN": Phrases(
-        "ਸਤ ਸ੍ਰੀ ਅਕਾਲ {name}, ਮੈਂ ਇੱਕ AI ਸਹਾਇਕ ਹਾਂ ਅਤੇ ਤੁਹਾਡੇ ਬੱਚੇ ਵੱਲੋਂ ਫ਼ੋਨ ਕਰ ਰਹੀ ਹਾਂ।",
+        "ਸਤ ਸ੍ਰੀ ਅਕਾਲ {name}, ਮੈਂ ਇੱਕ AI ਸਹਾਇਕ ਹਾਂ ਅਤੇ ਤੁਹਾਡੇ ਰਿਸ਼ਤੇਦਾਰ ਵੱਲੋਂ ਫ਼ੋਨ ਕਰ ਰਹੀ ਹਾਂ।",
         "ਕੀ ਤੁਸੀਂ {medicines} ਲੈ ਲਈ?",
         "ਕੀ ਤੁਸੀਂ ਆਪਣੀਆਂ ਦਵਾਈਆਂ ਲੈ ਲਈਆਂ?",
         "ਦਵਾਈ",
@@ -184,14 +184,14 @@ PHRASES = {
         "ਮਾਫ਼ ਕਰਨਾ, ਮੈਨੂੰ ਸਮਝ ਨਹੀਂ ਆਇਆ। ਕੀ ਤੁਸੀਂ ਦਵਾਈ ਲੈ ਲਈ ਹੈ?",
         "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਹੀਂ ਆ ਰਹੀ। ਕੀ ਤੁਸੀਂ ਦਵਾਈ ਲੈ ਲਈ ਹੈ?",
         "ਕੋਈ ਗੱਲ ਨਹੀਂ। ਕੀ ਮੈਂ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਫ਼ੋਨ ਕਰਾਂ?",
-        "ਠੀਕ ਹੈ। ਦਵਾਈ ਬਾਰੇ ਮੈਂ ਸਲਾਹ ਨਹੀਂ ਦੇ ਸਕਦੀ, ਪਰ ਤੁਹਾਡੇ ਬੱਚੇ ਨੂੰ ਦੱਸ ਦਿਆਂਗੀ। ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖੋ।",
+        "ਠੀਕ ਹੈ। ਦਵਾਈ ਬਾਰੇ ਮੈਂ ਸਲਾਹ ਨਹੀਂ ਦੇ ਸਕਦੀ, ਪਰ {child} ਨੂੰ ਦੱਸ ਦਿਆਂਗੀ। ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖੋ।",
         ("ਬਹੁਤ ਵਧੀਆ, ਧੰਨਵਾਦ। ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖੋ।",),
         ("ਠੀਕ ਹੈ, ਮੈਂ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਫ਼ੋਨ ਕਰਾਂਗੀ।",),
-        "ਠੀਕ ਹੈ, ਮੈਂ ਤੁਹਾਡੇ ਬੱਚੇ ਨੂੰ ਦੱਸ ਦਿਆਂਗੀ। ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖੋ।",
+        "ਠੀਕ ਹੈ, ਮੈਂ {child} ਨੂੰ ਦੱਸ ਦਿਆਂਗੀ। ਆਪਣਾ ਖ਼ਿਆਲ ਰੱਖੋ।",
         "ਕੀ ਤੁਸੀਂ ਕਿਹਾ ਕਿ ਤੁਸੀਂ ਦਵਾਈ ਲੈ ਲਈ ਹੈ?",
     ),
     "od-IN": Phrases(
-        "ନମସ୍କାର {name}, ମୁଁ ଜଣେ AI ସହାୟକ, ଆପଣଙ୍କ ପିଲାଙ୍କ ତରଫରୁ ଫୋନ୍ କରୁଛି।",
+        "ନମସ୍କାର {name}, ମୁଁ ଜଣେ AI ସହାୟକ, ଆପଣଙ୍କ ସମ୍ପର୍କୀୟଙ୍କ ତରଫରୁ ଫୋନ୍ କରୁଛି।",
         "ଆପଣ {medicines} ଖାଇଛନ୍ତି କି?",
         "ଆପଣ ନିଜ ଔଷଧଗୁଡ଼ିକ ଖାଇଛନ୍ତି କି?",
         "ଔଷଧ",
@@ -199,14 +199,14 @@ PHRASES = {
         "କ୍ଷମା କରିବେ, ମୁଁ ବୁଝିପାରିଲି ନାହିଁ। ଆପଣ ଔଷଧ ଖାଇଛନ୍ତି କି?",
         "ଆପଣଙ୍କ କଥା ଶୁଣାଯାଉନାହିଁ। ଆପଣ ଔଷଧ ଖାଇଛନ୍ତି କି?",
         "କିଛି ଅସୁବିଧା ନାହିଁ। ମୁଁ ଟିକେ ପରେ ପୁଣି ଫୋନ୍ କରିବି କି?",
-        "ଠିକ୍ ଅଛି। ଔଷଧ ବିଷୟରେ ମୁଁ ପରାମର୍ଶ ଦେଇପାରିବି ନାହିଁ, କିନ୍ତୁ ଆପଣଙ୍କ ପିଲାଙ୍କୁ ଜଣାଇଦେବି। ନିଜର ଯତ୍ନ ନେବେ।",
+        "ଠିକ୍ ଅଛି। ଔଷଧ ବିଷୟରେ ମୁଁ ପରାମର୍ଶ ଦେଇପାରିବି ନାହିଁ, କିନ୍ତୁ {child} ଏହା ଜାଣିପାରିବେ। ନିଜର ଯତ୍ନ ନେବେ।",
         ("ବହୁତ ଭଲ, ଧନ୍ୟବାଦ। ନିଜର ଯତ୍ନ ନେବେ।",),
         ("ଠିକ୍ ଅଛି, ମୁଁ ଟିକେ ପରେ ପୁଣି ଫୋନ୍ କରିବି।",),
-        "ଠିକ୍ ଅଛି, ମୁଁ ଆପଣଙ୍କ ପିଲାଙ୍କୁ ଜଣାଇଦେବି। ନିଜର ଯତ୍ନ ନେବେ।",
+        "ଠିକ୍ ଅଛି, {child} ଏହା ଜାଣିପାରିବେ। ନିଜର ଯତ୍ନ ନେବେ।",
         "ଆପଣ ଔଷଧ ଖାଇଛନ୍ତି ବୋଲି କହିଲେ କି?",
     ),
     "en-IN": Phrases(
-        "Hello {name}, I am your child's AI assistant.",
+        "Hello {name}, I am your family's AI assistant.",
         "Have you taken your {medicines}?",
         "Have you taken your medicines?",
         "medicine",
@@ -214,10 +214,10 @@ PHRASES = {
         "Sorry, I did not catch that. Have you taken your medicine?",
         "I cannot hear you. Have you taken your medicine?",
         "That is all right. Shall I call you again in a little while?",
-        "All right. I cannot give advice about medicines, but I will tell your child. Take care.",
+        "All right. I cannot give advice about medicines, but I will tell {child}. Take care.",
         ("Very good, thank you. Take care.", "That is good to hear. Take care."),
         ("All right, I will call you again {when}.", "Okay, I will call you again {when}."),
-        "All right, I will tell your child. Take care.",
+        "All right, I will tell {child}. Take care.",
         "Did you say you have taken your medicine?",
     ),
 }
@@ -261,7 +261,7 @@ class Talk(NamedTuple):
     """Fixed lines for when the parent talks back. {child} is their name, else the `child` word."""
 
     disclosure: str  # starts the call when the child's name is known
-    child: str  # "your child", when the name is not known
+    child: str  # "your family" or "your relative", when the name is not known
     reask: str  # follows every answer; no other line may end like it (answers are counted by it)
     who: str
     unknown: str  # the family did not enter that fact
@@ -280,7 +280,7 @@ class Talk(NamedTuple):
 TALK = {
     "hi-IN": Talk(
         "{name}, मैं {child} की AI सहायक हूँ।",
-        "आपके बच्चे", "तो, क्या आपने ले ली?",
+        "आपके रिश्तेदार", "तो, क्या आपने ले ली?",
         "मैं इंसान नहीं, AI सहायक हूँ। {child} की तरफ़ से दवा पूछने के लिए फ़ोन किया है।",
         "यह मेरे पास लिखा नहीं है। मैं {child} से बताने को कहूँगी।",
         "{name} {medicine} है।",
@@ -291,7 +291,7 @@ TALK = {
     ),
     "bn-IN": Talk(
         "{name}, আমি {child}-এর AI সহায়ক।",
-        "আপনার সন্তান", "তাহলে, খেয়েছেন কি?",
+        "আপনার আত্মীয়", "তাহলে, খেয়েছেন কি?",
         "আমি মানুষ নই, AI সহায়ক। {child} চায় আমি আপনার ওষুধের খোঁজ নিই।",
         "এটা আমার কাছে লেখা নেই। {child} আপনাকে জানিয়ে দেবে।",
         "{name} হলো {medicine}।",
@@ -302,7 +302,7 @@ TALK = {
     ),
     "ta-IN": Talk(
         "வணக்கம் {name}, நான் {child} சார்பாக அழைக்கும் AI உதவியாளர்.",
-        "உங்கள் பிள்ளை", "இப்போது சொல்லுங்கள், சாப்பிட்டீர்களா?",
+        "உங்கள் உறவினர்", "இப்போது சொல்லுங்கள், சாப்பிட்டீர்களா?",
         "நான் மனிதர் அல்ல, AI உதவியாளர். {child} சார்பாக மருந்து பற்றிக் கேட்கிறேன்.",
         "அது என்னிடம் எழுதப்படவில்லை. {child} உங்களுக்குச் சொல்லும்படி கேட்கிறேன்.",
         "{name} என்பது {medicine}.",
@@ -313,7 +313,7 @@ TALK = {
     ),
     "te-IN": Talk(
         "నమస్కారం {name}, నేను {child} తరఫున ఫోన్ చేస్తున్న AI సహాయకురాలిని.",
-        "మీ బిడ్డ", "ఇంతకీ, వేసుకున్నారా?",
+        "మీ బంధువు", "ఇంతకీ, వేసుకున్నారా?",
         "నేను మనిషిని కాదు, AI సహాయకురాలిని. {child} తరఫున మందుల గురించి అడుగుతున్నాను.",
         "అది నా దగ్గర రాసి లేదు. {child} మీకు చెబుతారు.",
         "{name} అంటే {medicine}.",
@@ -324,7 +324,7 @@ TALK = {
     ),
     "mr-IN": Talk(
         "नमस्कार {name}, मी {child} यांच्या वतीने फोन करणारी AI सहाय्यक आहे.",
-        "तुमच्या मुलां", "तर मग, घेतलं का?",
+        "तुमच्या नातेवाईकां", "तर मग, घेतलं का?",
         "मी माणूस नाही, AI सहाय्यक आहे. {child} यांच्या वतीने औषधाबद्दल विचारते आहे.",
         "ते माझ्याकडे लिहिलेलं नाही. {child} यांना सांगायला सांगते.",
         "{name} हे {medicine} आहे.",
@@ -335,7 +335,7 @@ TALK = {
     ),
     "gu-IN": Talk(
         "નમસ્તે {name}, હું {child} વતી ફોન કરતી AI સહાયક છું.",
-        "તમારા સંતાન", "તો, તમે લીધી?",
+        "તમારા સંબંધી", "તો, તમે લીધી?",
         "હું માણસ નથી, AI સહાયક છું. {child} વતી દવા વિશે પૂછું છું.",
         "તે મારી પાસે લખેલું નથી. હું {child} ને કહેવા કહીશ.",
         "{name} એ {medicine} છે.",
@@ -346,7 +346,7 @@ TALK = {
     ),
     "kn-IN": Talk(
         "ನಮಸ್ಕಾರ {name}, ನಾನು {child} ಪರವಾಗಿ ಕರೆ ಮಾಡುವ AI ಸಹಾಯಕಿ.",
-        "ನಿಮ್ಮ ಮಗು", "ಹಾಗಾದರೆ, ತೆಗೆದುಕೊಂಡಿರಾ?",
+        "ನಿಮ್ಮ ಸಂಬಂಧಿ", "ಹಾಗಾದರೆ, ತೆಗೆದುಕೊಂಡಿರಾ?",
         "ನಾನು ಮನುಷ್ಯಳಲ್ಲ, AI ಸಹಾಯಕಿ. {child} ಪರವಾಗಿ ಔಷಧಿಯ ಬಗ್ಗೆ ಕೇಳುತ್ತಿದ್ದೇನೆ.",
         "ಅದು ನನ್ನ ಬಳಿ ಬರೆದಿಲ್ಲ. {child} ನಿಮಗೆ ತಿಳಿಸುತ್ತಾರೆ.",
         "{name} ಅಂದರೆ {medicine}.",
@@ -357,7 +357,7 @@ TALK = {
     ),
     "ml-IN": Talk(
         "നമസ്കാരം {name}, ഞാൻ {child} പറഞ്ഞിട്ട് വിളിക്കുന്ന AI സഹായിയാണ്.",
-        "നിങ്ങളുടെ മക്കൾ", "അപ്പോൾ, കഴിച്ചോ?",
+        "നിങ്ങളുടെ ബന്ധു", "അപ്പോൾ, കഴിച്ചോ?",
         "ഞാൻ മനുഷ്യനല്ല, AI സഹായിയാണ്. {child} പറഞ്ഞിട്ടാണ് മരുന്നിനെക്കുറിച്ച് ചോദിക്കുന്നത്.",
         "അത് എന്റെ പക്കൽ എഴുതിയിട്ടില്ല. {child} നിങ്ങളോട് പറയും.",
         "{name} {medicine} ആണ്.",
@@ -368,7 +368,7 @@ TALK = {
     ),
     "pa-IN": Talk(
         "ਸਤ ਸ੍ਰੀ ਅਕਾਲ {name}, ਮੈਂ {child} ਦੀ AI ਸਹਾਇਕ ਹਾਂ।",
-        "ਤੁਹਾਡੇ ਬੱਚੇ", "ਤਾਂ, ਕੀ ਤੁਸੀਂ ਲੈ ਲਈ?",
+        "ਤੁਹਾਡੇ ਰਿਸ਼ਤੇਦਾਰ", "ਤਾਂ, ਕੀ ਤੁਸੀਂ ਲੈ ਲਈ?",
         "ਮੈਂ ਇਨਸਾਨ ਨਹੀਂ, AI ਸਹਾਇਕ ਹਾਂ। {child} ਵੱਲੋਂ ਦਵਾਈ ਪੁੱਛਣ ਲਈ ਫ਼ੋਨ ਕੀਤਾ ਹੈ।",
         "ਇਹ ਮੇਰੇ ਕੋਲ ਲਿਖਿਆ ਨਹੀਂ ਹੈ। ਮੈਂ {child} ਨੂੰ ਦੱਸਣ ਲਈ ਕਹਾਂਗੀ।",
         "{name} {medicine} ਹੈ।",
@@ -379,7 +379,7 @@ TALK = {
     ),
     "od-IN": Talk(
         "ନମସ୍କାର {name}, ମୁଁ {child}ଙ୍କ ତରଫରୁ ଫୋନ୍ କରୁଥିବା AI ସହାୟକ।",
-        "ଆପଣଙ୍କ ପିଲା", "ତାହେଲେ, ଖାଇଛନ୍ତି କି?",
+        "ଆପଣଙ୍କ ସମ୍ପର୍କୀୟ", "ତାହେଲେ, ଖାଇଛନ୍ତି କି?",
         "ମୁଁ ମଣିଷ ନୁହେଁ, AI ସହାୟକ। {child}ଙ୍କ ତରଫରୁ ଔଷଧ ବିଷୟରେ ପଚାରୁଛି।",
         "ତାହା ମୋ ପାଖରେ ଲେଖା ନାହିଁ। {child} ଆପଣଙ୍କୁ ଜଣାଇବେ।",
         "{name} ହେଉଛି {medicine}।",
@@ -390,7 +390,7 @@ TALK = {
     ),
     "en-IN": Talk(
         "Hello {name}, I am {child}'s AI assistant.",
-        "your child", "So, have you taken it?",
+        "your family", "So, have you taken it?",
         "I am an AI assistant, not a person. I am calling for {child} about your medicines.",
         "I do not have that written here. I will ask {child} to tell you.",
         "{name} is your {medicine}.",
@@ -403,17 +403,17 @@ TALK = {
 
 # The child's note, said after the goodbye: (with the child's name, without it).
 NOTE_LINES = {
-    "hi-IN": ("{child} का संदेश है: {note}", "आपके बच्चे का संदेश है: {note}"),
-    "bn-IN": ("{child} বলেছে: {note}", "আপনার সন্তান বলেছে: {note}"),
-    "ta-IN": ("{child} சொல்லச் சொன்னது: {note}", "உங்கள் பிள்ளை சொல்லச் சொன்னது: {note}"),
-    "te-IN": ("{child} మీకు చెప్పమన్నది: {note}", "మీ బిడ్డ మీకు చెప్పమన్నది: {note}"),
-    "mr-IN": ("{child} यांचा निरोप आहे: {note}", "तुमच्या मुलांचा निरोप आहे: {note}"),
-    "gu-IN": ("{child} નો સંદેશ છે: {note}", "તમારા સંતાનનો સંદેશ છે: {note}"),
-    "kn-IN": ("{child} ಅವರ ಸಂದೇಶ: {note}", "ನಿಮ್ಮ ಮಗುವಿನ ಸಂದೇಶ: {note}"),
-    "ml-IN": ("{child} അറിയിക്കാൻ പറഞ്ഞത്: {note}", "നിങ്ങളുടെ മക്കൾ അറിയിക്കാൻ പറഞ്ഞത്: {note}"),
-    "pa-IN": ("{child} ਦਾ ਸੁਨੇਹਾ ਹੈ: {note}", "ਤੁਹਾਡੇ ਬੱਚੇ ਦਾ ਸੁਨੇਹਾ ਹੈ: {note}"),
-    "od-IN": ("{child}ଙ୍କ ବାର୍ତ୍ତା: {note}", "ଆପଣଙ୍କ ପିଲାଙ୍କ ବାର୍ତ୍ତା: {note}"),
-    "en-IN": ("{child} says: {note}", "Your child says: {note}"),
+    "hi-IN": ("{child} का संदेश है: {note}", "आपके रिश्तेदार का संदेश है: {note}"),
+    "bn-IN": ("{child} বলেছে: {note}", "আপনার আত্মীয় বলেছে: {note}"),
+    "ta-IN": ("{child} சொல்லச் சொன்னது: {note}", "உங்கள் உறவினர் சொல்லச் சொன்னது: {note}"),
+    "te-IN": ("{child} మీకు చెప్పమన్నది: {note}", "మీ బంధువు మీకు చెప్పమన్నది: {note}"),
+    "mr-IN": ("{child} यांचा निरोप आहे: {note}", "तुमच्या नातेवाईकांचा निरोप आहे: {note}"),
+    "gu-IN": ("{child} નો સંદેશ છે: {note}", "તમારા સંબંધીનો સંદેશ છે: {note}"),
+    "kn-IN": ("{child} ಅವರ ಸಂದೇಶ: {note}", "ನಿಮ್ಮ ಸಂಬಂಧಿಯ ಸಂದೇಶ: {note}"),
+    "ml-IN": ("{child} അറിയിക്കാൻ പറഞ്ഞത്: {note}", "നിങ്ങളുടെ ബന്ധു അറിയിക്കാൻ പറഞ്ഞത്: {note}"),
+    "pa-IN": ("{child} ਦਾ ਸੁਨੇਹਾ ਹੈ: {note}", "ਤੁਹਾਡੇ ਰਿਸ਼ਤੇਦਾਰ ਦਾ ਸੁਨੇਹਾ ਹੈ: {note}"),
+    "od-IN": ("{child}ଙ୍କ ବାର୍ତ୍ତା: {note}", "ଆପଣଙ୍କ ସମ୍ପର୍କୀୟଙ୍କ ବାର୍ତ୍ତା: {note}"),
+    "en-IN": ("{child} says: {note}", "Your family says: {note}"),
 }
 
 # Meal instructions in the family's notes (English), by the Talk field that says them.
@@ -532,13 +532,13 @@ def _told_to_hang_up(text: str) -> bool:
 
 PURPOSE_PROMPT = """A family helper will say each of these medicine purposes aloud, in everyday spoken {language}, native script, just before the word "{noun}" (as Bengali says "প্রেশারের" before "ওষুধ" for blood pressure). For each purpose give only those words: at most three, without the word "{noun}", no numbers. Reply with one JSON object only, mapping each purpose exactly as given to its words."""
 
-JUDGE_PROMPT = """An AI assistant is on a phone call with {name}, an elderly parent, to ask whether they took their medicine. The parent may ask things back. Medicines due now, numbered:
+JUDGE_PROMPT = """An AI assistant is on a phone call with {name}, a relative of the user (called "the parent" below, of any age), to ask whether they took their medicine. The parent may ask things back. Medicines due now, numbered:
 {medicines}
 "heard", "question", "callback_minutes" and "message" are about the parent's LAST words only; earlier lines are history. Reply with one JSON object only, its keys in this order:
 {{"last": "<the parent's LAST words in English>", "asks": true/false, "for_child": true/false, "urgent": true/false, "heard": "problem"/"unsure"/"taken"/"not_yet"/"question"/"unclear", "question": "which"/"purpose"/"when"/"food"/"who"/"chat"/"", "items": {{"1": "taken"/"not_taken"/"unknown"}}, "callback_minutes": number/null, "message": "...", "tell": "..."}}
 
 "asks": true only if "last" itself asks a question.
-"for_child": true only if "last" itself asks the assistant to tell their son or daughter something, or to have them call. That is about their child, never a call back from this assistant, and says nothing about the medicine.
+"for_child": true only if "last" itself asks the assistant to tell their son, daughter or whichever relative set up these calls something, or to have them call. That is about that relative, never a call back from this assistant, and says nothing about the medicine.
 
 "urgent": true only if "last" says that the person speaking needs emergency help now, or because of something that happened just now: chest pain, trouble breathing, fainting, a fall, signs of a stroke, heavy bleeding, an overdose, wanting to harm themselves, or asking for emergency help. false for an ordinary dizzy spell, ache or tiredness, something long ago and over, or someone else's emergency.
 
@@ -563,10 +563,10 @@ JUDGE_PROMPT = """An AI assistant is on a phone call with {name}, an elderly par
 
 "callback_minutes": minutes until they want the next call, if they named a time; 0 if they refused a call back; otherwise null.
 
-"message": only for "problem", else "". One short line in simple English for their child, starting with "{name}", reporting only what the parent actually said, including any question they asked. Do not name a medicine the parent did not mention. Invent nothing. Never write he, she, his or her.
+"message": only for "problem", else "". One short line in simple English for that relative, starting with "{name}", reporting only what the parent actually said, including any question they asked. Do not name a medicine the parent did not mention. Invent nothing. Never write he, she, his or her.
 Examples: "{name} says the tablets have run out." / "{name} feels dizzy and asked about taking a double dose."
 
-"tell": everything the parent has asked, anywhere in the call, to have passed on to their child, as one short line, always translated into English, in the parent's own voice (e.g. "please call me tonight"), else "". Questions about the medicine do not belong here. Invent nothing.
+"tell": everything the parent has asked, anywhere in the call, to have passed on to that relative, as one short line, always translated into English, in the parent's own voice (e.g. "please call me tonight"), else "". Questions about the medicine do not belong here. Invent nothing.
 """
 
 OFFER_PENDING = (
@@ -976,7 +976,7 @@ def reply(
     answer = " ".join(filter(None, (ack if passing_on else "", answer)))
 
     result = _act(heard, data, lang, items, transcript, parent_name, callback_allowed, offered,
-                  last, capped or spent, answer)
+                  last, capped or spent, answer, child)
     if result["done"]:
         lines = [*said, result["say"]]
         notes = [result["message"]]
@@ -996,12 +996,14 @@ def reply(
 def _act(
     heard: str, data: dict, lang: str, items: list[Item], transcript: list[dict],
     parent_name: str, callback_allowed: bool, offered: bool, last: bool, capped: bool, answer: str,
+    child: str,
 ) -> dict:
     """Turn what was heard into the agent's next line and, if the call ends, its result.
 
     `answer` is what to say first when the parent asked something.
     """
     phrases = _phrases(lang)
+    closing, noted = (line.format(child=child) for line in (phrases.closing, phrases.noted))
 
     def with_answer(line: str) -> str:
         return f"{answer} {line}" if answer else line
@@ -1010,23 +1012,23 @@ def _act(
 
     if heard == "problem":
         message = _problem_message(data.get("message"), items, transcript, parent_name)
-        return _end(phrases.closing, "problem", message)
+        return _end(closing, "problem", message)
 
     if heard == "partial":
         message = (f"{parent_name} says they took {_their_medicines(taken)} "
                    f"but not {_their_medicines(missed)}. Please call.")
-        return _end(with_answer(phrases.closing), "problem", message)
+        return _end(with_answer(closing), "problem", message)
 
     if heard == "unsure":
         open_items = [item for item in items if item not in taken + missed] or items
         message = (f"{parent_name} could not remember whether they took "
                    f"{_their_medicines(open_items)}. Please call.")
-        return _end(with_answer(phrases.closing), "problem", message)
+        return _end(with_answer(closing), "problem", message)
 
     if heard != "taken" and _told_to_hang_up(transcript[-1]["text"]):
         message = (f"{parent_name} did not want to talk. Could not confirm that they took "
                    f"{_their_medicines(items)}. Please call.")
-        return _end(phrases.noted, "problem", message)
+        return _end(noted, "problem", message)
 
     if heard in ("unclear", "question"):
         if not last and (offered or not capped):
@@ -1034,7 +1036,7 @@ def _act(
                 return _keep_talking(with_answer(phrases.offer if offered else _talk(lang).reask))
             return _keep_talking(phrases.offer if offered else phrases.ask_again)
         message = f"Could not confirm that {parent_name} took {_their_medicines(items)}. Please call."
-        return _end(with_answer(phrases.closing), "problem", message)
+        return _end(with_answer(closing), "problem", message)
 
     if heard == "taken":
         message = f"{parent_name} says they have taken {_their_medicines(items)}."
@@ -1044,5 +1046,5 @@ def _act(
         return _keep_talking(with_answer(phrases.offer))
     message = f"{parent_name} says they have not taken {_their_medicines(items)} yet."
     minutes = _callback_minutes(data.get("callback_minutes")) if offered else None
-    say = _will_call(lang, minutes) if minutes else phrases.noted
+    say = _will_call(lang, minutes) if minutes else noted
     return _end(with_answer(say), "not_yet", message, minutes)

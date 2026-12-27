@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS families (
     phone TEXT NOT NULL DEFAULT '',
     setup_saved_at TEXT,                     -- when a schedule was first saved
     child_name TEXT NOT NULL DEFAULT '',     -- who a phone call says it is calling for
-    child_phone TEXT NOT NULL DEFAULT ''     -- where an emergency call is transferred
+    child_phone TEXT NOT NULL DEFAULT '',    -- where an emergency call is transferred
+    relation TEXT NOT NULL DEFAULT ''        -- who the person called is to the user; '' = not said
 );
 CREATE TABLE IF NOT EXISTS medicines (
     id INTEGER PRIMARY KEY,
@@ -26,7 +27,7 @@ CREATE TABLE IF NOT EXISTS medicines (
     notes TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS calls (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,    -- never reused: a removed person's webhook finds nothing
     account_id TEXT,                         -- NULL only on rows from before accounts: unreachable
     date TEXT NOT NULL,                      -- YYYY-MM-DD
     dose_time TEXT NOT NULL,                 -- "HH:MM" the call is about
@@ -79,7 +80,7 @@ CREATE INDEX IF NOT EXISTS medicines_account ON medicines (account_id);
 JSON_COLUMNS = ("times", "items", "transcript")
 
 ADDED_COLUMNS = {  # table -> columns a database made earlier may lack
-    "families": {"child_phone": "TEXT NOT NULL DEFAULT ''"},
+    "families": {"child_phone": "TEXT NOT NULL DEFAULT ''", "relation": "TEXT NOT NULL DEFAULT ''"},
     "medicines": {"account_id": "TEXT"},
     "calls": {
         "channel": "TEXT NOT NULL DEFAULT 'browser'", "attempt_id": "TEXT", "webhook_token": "TEXT",

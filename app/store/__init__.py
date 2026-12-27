@@ -1,7 +1,8 @@
 """Where rows are kept: SQLite (the default) or DynamoDB (serverless hosting), as config.STORE says.
 
 Both modules have the same functions and return the same plain dicts. Family, medicines, calls and
-events belong to the current account (`as_account`); records (accounts, sessions, limits) do not.
+events belong to the current space (`as_account`): one person of an account. Records (accounts,
+sessions, limits) do not. The first person's space id is the account id, the others' "<account>-<n>".
 """
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -26,11 +27,21 @@ _account: ContextVar[str | None] = ContextVar("account", default=None)
 
 
 def account_id() -> str:
-    """The account being served."""
+    """The space being served: one person's rows."""
     account = _account.get()
     if not account:
         raise NoAccount("No current account.")
     return account
+
+
+def owner_id() -> str:
+    """The account that space belongs to: sign-in, keys, usage and limits are its."""
+    return account_id().partition("-")[0]
+
+
+def person_id() -> str:
+    """Which of the account's people is being served: "1" to "5"."""
+    return account_id().partition("-")[2] or "1"
 
 
 @contextmanager

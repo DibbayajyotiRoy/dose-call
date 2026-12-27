@@ -8,7 +8,7 @@ from tests.test_accounts import NUMBER, PASSWORD, User, anyone, both_stores  # n
 from tests.test_phone import sarvam_phone  # noqa: F401
 from tests.test_store import backend, dynamodb  # noqa: F401
 
-TOOLS = ["get_schedule", "get_today", "get_week", "set_medicine_times", "leave_note", "call_parent_now"]
+TOOLS = ["get_people", "get_schedule", "get_today", "get_week", "set_medicine_times", "leave_note", "call_parent_now"]
 
 
 class Agent(User):

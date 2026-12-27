@@ -18,7 +18,7 @@ TTS_PACE = 0.9          # slightly slow for elderly listeners
 TRANSLATE_MODEL = "sarvam-translate:v1"
 DETECT_MODEL = "mayura:v1"  # the translation model that accepts source "auto"
 DICTATE_MODEL = "dictate-v1"
-DICTATE_RULES = """The speaker is leaving a message for their parent. Write only that message, spoken straight to the parent in the speaker's own voice and in the language they spoke. Drop any request to pass it on, such as "tell Ma that" or "মাকে বলো". Example: "Tell Ma I'll visit on Sunday" becomes "I'll visit on Sunday." Add nothing and change no fact."""
+DICTATE_RULES = """The speaker is leaving a message for someone in their family. Write only that message, spoken straight to the parent in the speaker's own voice and in the language they spoke. Drop any request to pass it on, such as "tell Ma that" or "মাকে বলো". Example: "Tell Ma I'll visit on Sunday" becomes "I'll visit on Sunday." Add nothing and change no fact."""
 DECISION_MODEL = "sarvam-prism"
 CHAT_TEMPERATURE = 0.2  # steady judgements and plain wording on a live call
 
@@ -296,7 +296,7 @@ def stt(audio: bytes, filename: str, lang: str) -> str:
 
 
 def dictate(wav: bytes) -> str:
-    """A clip of up to 30 s in any language -> a message to the parent ("" if nothing was said)."""
+    """A clip of up to 30 s in any language -> a message to the person called ("" if nothing was said)."""
     body = _request(
         "POST",
         "/v2/dictate",
