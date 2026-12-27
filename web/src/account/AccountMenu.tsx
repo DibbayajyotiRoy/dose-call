@@ -1,4 +1,4 @@
-import { UserRound } from 'lucide-react'
+import { Bot, UserRound } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useState, type FormEvent } from 'react'
 
@@ -6,7 +6,6 @@ import { api } from '../api'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Sheet from '../ui/Sheet'
-import AgentKey from './AgentKey'
 
 /** Who is signed in; log out, or delete the account. */
 export default function AccountMenu() {
@@ -55,7 +54,10 @@ export default function AccountMenu() {
                 Signed in as <strong className="break-all">{username}</strong>
               </p>
             )}
-            <AgentKey />
+            <a href="/connect" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-soft px-5 py-3 text-center font-semibold text-brand-strong">
+              <Bot size={20} aria-hidden />
+              Connect your AI agent
+            </a>
             <Button variant="secondary" className="w-full" onClick={() => void api.logOut()}>
               Log out
             </Button>

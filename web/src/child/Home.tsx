@@ -1,4 +1,4 @@
-import { Pencil, Smartphone } from 'lucide-react'
+import { Bot, Pencil, Smartphone } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 
@@ -47,6 +47,10 @@ export default function Home({ setup, phoneCalls, justSetUp, onEdit }: Props) {
       {error && <Banner>{error}</Banner>}
       <TodayTimeline setup={setup} now={now} calls={calls} onOpen={setOpenId} />
       <Messages calls={calls} now={now} onOpen={setOpenId} />
+      <a href="/connect" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-soft px-5 py-3 text-center font-semibold text-brand-strong">
+        <Bot size={20} aria-hidden />
+        Connect your AI agent
+      </a>
       <WeekView calls={calls} now={now} onOpen={setOpenId} />
       <Button variant="secondary" className="w-full" onClick={onEdit}>
         <Pencil size={18} aria-hidden />

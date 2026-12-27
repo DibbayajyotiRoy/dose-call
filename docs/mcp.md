@@ -10,7 +10,9 @@ Dose Call has an [MCP](https://modelcontextprotocol.io) server, so your AI agent
 
 ## 1. Make a key
 
-Sign in, open the account menu and choose **Connect your AI agent**. Make a key and copy it: it is shown once. The same page gives you the finished command to paste. Below, `<address>` is the address shown there; it already ends in `/mcp`.
+The same guide is on the site, with your key filled in: <https://preview-5tqt--dose-call.amplify.app/connect>.
+
+Sign in, choose **Connect your AI agent** on the home page and make a key to copy. It is shown once. The same page gives you the finished command to paste. Below, `<address>` is the address shown there; it already ends in `/mcp`.
 
 ## 2. Add it to your agent
 

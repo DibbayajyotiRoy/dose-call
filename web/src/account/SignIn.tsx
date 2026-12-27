@@ -1,4 +1,4 @@
-import { Camera, MessageCircle, Phone, Play } from 'lucide-react'
+import { Bot, Camera, MessageCircle, Phone, Play } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 
 import { api, ApiError } from '../api'
@@ -131,6 +131,10 @@ export default function SignIn({ parent }: { parent: boolean }) {
           <p className="text-xs text-muted text-pretty">{PRIVACY_NOTICE}</p>
         </form>
       </Card>
+      <a href="/connect" className="mx-auto inline-flex min-h-11 items-center gap-2 px-3 font-semibold text-brand-strong underline-offset-4 hover:underline">
+        <Bot size={18} aria-hidden />
+        Connect your AI agent
+      </a>
     </main>
   )
 }

@@ -74,7 +74,7 @@ Open <http://localhost:8000>, sign up with any username, add a parent, tap **Try
 
 ## Use it from your AI agent
 
-Claude Code, Codex and other agents that speak MCP can read the schedule and the week's calls, change a medicine's times, and ring your parent when you ask. See [docs/mcp.md](docs/mcp.md).
+Claude Code, Codex and other agents that speak MCP can read the schedule and the week's calls, change a medicine's times, and ring your parent when you ask. Set it up at <https://preview-5tqt--dose-call.amplify.app/connect>; details are in [docs/mcp.md](docs/mcp.md).
 
 ## Hosted on AWS
 
