@@ -635,6 +635,7 @@ def test_the_usage_page_shows_use_and_nothing_private(sarvam_phone, monkeypatch,
         "last_seen_at": "2026-03-10T08:00:00+05:30", "region": "Asia/Kolkata", "device": "Android",
         "from": "whatsapp", "logins": 0, "prescriptions": 1, "phone_calls": 1, "browser_calls": 0,
         "agent_uses": 0, "notes": 0, "parent_lang": "bn-IN", "phone_masked": "+91 ****** 0000",
+        "child_phone_masked": "",
     }
     assert sorted(one["action"] for one in report["recent"]) == [
         "phone_call", "read_prescription", "saved_setup", "signed_up",

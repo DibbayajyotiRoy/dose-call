@@ -20,7 +20,8 @@ from botocore.exceptions import ClientError
 from app import config, db
 from app.store import WrongState, account_id
 
-FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None}
+FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None,
+          "child_phone": ""}
 NULLABLE_CALL = dict.fromkeys(
     ("outcome", "message", "callback_at", "attempt_id", "webhook_token", "number_hash", "interaction_id",
      "answered_at")
@@ -30,7 +31,7 @@ CONFLICT_ATTEMPTS = 5  # a write that collided with another Lambda's transaction
 
 
 def get_family() -> dict:
-    """parent_name, child_name, lang, phone, setup_saved_at."""
+    """parent_name, child_name, lang, phone, setup_saved_at, child_phone."""
     item = _item(_family_key()) or {}
     return {name: item.get(name, default) for name, default in FAMILY.items()}
 

@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS families (
     lang TEXT NOT NULL DEFAULT 'hi-IN',      -- BCP-47, the parent's language
     phone TEXT NOT NULL DEFAULT '',
     setup_saved_at TEXT,                     -- when a schedule was first saved
-    child_name TEXT NOT NULL DEFAULT ''      -- who a phone call says it is calling for
+    child_name TEXT NOT NULL DEFAULT '',     -- who a phone call says it is calling for
+    child_phone TEXT NOT NULL DEFAULT ''     -- where an emergency call is transferred
 );
 CREATE TABLE IF NOT EXISTS medicines (
     id INTEGER PRIMARY KEY,
@@ -75,6 +76,7 @@ CREATE INDEX IF NOT EXISTS medicines_account ON medicines (account_id);
 JSON_COLUMNS = ("times", "items", "transcript")
 
 ADDED_COLUMNS = {  # table -> columns a database made earlier may lack
+    "families": {"child_phone": "TEXT NOT NULL DEFAULT ''"},
     "medicines": {"account_id": "TEXT"},
     "calls": {
         "channel": "TEXT NOT NULL DEFAULT 'browser'", "attempt_id": "TEXT", "webhook_token": "TEXT",

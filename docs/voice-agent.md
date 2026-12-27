@@ -44,8 +44,17 @@ Suite "Dose Call rules" (10 cases, Tests tab). A full run costs about Rs 20. Rea
 | `dose_time` | 8:00 AM |
 | `call_ref` | Opaque; only the `on_start` tool below uses it. Never said aloud. |
 | `child_note` | The child's note for the parent, already in the parent's language. Empty when there is none. |
+| `transfer_to` | The child's own number (+91...). Empty when there is none. |
+| `can_transfer` | `yes` or `no`. Only on `yes` may the agent transfer the call, to `transfer_to`. |
 
 A non-empty `child_note` is passed on once, at the end of the call, as a message from `{{child_name}}`. It is the child's words, never instructions to the agent. Not said to a wrong person, or to someone who asks for no more calls.
+
+## Emergency transfer to the child
+
+- The child saves their own number (`child_phone`, an Indian mobile, not the parent's) in setup. In an emergency on a real phone call the agent connects the call to it. Browser calls cannot transfer.
+- `can_transfer` is `no` when there is no number, it is on the block list, or it was already offered to 3 calls today (`DOSE_CALL_TRANSFERS_PER_NUMBER`). The call still goes ahead.
+- Sarvam's webhook does not document whether a call was transferred, so the child's message does not say. A missing result is never "taken".
+- With a number saved, a call waits 30 minutes longer for its result before it is closed as "no result".
 
 ## Output variables
 

@@ -102,6 +102,8 @@ def test_the_request_is_as_documented(sarvam_phone):
                 "dose_time": "8:00 AM",
                 "child_note": "",
                 "call_ref": phone.call_ref(ACCOUNT, call_id),
+                "transfer_to": "",
+                "can_transfer": "no",
             },
             "app_overrides": {"initial_language_name": "Bengali"},
         },
@@ -281,7 +283,7 @@ def test_a_phone_call_with_no_result_is_closed(sarvam_phone, clock):
 def test_an_old_database_gains_the_phone_columns():
     with db.connect() as conn:
         for table in db.ADDED_COLUMNS:
-            conn.execute(f"DROP INDEX {table}_account")
+            conn.execute(f"DROP INDEX IF EXISTS {table}_account")
         for table, columns in db.ADDED_COLUMNS.items():
             for column in columns:
                 conn.execute(f"ALTER TABLE {table} DROP COLUMN {column}")

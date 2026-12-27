@@ -57,6 +57,7 @@ def report(days: int) -> dict:
                 "device": row["device"], "from": row["from"],
                 **{column: counted[account, action] for column, action in COUNTS.items()},
                 "parent_lang": row["parent_lang"], "phone_masked": row["phone_masked"],
+                "child_phone_masked": row.get("child_phone_masked", ""),
             }
             for account, row in sorted(accounts, key=lambda one: one[1]["last_seen_at"], reverse=True)
         ],

@@ -70,6 +70,10 @@ def start(
     by_phone = bool(taken)
     if not by_phone:
         taken = limits.take_browser()
+    transfer_to = ""
+    if by_phone:
+        transfer_to, keys = limits.take_transfer(parent["child_phone"])
+        taken += keys  # given back with the rest if no telephone rings
     token = secrets.token_urlsafe(24) if by_phone else None
     try:
         call_id = store.current().create_call({
@@ -90,7 +94,8 @@ def start(
         metrics.milestone(call_id, "ringing", how)
         if by_phone:
             limits.note_number(number)
-            call = {"id": call_id, "dose_time": dose_time, "items": items, "webhook_token": token}
+            call = {"id": call_id, "dose_time": dose_time, "items": items, "webhook_token": token,
+                    "transfer_to": transfer_to}
             _dial(call, parent, taken)
         else:
             if refused:
@@ -306,6 +311,8 @@ def expire_unanswered(now: datetime | None = None) -> None:
                 "Please call them."
             )
             talk = config.PHONE_TALK_SECONDS if call.get("answered_at") else 0
+            if family()["child_phone"]:  # it may have been put through to them
+                talk += config.PHONE_TRANSFER_SECONDS
             stale = _before(now, config.PHONE_RESULT_TIMEOUT_SECONDS + talk)
             if _close(call["id"], now, message, "no_result", status=status, updated_by=stale):
                 log.warning("call %s had no phone result", call["id"])

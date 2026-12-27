@@ -64,13 +64,14 @@ def _call(date="2026-03-10", dose_time="08:00", created="2026-03-10 08:00:00") -
 def test_setup_keeps_the_first_saved_time(backend):
     assert backend.get_family() == {
         "parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None,
+        "child_phone": "",
     }
     assert backend.get_medicines() == []
     backend.save_setup(FAMILY, [MEDICINE], None)
     assert backend.get_family()["setup_saved_at"] is None
     backend.save_setup(FAMILY, [MEDICINE, MEDICINE | {"name": "B"}], "2026-03-10 08:00:00")
     backend.save_setup(FAMILY, [MEDICINE], "2026-03-11 08:00:00")
-    assert backend.get_family() == FAMILY | {"setup_saved_at": "2026-03-10 08:00:00"}
+    assert backend.get_family() == FAMILY | {"setup_saved_at": "2026-03-10 08:00:00", "child_phone": ""}
     assert backend.get_medicines() == [MEDICINE]
 
 
@@ -150,7 +151,7 @@ def test_events(backend):
 def test_a_call_from_setup_to_callback_on_dynamodb(dynamodb, agent, say, clock):
     client = TestClient(app, headers=AUTH)
     setup = FAMILY | {"medicines": [MEDICINE]}
-    assert client.put("/api/setup", json=setup).json() == setup | {"setup_saved_at": "2026-03-10 08:00:00"}
+    assert client.put("/api/setup", json=setup).json() == setup | {"setup_saved_at": "2026-03-10 08:00:00", "child_phone": ""}
 
     call_id = client.post("/api/calls").json()["call_id"]
     assert client.get("/api/parent/incoming").json()["call"]["id"] == call_id
