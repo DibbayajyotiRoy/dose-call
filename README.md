@@ -70,7 +70,7 @@ export SARVAM_API_KEY=sk_...
 ./run.sh
 ```
 
-Open <http://localhost:8000>, tap **Try a sample prescription**, and save. Open <http://localhost:8000/parent> in a second window, tap **Turn on calls**, then tap **Call now** in the first window.
+Open <http://localhost:8000>, sign up with any username, add a parent, tap **Try a sample prescription**, and save. Open <http://localhost:8000/parent> in a second window, tap **Turn on calls**, then tap **Call now** in the first window.
 
 ## Hosted on AWS
 
@@ -105,11 +105,15 @@ Re-run the conversation evals with `uv run python -m docs.evals.run`. They make 
 | `app/conversation.py` | What the agent says, and the safety rules |
 | `app/live.py` | One streamed call |
 | `app/calls.py`, `app/scheduler.py` | Call lifecycle, ringing at dose times |
+| `app/accounts.py`, `app/limits.py` | Sign-up and log-in, call limits |
 | `app/api.py`, `app/metrics.py` | HTTP routes, per-call timings |
 | `web/src/child`, `web/src/parent` | The child's app, the parent's call screen |
 | `docs/evals/` | Evals and benchmarks against the live models |
 | `tests/` | Unit tests: `uv run pytest` |
 
-## Not built
+## Not built yet
 
-Accounts, more than one parent, pharmacy ordering, doctor integration.
+- More than one parent per account
+- Scheduled calls that are not about a medicine
+- Password reset (sign-up asks for no email)
+- Pharmacy ordering and doctor integration
