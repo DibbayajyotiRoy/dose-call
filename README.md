@@ -6,7 +6,7 @@
 
 **[Try it](https://preview-5tqt--dose-call.amplify.app)** · **[Watch the launch film](https://preview-5tqt--dose-call.amplify.app/demo.mp4)** (38 s) · **[Full demo](https://preview-5tqt--dose-call.amplify.app/demo-full.mp4)** (5 min, with two real calls)
 
-[![Home page: Ma hasn't taken it yet, the week, and what Ma said](docs/images/home-laptop.png)](https://preview-5tqt--dose-call.amplify.app)
+[![Home page: Ma took the medicine, the week, and what Ma said](docs/images/home-laptop.png)](https://preview-5tqt--dose-call.amplify.app)
 
 **Try it in one minute, no sign-up:** open the [live app](https://preview-5tqt--dose-call.amplify.app), tap **Try a sample family**, then **Call Ma now**. Answer as Ma. No real phone rings.
 
