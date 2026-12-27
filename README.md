@@ -53,6 +53,8 @@ It says it is an AI. It never gives medical advice.
 | Block unsafe notes | Prism | [notes.py](app/notes.py) |
 | Sum up the week | Token Factory (Gemma 4) | [summary.py](app/summary.py) |
 
+[Diagram and what we learned](docs/sarvam.md)
+
 ## Run it locally
 
 You need [uv](https://docs.astral.sh/uv/), Node.js and a [Sarvam API key](https://indus.sarvam.ai/key-management). No AWS.
