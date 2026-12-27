@@ -32,11 +32,11 @@ export default function ParentApp() {
 
   // Dark status bar to match the call screen.
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b1416')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#14161a')
   }, [])
 
   return (
-    <div className="fixed inset-0 flex justify-center overflow-hidden bg-call-bg text-white select-none">
+    <div className="on-dark fixed inset-0 flex justify-center overflow-hidden bg-call-bg text-white select-none">
       <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={key}

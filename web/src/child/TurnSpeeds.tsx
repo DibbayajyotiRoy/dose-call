@@ -31,16 +31,16 @@ export default function TurnSpeeds({ events }: { events: CallEvent[] }) {
   if (turns.length === 0) return null
 
   return (
-    <section aria-label="How fast it answered">
-      <h3 className="mb-2 font-bold">How fast it answered</h3>
-      <ul className="divide-y divide-line rounded-2xl bg-surface px-4 ring-1 ring-line">
+    <section aria-label="How fast it answered" className="border-t border-line pt-4">
+      <h3 className="mb-1 text-lg font-bold">How fast it answered</h3>
+      <ul className="divide-y divide-line">
         {turns.map(({ turn, total, parts, failed }) => (
           <li key={turn} className="py-3">
             <div className="flex justify-between gap-3 font-semibold">
               <span>Reply {turn}</span>
               {total !== undefined && <span className="tabular-nums">Total {seconds(total)}</span>}
             </div>
-            <dl className="text-sm text-muted tabular-nums">
+            <dl className="text-muted tabular-nums">
               {parts.map(({ label, ms }) => (
                 <div key={label} className="flex justify-between gap-3">
                   <dt>{label}</dt>
@@ -48,7 +48,7 @@ export default function TurnSpeeds({ events }: { events: CallEvent[] }) {
                 </div>
               ))}
             </dl>
-            {failed && <p className="text-sm font-medium text-problem">Something went wrong on this reply.</p>}
+            {failed && <p className="font-medium text-problem">Something went wrong on this reply.</p>}
           </li>
         ))}
       </ul>

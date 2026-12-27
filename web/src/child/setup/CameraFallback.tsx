@@ -9,7 +9,7 @@ export default function CameraFallback({ onPhoto, onClose }: { onPhoto: (photo: 
       <CameraOff size={44} aria-hidden />
       <h2 className="text-xl font-bold">We can't open the camera here</h2>
       <p className="text-white/75 text-pretty">It may be blocked in your browser. You can still take the picture with your phone's camera.</p>
-      <label className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-brand px-5 py-3 font-semibold focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-amber-500">
+      <label className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[10px] bg-accent px-5 py-3 font-semibold text-ink focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-white">
         Open phone camera
         <input
           type="file"

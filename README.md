@@ -12,6 +12,8 @@
 2. **We call** your parent at each dose.
 3. **You see** the answer: taken, not yet, or a problem.
 
+**Speak a note**, like "I'll visit on Sunday". We pass it on in the next call.
+
 It says it is an AI. It never gives medical advice.
 
 | Set up | Call | Answer |
@@ -30,6 +32,9 @@ It says it is an AI. It never gives medical advice.
 | Understand | Sarvam 105B | [conversation.py](app/conversation.py) |
 | Speak | Bulbul v4 Flash | [sarvam_stream.py](app/sarvam_stream.py) |
 | Translate for you | Sarvam Translate | [sarvam.py](app/sarvam.py) |
+| Take your spoken note | Dictate | [sarvam.py](app/sarvam.py) |
+| Block unsafe notes | Prism | [notes.py](app/notes.py) |
+| Sum up the week | Token Factory (Gemma 4) | [summary.py](app/summary.py) |
 
 ## Run it locally
 

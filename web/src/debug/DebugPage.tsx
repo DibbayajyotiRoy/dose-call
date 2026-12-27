@@ -2,7 +2,6 @@ import { useState } from 'react'
 
 import { api, type Metrics } from '../api'
 import Banner from '../ui/Banner'
-import Card from '../ui/Card'
 import { usePolling } from '../ui/usePolling'
 import PhoneSetup from './PhoneSetup'
 import RecentCalls from './RecentCalls'
@@ -30,8 +29,8 @@ export default function DebugPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-5 px-4 py-6">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Debug</h1>
-        <a href="/" className="inline-flex min-h-12 items-center px-3 font-semibold text-brand-strong hover:underline">
+        <h1 className="text-3xl font-bold">Debug</h1>
+        <a href="/" className="inline-flex min-h-12 items-center px-3 font-semibold underline underline-offset-4">
           Back to the app
         </a>
       </header>
@@ -41,18 +40,18 @@ export default function DebugPage() {
       ) : (
         <>
           <PhoneSetup />
-          <Card>
-            <h2 className="mb-3 font-bold">Speed by step (ms)</h2>
+          <section className="border-t border-line pt-4">
+            <h2 className="mb-2 text-xl font-bold">Speed by step (ms)</h2>
             <StepTable steps={metrics.steps} />
-          </Card>
-          <Card>
-            <h2 className="mb-3 font-bold">Recent errors</h2>
+          </section>
+          <section className="border-t border-line pt-4">
+            <h2 className="mb-2 text-xl font-bold">Recent errors</h2>
             <RecentErrors errors={metrics.recent_errors} />
-          </Card>
-          <Card>
-            <h2 className="mb-3 font-bold">Recent calls</h2>
+          </section>
+          <section className="border-t border-line pt-4">
+            <h2 className="mb-2 text-xl font-bold">Recent calls</h2>
             <RecentCalls calls={metrics.recent_calls} />
-          </Card>
+          </section>
         </>
       )}
     </main>

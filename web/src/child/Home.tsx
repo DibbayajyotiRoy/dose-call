@@ -1,67 +1,127 @@
-import { Bot, Pencil, Smartphone } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 
 import type { Setup } from '../api'
 import Banner from '../ui/Banner'
-import Button from '../ui/Button'
-import Card from '../ui/Card'
+import { clock } from '../ui/format'
+import Sheet from '../ui/Sheet'
 import { useNow } from '../ui/useNow'
 import CallNowCard from './CallNowCard'
 import CallSheet from './CallSheet'
+import DaySheet from './DaySheet'
 import { devView } from './devView'
 import Messages from './Messages'
-import TodayTimeline from './TodayTimeline'
+import NoteBox from './NoteBox'
+import Summary from './Summary'
 import { useWeek } from './useWeek'
-import WeekView from './WeekView'
+import { dueAt, scheduleTimes } from './week'
+import WeekStrip from './WeekStrip'
 
 interface Props {
   setup: Setup
   phoneCalls: boolean | null // from /api/health; null until it has loaded
   justSetUp: boolean
   onEdit: () => void
+  messagesOpen: boolean // asked for from the menu
+  onMessagesClose: () => void
 }
 
-const PARENT_LINK = { href: '/parent', target: '_blank', rel: 'noopener' }
+type Open = { call: number; play?: boolean } | { day: Date } | 'messages' | null
 
-export default function Home({ setup, phoneCalls, justSetUp, onEdit }: Props) {
-  const { calls, error, refresh } = useWeek()
-  const [openId, setOpenId] = useState<number | null>(null)
+const LINK = 'inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4 decoration-edge'
+
+export default function Home({ setup, phoneCalls, justSetUp, onEdit, messagesOpen, onMessagesClose }: Props) {
+  const { calls, loaded, error, refresh } = useWeek()
+  const [open, setOpen] = useState<Open>(null)
   const now = useNow(10_000)
   const devCall = devView === 'sheet' ? calls.find((call) => call.message) : undefined
-  const open = calls.find((call) => call.id === openId) ?? devCall
-  const ringsInBrowser = setup.phone === '' || phoneCalls === false
+  const openedCall = typeof open === 'object' && open && 'call' in open ? calls.find((call) => call.id === open.call) : devCall
+  // changes when a call finishes, not on every poll
+  const finished = calls.filter((call) => call.status === 'done' || call.status === 'unanswered').map((call) => `${call.id}:${call.outcome}`).join()
+  const name = setup.parent_name
+  const messages = calls.filter((call) => call.message)
+  const openCall = (id: number) => setOpen({ call: id })
+  const close = () => {
+    setOpen(null)
+    onMessagesClose()
+  }
 
   return (
-    <main className="space-y-7">
-      <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} onCalled={refresh} />
-      {ringsInBrowser && (
-        <Card className="space-y-3">
-          <p className="text-pretty">Calls ring on a web page. Open it on {setup.parent_name}'s phone and sign in, so they can answer.</p>
-          <a {...PARENT_LINK} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-soft px-5 py-3 font-semibold text-brand-strong">
-            <Smartphone size={20} aria-hidden />
-            Open the parent's phone
+    <main className="grid grid-cols-1 items-start gap-6 pt-2 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-3">
+      <div className="min-w-0 space-y-2">
+        <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} />
+        {error && <Banner>{error}</Banner>}
+      </div>
+
+      <section aria-labelledby="week-title" className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
+        <h2 id="week-title" className="sr-only text-xl font-bold leading-tight lg:not-sr-only lg:mb-1">
+          This week
+        </h2>
+        {loaded ? (
+          <>
+            <WeekStrip setup={setup} now={now} calls={calls} onDay={(day) => setOpen({ day })} />
+            <Summary finished={finished} />
+          </>
+        ) : (
+          <p role="status" className="text-muted">
+            {error ? 'The week could not be loaded. Trying again…' : 'Loading the week…'}
+          </p>
+        )}
+      </section>
+
+      <div className="min-w-0 md:col-start-1 md:row-start-2">
+        <NoteBox name={name} finished={finished} />
+      </div>
+
+      <div className="hidden min-w-0 space-y-4 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block">
+        {/* on a wide screen there is room for these; on a phone they are in the menu */}
+        <section aria-labelledby="messages-title">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="messages-title" className="text-xl font-bold leading-tight">
+              What {name} said
+            </h2>
+            {messages.length > 3 && (
+              <button type="button" onClick={() => setOpen('messages')} className={LINK}>
+                All messages
+              </button>
+            )}
+          </div>
+          {loaded && <Messages calls={messages.slice(0, 3)} now={now} brief onOpen={openCall} />}
+        </section>
+        <section aria-labelledby="schedule-title">
+          <h2 id="schedule-title" className="mb-1 text-xl font-bold leading-tight">
+            Schedule
+          </h2>
+          <ul className="max-h-40 overflow-y-auto" tabIndex={0} aria-labelledby="schedule-title">
+            {scheduleTimes(setup).map((time) => (
+              <li key={time} className="flex gap-3 leading-snug">
+                <span className="w-20 shrink-0 font-semibold tabular-nums">{clock(time)}</span>
+                <span className="min-w-0 wrap-break-word first-letter:uppercase">{dueAt(setup, time)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <nav aria-label="More" className="flex flex-wrap gap-x-4 border-t border-line">
+          <button type="button" onClick={onEdit} className={LINK}>
+            Edit schedule
+          </button>
+          <a href="/connect" className={LINK}>
+            Connect your AI agent
           </a>
-        </Card>
-      )}
-      {error && <Banner>{error}</Banner>}
-      <TodayTimeline setup={setup} now={now} calls={calls} onOpen={setOpenId} />
-      <Messages calls={calls} now={now} onOpen={setOpenId} />
-      <a href="/connect" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-soft px-5 py-3 text-center font-semibold text-brand-strong">
-        <Bot size={20} aria-hidden />
-        Connect your AI agent
-      </a>
-      <WeekView calls={calls} now={now} onOpen={setOpenId} />
-      <Button variant="secondary" className="w-full" onClick={onEdit}>
-        <Pencil size={18} aria-hidden />
-        Edit schedule
-      </Button>
-      {!ringsInBrowser && (
-        <a {...PARENT_LINK} className="mx-auto flex min-h-12 w-fit items-center px-3 text-sm text-muted underline-offset-4 hover:underline">
-          Open the parent's phone
-        </a>
-      )}
-      <AnimatePresence>{open && <CallSheet call={open} name={setup.parent_name} onClose={() => setOpenId(null)} />}</AnimatePresence>
+        </nav>
+      </div>
+
+      <AnimatePresence>
+        {openedCall ? (
+          <CallSheet key="call" call={openedCall} calls={calls} name={name} play={typeof open === 'object' && open && 'call' in open ? open.play : false} onOpen={openCall} onClose={close} />
+        ) : typeof open === 'object' && open && 'day' in open ? (
+          <DaySheet key="day" setup={setup} calls={calls} now={now} date={open.day} onOpen={openCall} onClose={close} />
+        ) : open === 'messages' || messagesOpen ? (
+          <Sheet key="messages" title={`What ${name} said`} onClose={close}>
+            <Messages calls={messages} now={now} onOpen={openCall} />
+          </Sheet>
+        ) : null}
+      </AnimatePresence>
     </main>
   )
 }

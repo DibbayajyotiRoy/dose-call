@@ -41,6 +41,7 @@ export interface Call {
   created_at: string // "YYYY-MM-DD HH:MM:SS", server local time
   callback_at: string | null // when the parent will be rung again, same format
   has_recording: boolean // a real phone call whose audio can be fetched
+  answered_at: string | null // when they picked up; a phone call stays "ringing" until its result is in
 }
 
 export interface TranscriptLine {
@@ -120,6 +121,12 @@ export interface Me {
   phone_calls_left_today: number
 }
 
+export interface Note {
+  text: string
+  created_at: string
+  delivered_at: string | null // when the parent heard it, same format
+}
+
 /** What the owner sees; never anything said, taken or typed. */
 export interface Usage {
   totals: { accounts: number; active_today: number; phone_calls_today: number; browser_calls_today: number; prescriptions_today: number }
@@ -136,6 +143,7 @@ export interface Usage {
     phone_calls: number
     browser_calls: number
     agent_uses?: number
+    notes?: number
     parent_lang: string | null
     phone_masked: string | null
   }[]
@@ -275,6 +283,12 @@ export const api = {
   usage: (adminKey: string) => request<Usage>('/api/admin/usage?days=7', { headers: { 'X-Admin-Key': adminKey } }),
   recording,
   liveStart: (id: number) => request<{ channel: string }>(`/api/calls/${id}/live-start`, { method: 'POST' }),
+
+  getNote: () => request<{ note: Note | null }>('/api/note'),
+  saveNote: (text: string) => request<{ note: Note | null }>('/api/note', json('PUT', { text })),
+  removeNote: () => request<{ note: null }>('/api/note', json('DELETE')),
+  dictateNote: (wav: Blob) => request<{ text: string }>('/api/note/dictate', form('file', wav, 'note.wav')),
+  weekSummary: () => request<{ summary: string | null }>('/api/week/summary'),
 
   health: () => request<Health>('/api/health'),
   languages: () => request<Language[]>('/api/languages'),

@@ -24,3 +24,6 @@ export function dayName(key: string) {
 }
 
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
+
+/** "9 AM" rather than "9:00 AM", for sentences. */
+export const shortClock = (time: string) => clock(time).replace(':00', '')

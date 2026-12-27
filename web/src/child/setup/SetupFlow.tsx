@@ -1,4 +1,4 @@
-import { ArrowLeft, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
@@ -69,28 +69,25 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
   }
 
   return (
-    <main className="space-y-5">
-      <div className="flex items-center gap-2">
-        <div className="size-12 shrink-0">
-          {step > WHO && (
-            <button type="button" onClick={() => go(step - 1)} aria-label="Back" className="grid size-12 cursor-pointer place-items-center rounded-full hover:bg-line/60">
-              <ArrowLeft size={22} aria-hidden />
-            </button>
-          )}
-        </div>
+    <main className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex items-center gap-3">
+        {step > WHO && (
+          <button type="button" onClick={() => go(step - 1)} className="min-h-11 min-w-11 shrink-0 cursor-pointer font-semibold underline underline-offset-4">
+            Back
+          </button>
+        )}
         <Progress step={step} />
-        <div className="size-12 shrink-0">
-          {onCancel && (
-            <button type="button" onClick={onCancel} aria-label="Close without saving" className="grid size-12 cursor-pointer place-items-center rounded-full hover:bg-line/60">
-              <X size={22} aria-hidden />
-            </button>
-          )}
-        </div>
+        {onCancel && (
+          <button type="button" onClick={onCancel} aria-label="Close without saving" className="-mr-3 grid size-11 shrink-0 cursor-pointer place-items-center rounded-[10px] hover:bg-foil">
+            <X size={22} aria-hidden />
+          </button>
+        )}
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={step}
+          className="flex min-h-0 flex-1 flex-col"
           initial={{ opacity: 0, x: reduced ? 0 : 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: reduced ? 0 : -24 }}

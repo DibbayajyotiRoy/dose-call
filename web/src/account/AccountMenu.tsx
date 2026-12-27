@@ -1,4 +1,4 @@
-import { Bot, UserRound } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useState, type FormEvent } from 'react'
 
@@ -7,8 +7,15 @@ import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Sheet from '../ui/Sheet'
 
-/** Who is signed in; log out, or delete the account. */
-export default function AccountMenu() {
+const ITEM = 'flex min-h-12 w-full cursor-pointer items-center text-left font-semibold'
+
+interface Props {
+  onEdit?: () => void
+  onMessages?: () => void
+}
+
+/** Everything that is not the home screen's one job. */
+export default function AccountMenu({ onEdit, onMessages }: Props) {
   const [username, setUsername] = useState('')
   const [open, setOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -42,25 +49,48 @@ export default function AccountMenu() {
 
   return (
     <>
-      <Button variant="quiet" className="min-w-0" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <UserRound size={20} className="shrink-0" aria-hidden />
-        <span className="truncate">{username || 'Account'}</span>
+      <Button variant="quiet" className="-mr-3 size-12 px-0!" aria-haspopup="dialog" aria-label="Menu" onClick={() => setOpen(true)}>
+        <Menu size={26} aria-hidden />
       </Button>
       <AnimatePresence>
         {open && (
-          <Sheet title="Your account" onClose={close}>
+          <Sheet title="Menu" onClose={close}>
+            <ul className="divide-y divide-line">
+              {onEdit && (
+                <li>
+                  <button type="button" className={ITEM} onClick={() => (close(), onEdit())}>
+                    Edit schedule
+                  </button>
+                </li>
+              )}
+              {onMessages && (
+                <li>
+                  <button type="button" className={ITEM} onClick={() => (close(), onMessages())}>
+                    Messages
+                  </button>
+                </li>
+              )}
+              <li>
+                <a href="/connect" className={ITEM}>
+                  Connect your AI agent
+                </a>
+              </li>
+              <li>
+                <a href="/parent" target="_blank" rel="noopener" className={ITEM}>
+                  Open the parent's phone page
+                </a>
+              </li>
+              <li>
+                <button type="button" className={ITEM} onClick={() => void api.logOut()}>
+                  Log out
+                </button>
+              </li>
+            </ul>
             {username && (
-              <p>
+              <p className="text-muted">
                 Signed in as <strong className="break-all">{username}</strong>
               </p>
             )}
-            <a href="/connect" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand-soft px-5 py-3 text-center font-semibold text-brand-strong">
-              <Bot size={20} aria-hidden />
-              Connect your AI agent
-            </a>
-            <Button variant="secondary" className="w-full" onClick={() => void api.logOut()}>
-              Log out
-            </Button>
             {!deleting ? (
               <Button variant="danger" className="w-full" onClick={() => setDeleting(true)}>
                 Delete my account

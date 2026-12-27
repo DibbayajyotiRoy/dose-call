@@ -9,7 +9,7 @@ import Subtitles from '../components/Subtitles'
 import type { CallSession } from '../useCallSession'
 
 function status({ state, muted, lines, labels }: CallSession) {
-  if (state === 'speaking') return { Icon: Volume2, text: labels.speaking, tone: 'text-teal-300' }
+  if (state === 'speaking') return { Icon: Volume2, text: labels.speaking, tone: 'text-white' }
   if (state === 'listening') {
     return muted
       ? { Icon: MicOff, text: labels.muted, tone: 'text-amber-300' }
@@ -54,7 +54,7 @@ export default function InCallScreen({ session }: { session: CallSession }) {
 
       {connecting ? (
         <div aria-hidden className="flex flex-1 items-center justify-center">
-          <LoaderCircle className="size-28 animate-spin text-teal-300" strokeWidth={1.5} />
+          <LoaderCircle className="size-28 animate-spin text-white" strokeWidth={1.5} />
         </div>
       ) : (
         <Subtitles lines={session.lines} labels={labels} />
@@ -71,7 +71,7 @@ export default function InCallScreen({ session }: { session: CallSession }) {
               whileTap={{ scale: 0.96 }}
               className="flex min-h-18 [@media(max-height:700px)]:min-h-14 w-full items-center justify-center gap-3 rounded-full bg-white px-6 py-2 text-xl leading-snug font-bold text-balance text-call-bg"
             >
-              <Check aria-hidden className="size-7 text-brand" strokeWidth={3} />
+              <Check aria-hidden className="size-7 text-taken" strokeWidth={3} />
               {labels.done}
             </motion.button>
           </>

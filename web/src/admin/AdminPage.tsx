@@ -3,13 +3,12 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, type Usage } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
-import Card from '../ui/Card'
 import Field from '../ui/Field'
 import { parseStamp } from '../ui/format'
 
 const KEY = 'dose-call-admin-key'
 
-const COLUMNS = ['Joined', 'Last seen', 'Region', 'Device', 'From', 'Logins', 'Prescriptions', 'Phone calls', 'Browser calls', 'AI agent uses', 'Parent language', 'Phone']
+const COLUMNS = ['Joined', 'Last seen', 'Region', 'Device', 'From', 'Logins', 'Prescriptions', 'Phone calls', 'Browser calls', 'AI agent uses', 'Notes', 'Parent language', 'Phone']
 
 function when(stamp: string | null) {
   if (!stamp) return '—'
@@ -64,7 +63,7 @@ export default function AdminPage() {
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Usage</h1>
+        <h1 className="text-3xl font-bold">Usage</h1>
         {key && (
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => load(key)}>
@@ -78,7 +77,7 @@ export default function AdminPage() {
       </header>
 
       {!key ? (
-        <Card>
+        <div>
           <form onSubmit={open} noValidate className="mx-auto max-w-sm space-y-4">
             <Field label="Admin key" error={error}>
               {(control) => <input {...control} type="password" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />}
@@ -87,7 +86,7 @@ export default function AdminPage() {
               Show usage
             </Button>
           </form>
-        </Card>
+        </div>
       ) : (
         <>
           {error && <Banner>{error}</Banner>}
@@ -108,17 +107,17 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
   ]
   return (
     <>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4 sm:grid-cols-5">
         {stats.map(([label, value]) => (
-          <Card key={label} className="flex flex-col-reverse justify-end">
+          <div key={label} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted">{label}</dt>
             <dd className="text-2xl font-bold tabular-nums">{value}</dd>
-          </Card>
+          </div>
         ))}
       </dl>
 
-      <Card>
-        <h2 className="mb-3 font-bold">Accounts</h2>
+      <section>
+        <h2 className="mb-2 text-xl font-bold">Accounts</h2>
         {accounts.length === 0 ? (
           <p className="text-muted">No accounts yet.</p>
         ) : (
@@ -126,7 +125,7 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
             <table className="w-full text-left text-sm tabular-nums">
               <thead className="text-muted">
                 <tr className="whitespace-nowrap">
-                  <th scope="col" className="sticky left-0 bg-surface py-2 pr-3 font-semibold">
+                  <th scope="col" className="sticky left-0 bg-white py-2 pr-3 font-semibold">
                     Username
                   </th>
                   {COLUMNS.map((column) => (
@@ -139,11 +138,11 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
               <tbody className="divide-y divide-line">
                 {accounts.map((a) => (
                   <tr key={a.username} className="whitespace-nowrap">
-                    <th scope="row" className="sticky left-0 bg-surface py-2 pr-3 font-semibold">
+                    <th scope="row" className="sticky left-0 bg-white py-2 pr-3 font-semibold">
                       {/* a 24-letter name wraps on a phone, so the other columns stay reachable */}
                       <span className="block w-max max-w-32 whitespace-normal break-all sm:max-w-none">{a.username}</span>
                     </th>
-                    {[when(a.joined_at), when(a.last_seen_at), a.region, a.device, a.from, a.logins, a.prescriptions, a.phone_calls, a.browser_calls, a.agent_uses ?? null, a.parent_lang, a.phone_masked].map((value, i) => (
+                    {[when(a.joined_at), when(a.last_seen_at), a.region, a.device, a.from, a.logins, a.prescriptions, a.phone_calls, a.browser_calls, a.agent_uses ?? null, a.notes ?? null, a.parent_lang, a.phone_masked].map((value, i) => (
                       <td key={COLUMNS[i]} className="px-3 py-2">
                         {value === null || value === '' ? '—' : value}
                       </td>
@@ -154,10 +153,10 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
             </table>
           </div>
         )}
-      </Card>
+      </section>
 
-      <Card>
-        <h2 className="mb-3 font-bold">Recent activity</h2>
+      <section>
+        <h2 className="mb-2 text-xl font-bold">Recent activity</h2>
         {recent.length === 0 ? (
           <p className="text-muted">Nothing yet.</p>
         ) : (
@@ -170,7 +169,7 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
             ))}
           </ul>
         )}
-      </Card>
+      </section>
     </>
   )
 }

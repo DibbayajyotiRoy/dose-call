@@ -1,13 +1,13 @@
-import { HeartPulse } from 'lucide-react'
+import Logo from '../../ui/Logo'
 
 /** The caller's picture. */
 export default function Avatar({ className }: { className: string }) {
   return (
     <div
       aria-hidden
-      className={`relative grid shrink-0 place-items-center rounded-full bg-linear-to-b from-brand to-brand-strong ring-1 ring-white/20 ${className}`}
+      className={`relative grid shrink-0 place-items-center rounded-full bg-white ${className}`}
     >
-      <HeartPulse className="size-1/2" />
+      <Logo className="size-3/5" />
     </div>
   )
 }

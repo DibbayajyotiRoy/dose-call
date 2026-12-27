@@ -1,7 +1,8 @@
 import type { Call } from '../api'
 import Banner from '../ui/Banner'
-import { clock, dayName } from '../ui/format'
-import { callState } from '../ui/callState'
+import Button from '../ui/Button'
+import { callState, STATE_LABELS } from '../ui/callState'
+import { clock, dayName, parseStamp } from '../ui/format'
 import OutcomeTag from '../ui/OutcomeTag'
 import Sheet from '../ui/Sheet'
 import { useTrace } from '../ui/useTrace'
@@ -12,22 +13,50 @@ import TurnSpeeds from './TurnSpeeds'
 
 interface Props {
   call: Call
+  calls: Call[]
   name: string
+  play?: boolean // opened with "Hear the call"
+  onOpen: (id: number) => void
   onClose: () => void
 }
 
-export default function CallSheet({ call, name, onClose }: Props) {
-  const { trace, error } = useTrace(call.id, call.status)
+export default function CallSheet({ call, calls, name, play, onOpen, onClose }: Props) {
+  // call-backs share a dose time; the strip shows the latest, the others are reached from here
+  const tries = calls.filter((other) => other.date === call.date && other.dose_time === call.dose_time)
 
   return (
     <Sheet title={`${dayName(call.date)}, ${clock(call.dose_time)}`} onClose={onClose}>
-      <div className="space-y-3 rounded-2xl bg-surface p-4 ring-1 ring-line">
-        <OutcomeTag state={callState(call)} />
-        <PhoneCallTag channel={call.channel} />
-        <p className="text-lg font-semibold leading-snug text-pretty">{call.message ?? 'The call is still going on.'}</p>
-        <p className="text-sm text-muted">{call.medicines}</p>
+      <Details key={call.id} call={call} name={name} play={play} />
+      {tries.length > 1 && (
+        <section aria-label="Every try" className="border-t border-line pt-4">
+          <h3 className="mb-2 text-lg font-bold">Every try at this time</h3>
+          <div className="flex flex-wrap gap-2">
+            {tries.toReversed().map((other) => (
+              <Button key={other.id} variant={other.id === call.id ? 'strong' : 'secondary'} aria-pressed={other.id === call.id} onClick={() => onOpen(other.id)}>
+                {clock(parseStamp(other.created_at).toTimeString().slice(0, 5))} · {STATE_LABELS[callState(other)]}
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
+    </Sheet>
+  )
+}
+
+function Details({ call, name, play }: { call: Call; name: string; play?: boolean }) {
+  const { trace, error } = useTrace(call.id, call.status)
+
+  return (
+    <>
+      <div className="space-y-2">
+        <p className="flex flex-wrap items-center gap-x-3">
+          <OutcomeTag state={callState(call)} />
+          <PhoneCallTag channel={call.channel} />
+        </p>
+        <p className="text-2xl font-semibold leading-snug text-pretty wrap-break-word">{call.message ?? 'The call is still going on.'}</p>
+        <p className="text-muted">{call.medicines}</p>
       </div>
-      {call.has_recording && <Recording key={call.id} id={call.id} />}
+      {call.has_recording && <Recording id={call.id} start={play} />}
       {error && <Banner>{error}</Banner>}
       {!trace && !error && (
         <p role="status" className="text-muted">
@@ -40,6 +69,6 @@ export default function CallSheet({ call, name, onClose }: Props) {
           <TurnSpeeds events={trace.events} />
         </>
       )}
-    </Sheet>
+    </>
   )
 }

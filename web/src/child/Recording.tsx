@@ -7,9 +7,9 @@ import Button from '../ui/Button'
 import { hasRecording, loadRecording } from './recordingCache'
 
 /** Play a phone call's recording. Nothing is fetched until the tap. */
-export default function Recording({ id }: { id: number }) {
-  const [wanted, setWanted] = useState(() => hasRecording(id)) // already loaded: show the player again
-  const [tapped, setTapped] = useState(false)
+export default function Recording({ id, start = false }: { id: number; start?: boolean }) {
+  const [wanted, setWanted] = useState(() => start || hasRecording(id)) // already loaded: show the player again
+  const [tapped, setTapped] = useState(start)
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
   const [playing, setPlaying] = useState(false)
@@ -59,7 +59,7 @@ export default function Recording({ id }: { id: number }) {
           Loading the recording…
         </p>
       ) : (
-        <Button variant="soft" className="w-full" onClick={play}>
+        <Button variant="secondary" className="w-full" onClick={play}>
           <Play size={18} aria-hidden />
           {error ? 'Try again' : 'Play recording'}
         </Button>

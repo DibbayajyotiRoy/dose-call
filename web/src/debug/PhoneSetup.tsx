@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
 import { api, type PhoneConfig } from '../api'
-import Card from '../ui/Card'
 
 /** Why calls ring in the browser and not on the telephone: the missing settings, by name. */
 export default function PhoneSetup() {
@@ -13,8 +12,8 @@ export default function PhoneSetup() {
 
   if (!phone) return null
   return (
-    <Card>
-      <h2 className="mb-2 font-bold">Phone calls</h2>
+    <section className="border-t border-line pt-4">
+      <h2 className="mb-2 text-xl font-bold">Phone calls</h2>
       {phone.ready ? (
         <p>All settings are there.</p>
       ) : (
@@ -27,6 +26,6 @@ export default function PhoneSetup() {
           </ul>
         </>
       )}
-    </Card>
+    </section>
   )
 }

@@ -8,7 +8,7 @@ export default function StepTable({ steps }: { steps: StepStats[] }) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-right text-xs sm:text-sm tabular-nums">
+      <table className="w-full text-right text-[0.875rem] tabular-nums">
         <thead className="text-muted">
           <tr>
             {['Step', 'Count', 'Errors', 'p50', 'p95', 'Max'].map((head, index) => (
@@ -32,9 +32,9 @@ export default function StepTable({ steps }: { steps: StepStats[] }) {
             </tr>
             <tr aria-hidden>
               <td colSpan={6} className="pb-2 pt-1">
-                <div className="relative h-2 overflow-hidden rounded-full bg-canvas">
-                  <div className="absolute inset-y-0 left-0 bg-brand-soft" style={{ width: width(step.p95_ms) }} />
-                  <div className="absolute inset-y-0 left-0 bg-brand" style={{ width: width(step.p50_ms) }} />
+                <div className="relative h-2 overflow-hidden rounded-full bg-foil">
+                  <div className="absolute inset-y-0 left-0 bg-line" style={{ width: width(step.p95_ms) }} />
+                  <div className="absolute inset-y-0 left-0 bg-ink" style={{ width: width(step.p50_ms) }} />
                 </div>
               </td>
             </tr>

@@ -1,12 +1,13 @@
-import { Phone, PhoneCall } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { Phone, PhoneCall, Play } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 import { api, type Call, type Setup } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
-import Card from '../ui/Card'
-import { clock } from '../ui/format'
+import { isLive } from '../ui/callState'
+import { clock, dateKey, daysAgo } from '../ui/format'
+import { headline, liveLine } from './headline'
+import { useLive } from './useLive'
 
 interface Props {
   setup: Setup
@@ -14,41 +15,47 @@ interface Props {
   justSetUp: boolean
   now: Date
   calls: Call[]
+  loaded: boolean
   onCalled: () => Promise<void>
+  onHear: (id: number) => void
+  onOpen: (id: number) => void
 }
 
-/** When the next scheduled call comes, and where it will ring. "" with no daily times. */
-function nextCall(setup: Setup, phoneCalls: boolean | null, now: Date) {
-  const times = [...new Set(setup.medicines.flatMap((medicine) => medicine.times))].sort()
+/** When the next scheduled call comes, and whether it rings the web page. time "" with no daily times. */
+function nextCall(times: string[], phone: string, phoneCalls: boolean | null, now: Date) {
   const later = times.find((time) => time > now.toTimeString().slice(0, 5))
   const time = later ?? times[0]
-  if (!time) return ''
-  const when = `${later ? 'today' : 'tomorrow'} at ${clock(time)}`
-  if (!setup.phone || phoneCalls === false) return `${when}, on the parent's phone page`
+  const when = time ? `${later ? 'today' : 'tomorrow'} at ${clock(time)}` : ''
   // the server only rings real phones in these hours; outside them it rings the page
-  if (time < '07:00' || time > '22:30') return `${when}, on the parent's phone page (too late or early to ring a phone)`
-  return `${when}, to ${setup.phone.replaceAll(' ', '\u00a0')}` // the number stays on one line
+  const onPage = !phone || phoneCalls === false || Boolean(time && (time < '07:00' || time > '22:30'))
+  return { when, onPage }
 }
 
-/** The one big action: ring the parent now, and show that it is ringing. */
-export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, onCalled }: Props) {
+/** The answer in a sentence, then the one big action: ring the parent now. During a call, the call. */
+export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, loaded, onCalled, onHear, onOpen }: Props) {
   const name = setup.parent_name
   const phoneRings = setup.phone !== '' && phoneCalls !== false
-  const next = nextCall(setup, phoneCalls, now)
+  const times = [...new Set(setup.medicines.flatMap((medicine) => medicine.times))].sort()
+  const next = nextCall(times, setup.phone, phoneCalls, now)
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState('')
-  const reduced = useReducedMotion()
   const [left, setLeft] = useState<number | null>(null)
+  const status = useRef<HTMLDivElement>(null)
+  const call = calls.find(isLive)
+  const { answered, seconds } = useLive(call)
+  const busy = starting || Boolean(call)
+  const today = dateKey(daysAgo(0))
+  const latest = calls.find((c) => c.date === today)
 
   // asked again after each try and each new call, scheduled ones included
   useEffect(() => {
     if (phoneRings && !starting) api.me().then((me) => setLeft(me.phone_calls_left_today), () => {})
   }, [phoneRings, starting, calls.length])
-  const live = calls.find((call) => call.status === 'ringing' || call.status === 'active')
 
   async function callNow() {
     setStarting(true)
     setError('')
+    requestAnimationFrame(() => status.current?.focus()) // the button gives way to the call's status
     try {
       await api.callNow()
       await onCalled()
@@ -59,36 +66,65 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
     }
   }
 
-  const label = live ? (live.status === 'ringing' ? `Ringing ${name}…` : `${name} is on the call`) : starting ? 'Starting the call…' : `Call ${name} now`
+  const { title, again } = busy ? { title: liveLine(name, call, answered, seconds), again: '' } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
+  // the server's words about the latest call, unless the headline already says them
+  const said = !busy && latest?.status === 'done' && latest.message && !title.includes(latest.message) ? latest : undefined
+  const page = (
+    <a href="/parent" target="_blank" rel="noopener" className="inline-block py-1 font-semibold text-ink underline underline-offset-4">
+      {name}'s phone page
+    </a>
+  )
 
   return (
-    <Card className="space-y-4 text-center">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-balance">{justSetUp ? 'All set' : `How is ${name} doing today?`}</h1>
-        <p className="mt-1 text-muted text-pretty">
-          {live
-            ? `Keep this page open. ${name}'s answer will show up here.`
-            : next
-              ? `${justSetUp ? 'First' : 'Next'} call: ${next}.`
-              : 'No daily dose times yet. You can call right now.'}
-        </p>
-      </div>
-      <Button className="w-full min-h-16 rounded-full text-lg" onClick={callNow} disabled={starting || Boolean(live)}>
-        {live ? (
-          <motion.span animate={reduced ? undefined : { rotate: [0, -14, 14, -10, 10, 0] }} transition={{ repeat: Infinity, duration: 1.2, repeatDelay: 0.4 }}>
-            <PhoneCall size={22} aria-hidden />
-          </motion.span>
-        ) : (
-          <Phone size={22} aria-hidden />
-        )}
-        <span aria-live="polite">{label}</span>
-      </Button>
-      {phoneRings && left !== null && (
-        <p className="text-sm text-muted tabular-nums">
-          {left} phone {left === 1 ? 'call' : 'calls'} left today
+    <section aria-label="Today">
+      {justSetUp && <p className="mb-2 font-semibold leading-snug">All set.</p>}
+      <h1 aria-live="polite" className={`text-[1.625rem] font-bold leading-[1.15] text-balance wrap-break-word sm:text-4xl ${title.length > 48 ? 'line-clamp-3' : ''}`}>
+        {title}
+      </h1>
+      {!busy && loaded && (
+        <p className="mt-2 leading-snug text-muted text-pretty">
+          {again || (title.startsWith('First call') ? null : next.when ? `${justSetUp ? 'First' : 'Next'} call ${next.when}.` : 'You can still call right now.')}
+          {!again && next.onPage && <> Rings on {page}.</>}
+          {!again && !next.onPage && <span className="hidden sm:inline"> To {setup.phone.replaceAll(' ', '\u00a0')}.</span>}
+          {phoneRings && left !== null && <span className={left === 0 ? '' : 'hidden sm:inline'}> {left} {left === 1 ? 'call' : 'calls'} left today.</span>}
         </p>
       )}
-      {error && <Banner>{error}</Banner>}
-    </Card>
+      {said && (
+        <button type="button" onClick={() => onOpen(said.id)} className="mt-2 block min-h-11 cursor-pointer text-left leading-snug">
+          <span className="line-clamp-2 wrap-break-word">{said.message}</span>
+        </button>
+      )}
+      {busy ? (
+        <div ref={status} tabIndex={-1} className="mt-4 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-y border-line py-2">
+          <PhoneCall size={26} className="shrink-0 motion-safe:animate-pulse" aria-hidden />
+          {answered && (
+            <span role="timer" aria-label="Time on the call" className="text-3xl font-bold tabular-nums">
+              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+            </span>
+          )}
+          <p className="min-w-0 flex-1 basis-40 leading-snug text-pretty">
+            {!call ? 'Starting the call.' : call.channel === 'phone' ? `On ${name}'s phone. The answer shows here.` : <>Keep this page open. {name} answers on {page}.</>}
+          </p>
+        </div>
+      ) : (
+        <>
+          <Button className="mt-4 min-h-14 w-full text-xl wrap-break-word" onClick={callNow} aria-label={`Call ${name} now`}>
+            <Phone size={22} className="shrink-0" aria-hidden />
+            {name.length > 10 ? 'Call now' : `Call ${name} now`}
+          </Button>
+          {latest?.has_recording && (
+            <Button variant="quiet" className="mt-2 min-h-11 px-0!" onClick={() => onHear(latest.id)}>
+              <Play size={18} aria-hidden />
+              Hear the call
+            </Button>
+          )}
+        </>
+      )}
+      {error && (
+        <div className="mt-2">
+          <Banner>{error}</Banner>
+        </div>
+      )}
+    </section>
   )
 }

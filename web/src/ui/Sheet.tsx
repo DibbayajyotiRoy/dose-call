@@ -36,24 +36,24 @@ export default function Sheet({ title, onClose, children }: Props) {
     >
       <motion.div
         aria-hidden
-        className="absolute inset-0 bg-ink/45"
+        className="absolute inset-0 bg-ink/55"
         onClick={onClose}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
       />
       <motion.div
-        className="relative flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-3xl bg-canvas shadow-2xl sm:rounded-3xl"
+        className="relative flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-xl bg-white sm:rounded-xl"
         initial={reduced ? { opacity: 0 } : { y: '100%' }}
         animate={reduced ? { opacity: 1 } : { y: 0 }}
         exit={reduced ? { opacity: 0 } : { y: '100%', transition: { duration: 0.18 } }}
         transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
       >
-        <header className="flex items-center justify-between gap-3 py-3 pl-5 pr-3">
-          <h2 id={titleId} className="text-lg font-bold text-balance">
+        <header className="mx-5 mb-4 flex items-center justify-between gap-3 border-b border-line py-2">
+          <h2 id={titleId} className="text-xl font-bold leading-tight text-balance">
             {title}
           </h2>
-          <button type="button" autoFocus onClick={onClose} aria-label="Close" className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-line/60">
+          <button type="button" autoFocus onClick={onClose} aria-label="Close" className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-[10px] -mr-3 hover:bg-foil">
             <X size={22} aria-hidden />
           </button>
         </header>

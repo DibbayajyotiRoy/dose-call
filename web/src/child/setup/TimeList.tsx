@@ -1,4 +1,4 @@
-import { Info, Plus, X } from 'lucide-react'
+import { X } from 'lucide-react'
 
 import { CONTROL_CLASS } from '../../ui/Field'
 import { MAX_TIMES } from './draft'
@@ -13,16 +13,13 @@ interface Props {
 export default function TimeList({ name, times, error, onChange }: Props) {
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-semibold">When to call</legend>
+      <legend className="mb-1 font-semibold">When to call</legend>
       {times.length === 0 && (
-        <p className="mb-2 flex gap-2 rounded-xl bg-notyet-soft px-3 py-2.5 text-sm text-notyet">
-          <Info size={18} className="shrink-0" aria-hidden />
-          Not on a daily schedule — we won't call about it.
-        </p>
+        <p className="mb-2 border-l-4 border-ink pl-3">Not on a daily schedule, so we won't call about it.</p>
       )}
       <div className="flex flex-wrap gap-2">
         {times.map((time, index) => (
-          <div key={index} className="flex items-center rounded-xl bg-surface ring-1 ring-inset ring-line">
+          <div key={index} className="flex items-center rounded-[10px] ring-1 ring-inset ring-edge">
             <input
               type="time"
               value={time}
@@ -35,7 +32,7 @@ export default function TimeList({ name, times, error, onChange }: Props) {
               type="button"
               aria-label={`Remove time ${index + 1}`}
               onClick={() => onChange(times.filter((_, i) => i !== index))}
-              className="grid size-12 cursor-pointer place-items-center rounded-xl text-muted hover:text-problem"
+              className="grid size-12 cursor-pointer place-items-center rounded-[10px] text-muted hover:text-problem"
             >
               <X size={18} aria-hidden />
             </button>
@@ -45,15 +42,14 @@ export default function TimeList({ name, times, error, onChange }: Props) {
           <button
             type="button"
             onClick={() => onChange([...times, ''])}
-            className="flex min-h-12 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold text-brand-strong hover:bg-brand-soft"
+            className="flex min-h-12 cursor-pointer items-center rounded-[10px] px-3 font-semibold underline underline-offset-4 hover:bg-foil"
           >
-            <Plus size={16} aria-hidden />
             Add time
           </button>
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-1.5 text-sm font-medium text-problem">
+        <p role="alert" className="mt-1 font-medium text-problem">
           {error}
         </p>
       )}

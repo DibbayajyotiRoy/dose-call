@@ -49,7 +49,7 @@ export default function Camera({ onPhoto, onClose }: Props) {
         event.preventDefault()
         onClose()
       }}
-      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-call-bg p-0 text-white"
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none on-dark border-0 bg-call-bg p-0 text-white"
     >
       <motion.div className="mx-auto flex h-full max-w-lg flex-col" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
         {failed ? (

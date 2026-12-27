@@ -7,11 +7,11 @@ export default function TraceView({ id, version }: { id: number; version: string
   const { verdict, step, check } = trace.diagnosis
   return (
     <>
-    <div className="mb-2 rounded-xl bg-canvas p-3 text-sm">
+    <div className="mb-2 rounded-[10px] bg-foil p-3 text-sm">
       <p className="font-semibold">{verdict}</p>
       <p className="text-muted">Stopped at {step}. Next: {check}</p>
     </div>
-    <ol className="mb-3 space-y-1 rounded-xl bg-canvas p-3 font-mono text-xs">
+    <ol className="mb-3 space-y-1 rounded-[10px] bg-foil p-3 font-mono text-[0.875rem]">
       {trace.events.map((event) => (
         <li key={event.id}>
           <div className="flex gap-3">

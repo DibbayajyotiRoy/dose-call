@@ -77,7 +77,7 @@ export default function PrescriptionStep({ onRead, onByHand }: Props) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto">
       <StepHeading title="Add the prescription" text="One clear photo is enough. We'll read the medicines and times, and you check them." />
       <PhotoChoices error={error} onFile={choose} onCamera={() => setCamera(true)} onSample={sample} onByHand={onByHand} />
       <AnimatePresence>{camera && <Camera onPhoto={(photo) => choose(photo, 'prescription.jpg')} onClose={() => setCamera(false)} />}</AnimatePresence>

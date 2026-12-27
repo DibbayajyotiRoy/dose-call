@@ -1,18 +1,17 @@
-import { AlertCircle, Info } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 const TONES = {
-  error: { icon: AlertCircle, style: 'bg-problem-soft text-problem', role: 'alert' },
-  warning: { icon: AlertCircle, style: 'bg-notyet-soft text-notyet', role: 'alert' },
-  info: { icon: Info, style: 'bg-brand-soft text-brand-strong', role: 'status' },
+  error: { style: 'border-problem text-problem', role: 'alert' },
+  warning: { style: 'border-ink', role: 'alert' },
+  info: { style: 'border-line', role: 'status' },
 }
 
+/** A message set off by a rule at its side. */
 export default function Banner({ tone = 'error', children }: { tone?: keyof typeof TONES; children: ReactNode }) {
-  const { icon: Icon, style, role } = TONES[tone]
+  const { style, role } = TONES[tone]
   return (
-    <div role={role} className={`flex items-start gap-3 rounded-2xl px-4 py-3 text-left text-[0.95rem] leading-snug ${style}`}>
-      <Icon size={20} className="mt-px shrink-0" aria-hidden />
-      <div className="min-w-0 flex-1 text-pretty">{children}</div>
+    <div role={role} className={`border-l-4 py-1 pl-3 text-left leading-snug text-pretty ${style}`}>
+      {children}
     </div>
   )
 }

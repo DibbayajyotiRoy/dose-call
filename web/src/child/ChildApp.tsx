@@ -15,6 +15,7 @@ export default function ChildApp() {
   const [justSetUp, setJustSetUp] = useState(false)
   const [editing, setEditing] = useState(devView === 'schedule' || devView === 'contact')
   const [keyMissing, setKeyMissing] = useState(false)
+  const [messagesOpen, setMessagesOpen] = useState(false)
   const [phoneCalls, setPhoneCalls] = useState<boolean | null>(null)
 
   useEffect(() => {
@@ -36,11 +37,13 @@ export default function ChildApp() {
     window.scrollTo(0, 0)
   }
 
+  const inSetup = setup !== null && (firstRun || editing)
+
   return (
-    <div className="mx-auto flex min-h-full max-w-[45rem] flex-col gap-5 px-4 pb-8 pt-4 sm:px-6 sm:pt-8">
-      <div className="flex items-center justify-between gap-3">
+    <div className={`mx-auto flex w-full flex-col gap-3 px-4 pt-1 sm:px-6 sm:pt-3 ${inSetup ? 'h-dvh max-w-[36rem] pb-2' : 'min-h-full max-w-[36rem] pb-3 md:max-w-6xl'}`}>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-line">
         <Brand />
-        <AccountMenu />
+        <AccountMenu onEdit={setup && !inSetup ? () => setEditing(true) : undefined} onMessages={setup && !inSetup ? () => setMessagesOpen(true) : undefined} />
       </div>
 
       {keyMissing && (
@@ -63,9 +66,11 @@ export default function ChildApp() {
           </p>
         )
       ) : firstRun || editing ? (
-        <SetupFlow saved={setup} languages={languages} phoneCalls={phoneCalls} onSaved={finish} onCancel={firstRun ? undefined : () => setEditing(false)} />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <SetupFlow saved={setup} languages={languages} phoneCalls={phoneCalls} onSaved={finish} onCancel={firstRun ? undefined : () => setEditing(false)} />
+        </div>
       ) : (
-        <Home setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} onEdit={() => setEditing(true)} />
+        <Home setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} onEdit={() => setEditing(true)} messagesOpen={messagesOpen} onMessagesClose={() => setMessagesOpen(false)} />
       )}
 
     </div>

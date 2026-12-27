@@ -1,32 +1,38 @@
+/* Anek (Ek Type) is drawn for all the scripts we call in. Each file has a unicode-range,
+   so a browser downloads only the scripts a page actually shows. */
+@import '@fontsource-variable/anek-latin';
+@import '@fontsource-variable/anek-devanagari';
+@import '@fontsource-variable/anek-bangla';
+@import '@fontsource-variable/anek-tamil';
+@import '@fontsource-variable/anek-telugu';
+@import '@fontsource-variable/anek-gujarati';
+@import '@fontsource-variable/anek-kannada';
+@import '@fontsource-variable/anek-malayalam';
+@import '@fontsource-variable/anek-gurmukhi';
+@import '@fontsource-variable/anek-odia';
 @import 'tailwindcss';
 
-/* Design tokens. Use these (bg-surface, text-ink, bg-brand, ...) instead of raw colours. */
+/* Design tokens. White paper, ink, foil grey; marigold is for a screen's one main action,
+   green and red only for outcomes. */
 @theme {
-  --font-sans: 'Inter', system-ui, 'Noto Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Tamil Variable', 'Anek Telugu Variable',
+    'Anek Gujarati Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable', 'Anek Gurmukhi Variable', 'Anek Odia Variable', system-ui, sans-serif;
 
-  --color-canvas: #f7f3ec;
-  --color-surface: #ffffff;
-  --color-line: #e8e1d5;
-  --color-ink: #1c2529;
-  --color-muted: #66757b;
-
-  --color-brand: #0f766e;
-  --color-brand-strong: #0b5c56;
-  --color-brand-soft: #d9f2ee;
-
-  --color-taken: #15803d;
-  --color-taken-soft: #dcfce7;
-  --color-notyet: #b45309;
-  --color-notyet-soft: #fef3c7;
-  --color-problem: #b91c1c;
-  --color-problem-soft: #fee2e2;
-  --color-unanswered: #4b5563;
-  --color-unanswered-soft: #e5e7eb;
+  --color-ink: #14161a;
+  --color-muted: #555b66;
+  --color-foil: #eceff2;
+  --color-line: #d8dce1;
+  --color-edge: #868c96; /* control outlines: 3:1 on white */
+  --color-accent: #ffb800;
+  --color-accent-strong: #eca900;
+  --color-taken: #146c34;
+  --color-problem: #b3261e;
+  --color-unanswered: #6b717c;
 
   /* The parent's call screen looks like a phone's own call app: dark, two colours of button. */
-  --color-call-bg: #0b1416;
-  --color-call-answer: #22c55e;
-  --color-call-end: #ef4444;
+  --color-call-bg: #14161a;
+  --color-call-answer: #16a34a;
+  --color-call-end: #dc2626;
 }
 
 html,
@@ -37,21 +43,40 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-canvas);
+  background: white;
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 1.0625rem; /* Anek runs small */
   -webkit-font-smoothing: antialiased;
 }
 
 /* a field brought into view stops above the sticky button */
 input,
-select {
+select,
+textarea {
   scroll-margin-bottom: 6rem;
 }
 
 :focus-visible {
-  outline: 3px solid #f59e0b;
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: white;
+}
+
+/* A dose that has just been taken: the bubble is pressed in and comes back green. */
+@keyframes pop {
+  35% {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.18);
+  }
+}
+.pop {
+  animation: pop 0.55s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

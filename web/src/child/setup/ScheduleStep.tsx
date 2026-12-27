@@ -1,4 +1,3 @@
-import { Camera, Check, Phone, Plus } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
@@ -35,14 +34,14 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="-mx-1 min-h-0 flex-1 space-y-3 overflow-y-auto px-1">
       <StepHeading title="Check the medicines" text="Compare with the prescription and fix anything that looks wrong." />
-      <div className="flex items-center gap-3 rounded-2xl bg-brand-soft py-1.5 pl-4 pr-1.5 text-brand-strong">
-        <Phone size={18} className="shrink-0" aria-hidden />
-        <p className="min-w-0 flex-1 text-sm font-semibold break-words">
+      <div className="flex items-center gap-3 border-y border-line">
+        <p className="min-w-0 flex-1 py-1 font-semibold leading-snug break-words">
           Calling {parent} {phone ? <span className="whitespace-nowrap">on {phone}</span> : "on the parent's phone page"}
         </p>
-        <Button variant="quiet" className="px-3" aria-label="Edit who to call" onClick={onEditContact}>
+        <Button variant="quiet" className="min-h-11 px-2" aria-label="Edit who to call" onClick={onEditContact}>
           Edit
         </Button>
       </div>
@@ -67,12 +66,10 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
       </AnimatePresence>
 
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="soft" className="px-2 whitespace-nowrap" disabled={medicines.length >= MAX_MEDICINES} onClick={() => onChange([...medicines, blankMedicine()])}>
-          <Plus size={18} aria-hidden />
+        <Button variant="secondary" className="min-h-11 px-2" disabled={medicines.length >= MAX_MEDICINES} onClick={() => onChange([...medicines, blankMedicine()])}>
           Add medicine
         </Button>
-        <Button variant="secondary" className="px-2 whitespace-nowrap" onClick={onRescan}>
-          <Camera size={18} aria-hidden />
+        <Button variant="secondary" className="min-h-11 px-2" onClick={onRescan}>
           New photo
         </Button>
       </div>
@@ -82,9 +79,10 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
 
       {error && <Banner>{error}</Banner>}
 
+      </div>
+
       <BottomBar>
         <Button className="w-full" disabled={saving} onClick={next}>
-          <Check size={20} aria-hidden />
           {saving ? 'Saving…' : saveLabel}
         </Button>
       </BottomBar>

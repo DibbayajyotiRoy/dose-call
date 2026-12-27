@@ -1,4 +1,4 @@
-import { Check, RotateCcw, X } from 'lucide-react'
+import { X } from 'lucide-react'
 
 import Button from '../../ui/Button'
 
@@ -17,11 +17,9 @@ export default function CameraControls({ taken, ready, onShoot, onClose, onRetak
       {taken ? (
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={onRetake}>
-            <RotateCcw size={18} aria-hidden />
             Retake
           </Button>
           <Button onClick={onUse}>
-            <Check size={20} aria-hidden />
             Use photo
           </Button>
         </div>

@@ -1,9 +1,7 @@
-import { ArrowRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import type { Language, SetupInput } from '../../api'
 import Button from '../../ui/Button'
-import Card from '../../ui/Card'
 import Field from '../../ui/Field'
 import BottomBar from './BottomBar'
 import { contactErrors } from './draft'
@@ -27,7 +25,7 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
     phoneCalls === null
       ? undefined
       : phoneCalls
-        ? 'An Indian mobile number, e.g. +91 98765 43210.'
+        ? 'An Indian mobile number.'
         : "Phone calling isn't set up on this server yet, so calls ring the Dose Call page on their phone instead."
 
   function next(event: FormEvent<HTMLFormElement>) {
@@ -40,15 +38,17 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
   }
 
   return (
-    <form onSubmit={next} noValidate className="space-y-4">
-      <StepHeading title="Who should we call?" text="We speak to them in their language, and say we're an AI calling for you." />
-      <Card className="space-y-4">
-        <Field label="Your name" hint="Said aloud on the call. Their script (e.g. দিব্যজ্যোতি) sounds best." error={errors.child_name}>
+    <form onSubmit={next} noValidate className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="-mx-1 min-h-0 flex-1 space-y-3 overflow-y-auto px-1">
+      <StepHeading title="Who should we call?" text="We speak their language, and say we're an AI calling for you." />
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+        <Field label="Your name" hint="Said aloud. Best in their script." error={errors.child_name}>
           {(control) => <input {...control} value={contact.child_name} maxLength={40} autoComplete="off" autoCapitalize="words" onChange={(e) => onChange({ ...contact, child_name: e.target.value })} />}
         </Field>
-        <Field label="What do you call them?" hint="For example Ma, Papa or Dadi." error={errors.parent_name}>
-          {(control) => <input {...control} value={contact.parent_name} maxLength={40} autoComplete="off" autoCapitalize="words" onChange={(e) => onChange({ ...contact, parent_name: e.target.value })} />}
+        <Field label="You call them" error={errors.parent_name}>
+          {(control) => <input {...control} placeholder="Ma, Papa, Dadi…" value={contact.parent_name} maxLength={40} autoComplete="off" autoCapitalize="words" onChange={(e) => onChange({ ...contact, parent_name: e.target.value })} />}
         </Field>
+        <div className="sm:col-span-2">
         <Field label="Language they speak">
           {(control) => (
             <select {...control} value={contact.lang} onChange={(e) => onChange({ ...contact, lang: e.target.value })}>
@@ -60,15 +60,18 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
             </select>
           )}
         </Field>
+        </div>
+        <div className="sm:col-span-2">
         <Field label="Their phone number (optional)" hint={phoneHint} error={errors.phone}>
           {(control) => <input {...control} type="tel" inputMode="tel" autoComplete="off" value={contact.phone} maxLength={20} placeholder="+91 98765 43210" onChange={(e) => onChange({ ...contact, phone: e.target.value, consent: false })} />}
         </Field>
+        </div>
         {contact.phone.trim() && (
-          <div>
+          <div className="sm:col-span-2">
             <label className="flex min-h-12 cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
-                className="size-6 shrink-0 accent-brand"
+                className="size-6 shrink-0 accent-ink"
                 checked={contact.consent}
                 aria-invalid={Boolean(errors.consent)}
                 aria-describedby={errors.consent ? 'consent-error' : undefined}
@@ -77,17 +80,17 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
               <span className="text-pretty">They know an AI assistant will call them, and they agreed.</span>
             </label>
             {errors.consent && (
-              <p id="consent-error" className="mt-1.5 text-sm font-medium text-problem">
+              <p id="consent-error" className="mt-1 font-medium text-problem">
                 {errors.consent}
               </p>
             )}
           </div>
         )}
-      </Card>
+      </div>
+      </div>
       <BottomBar>
         <Button type="submit" className="w-full">
           Next
-          <ArrowRight size={18} aria-hidden />
         </Button>
       </BottomBar>
     </form>

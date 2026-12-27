@@ -1,9 +1,7 @@
-import { Camera, FileText, ImageUp, Keyboard } from 'lucide-react'
 import { useRef, type ChangeEvent } from 'react'
 
 import Banner from '../../ui/Banner'
 import Button from '../../ui/Button'
-import ChoiceTile from './ChoiceTile'
 
 interface Props {
   error: string
@@ -33,19 +31,21 @@ export default function PhotoChoices({ error, onFile, onCamera, onSample, onByHa
   return (
     <div className="space-y-4">
       {error && <Banner>{error}</Banner>}
-      <div className="grid grid-cols-2 gap-3">
-        <ChoiceTile icon={Camera} label="Take a photo" hint="Use your camera" primary onClick={takePhoto} />
-        <ChoiceTile icon={ImageUp} label="Upload a photo" hint="Photo or PDF" onClick={() => upload.current?.click()} />
+      <div className="grid gap-3">
+        <Button className="min-h-16 text-xl" onClick={takePhoto}>
+          Take a photo
+        </Button>
+        <Button variant="secondary" className="min-h-14" onClick={() => upload.current?.click()}>
+          Upload a photo or PDF
+        </Button>
       </div>
       <input ref={upload} type="file" accept="image/*,application/pdf" onChange={picked} hidden />
       <input ref={phoneCamera} type="file" accept="image/*" capture="environment" onChange={picked} hidden />
-      <div className="flex flex-col items-center gap-2">
-        <Button variant="soft" className="w-full" onClick={onSample}>
-          <FileText size={20} aria-hidden />
+      <div className="flex flex-col items-start border-t border-line pt-1">
+        <Button variant="quiet" className="px-0" onClick={onSample}>
           Try a sample prescription
         </Button>
-        <Button variant="quiet" className="font-medium text-muted" onClick={onByHand}>
-          <Keyboard size={18} aria-hidden />
+        <Button variant="quiet" className="px-0" onClick={onByHand}>
           Enter medicines by hand
         </Button>
       </div>

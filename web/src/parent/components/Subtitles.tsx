@@ -1,7 +1,8 @@
-import { HeartPulse, User } from 'lucide-react'
+import { User } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
+import Logo from '../../ui/Logo'
 import type { Labels } from '../labels'
 import type { Line } from '../useCallSession'
 
@@ -15,16 +16,21 @@ function size(text: string, newest: boolean) {
 
 function Bubble({ text, speaker, pending, newest, labels }: Line & { newest: boolean; labels: Labels }) {
   const agent = speaker === 'agent'
-  const Icon = agent ? HeartPulse : User
   const still = useReducedMotion()
   return (
     <motion.p
       initial={{ opacity: 0, y: still ? 0 : 12 }}
       animate={{ opacity: pending ? 0.75 : 1, y: 0 }}
       aria-hidden={pending} // only the finished sentence is announced
-      className={`flex gap-3 rounded-3xl px-4 py-3 text-left ${size(text, newest)} ${agent ? 'mr-3 bg-white/12 font-semibold' : 'ml-8 bg-brand font-medium'}`}
+      className={`flex gap-3 rounded-xl px-4 py-3 text-left ${size(text, newest)} ${agent ? 'mr-3 bg-white/12 font-semibold' : 'ml-8 bg-foil font-medium text-ink'}`}
     >
-      <Icon aria-label={agent ? labels.agentSaid : labels.youSaid} className="mt-1 size-5 shrink-0 opacity-80" />
+      {agent ? (
+        <span role="img" aria-label={labels.agentSaid} className="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-white">
+          <Logo className="size-4" />
+        </span>
+      ) : (
+        <User aria-label={labels.youSaid} className="mt-1 size-5 shrink-0 opacity-80" />
+      )}
       {/* Indic text inherits the call's language; anything else is English. */}
       <span lang={/[\u0900-\u0D7F]/.test(text) ? undefined : 'en'} className="min-w-0 leading-normal wrap-anywhere">
         {text}

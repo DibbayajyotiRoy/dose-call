@@ -17,10 +17,10 @@ interface Props {
 export default function ReadingState({ preview, name, error, onRetry, onStartOver }: Props) {
   const reduced = useReducedMotion()
   return (
-    <div className="space-y-5">
-      <div className="relative overflow-hidden rounded-3xl bg-surface ring-1 ring-line">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+      <div className="relative overflow-hidden rounded-xl border border-line">
         {preview ? (
-          <img src={preview} alt="Your prescription" className="mx-auto max-h-[46dvh] w-full object-contain" />
+          <img src={preview} alt="Your prescription" className="mx-auto max-h-[38dvh] w-full object-contain" />
         ) : (
           <div className="flex h-56 flex-col items-center justify-center gap-2 px-4 text-muted">
             <FileText size={48} aria-hidden />
@@ -30,7 +30,7 @@ export default function ReadingState({ preview, name, error, onRetry, onStartOve
         {!error && !reduced && (
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 h-20 border-b-2 border-brand bg-gradient-to-b from-transparent to-brand/20"
+            className="pointer-events-none absolute inset-x-0 h-20 border-b-4 border-accent"
             initial={{ top: '-20%' }}
             animate={{ top: '100%' }}
             transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', repeatType: 'reverse' }}
@@ -50,7 +50,7 @@ export default function ReadingState({ preview, name, error, onRetry, onStartOve
       ) : (
         <>
           <ReadingMessage />
-          <Button variant="quiet" className="w-full text-muted" onClick={onStartOver}>
+          <Button variant="quiet" className="w-full" onClick={onStartOver}>
             Cancel
           </Button>
         </>

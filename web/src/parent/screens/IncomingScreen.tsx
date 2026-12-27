@@ -28,7 +28,7 @@ export default function IncomingScreen({ session }: { session: CallSession }) {
             <motion.span
               key={ring}
               aria-hidden
-              className="absolute inset-0 rounded-full border-2 border-teal-300"
+              className="absolute inset-0 rounded-full border-2 border-white"
               initial={{ scale: still ? 1 + (ring + 1) * 0.14 : 1, opacity: still ? 0.3 : 0 }}
               animate={still ? undefined : { scale: [1, 1.8], opacity: [0.7, 0] }}
               transition={{ duration: RING_S, delay: (ring * RING_S) / 3, repeat: Infinity, ease: 'easeOut' }}
