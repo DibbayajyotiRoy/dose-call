@@ -72,6 +72,10 @@ export SARVAM_API_KEY=sk_...
 
 Open <http://localhost:8000>, sign up with any username, add a parent, tap **Try a sample prescription**, and save. Open <http://localhost:8000/parent> in a second window, tap **Turn on calls**, then tap **Call … now** (it shows your parent's name) in the first window.
 
+## Use it from your AI agent
+
+Claude Code, Codex and other agents that speak MCP can read the schedule and the week's calls, change a medicine's times, and ring your parent when you ask. See [docs/mcp.md](docs/mcp.md).
+
 ## Hosted on AWS
 
 The web app runs on AWS Amplify. Behind it: Lambda, DynamoDB and AppSync Events. One command deploys all of it: `deploy/deploy.sh`. See [docs/deploy.md](docs/deploy.md).
@@ -107,6 +111,7 @@ Re-run the conversation evals with `uv run python -m docs.evals.run`. They make 
 | `app/calls.py`, `app/scheduler.py` | Call lifecycle, ringing at dose times |
 | `app/accounts.py`, `app/limits.py` | Sign-up and log-in, call limits |
 | `app/api.py`, `app/metrics.py` | HTTP routes, per-call timings |
+| `app/mcp.py` | The MCP server for AI agents |
 | `web/src/child`, `web/src/parent` | The child's app, the parent's call screen |
 | `docs/evals/` | Evals and benchmarks against the live models |
 | `tests/` | Unit tests: `uv run pytest` |

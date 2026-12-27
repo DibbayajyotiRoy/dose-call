@@ -61,6 +61,23 @@ def delete_me(body: Password) -> dict:
     return {"ok": True}
 
 
+@router.get("/agent-key")
+def agent_key() -> dict:
+    return {"created_at": accounts.agent_key_made()}
+
+
+@router.post("/agent-key", status_code=201)
+def make_agent_key() -> dict:
+    key, made = accounts.new_agent_key()
+    return {"key": key, "created_at": made}
+
+
+@router.delete("/agent-key")
+def drop_agent_key() -> dict:
+    accounts.drop_agent_key()
+    return {"ok": True}
+
+
 @router.get("/admin/usage")
 def admin_usage(
     days: Annotated[int, Query(ge=1, le=30)] = 7, x_admin_key: Annotated[str, Header()] = ""

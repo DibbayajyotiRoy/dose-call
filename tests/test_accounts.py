@@ -103,6 +103,9 @@ def test_no_route_shows_or_changes_anothers_data():
         ("GET", "/api/week"): (None, 200),
         ("GET", "/api/metrics"): (None, 200),
         ("GET", "/api/me"): (None, 200),
+        ("GET", "/api/agent-key"): (None, 200),
+        ("POST", "/api/agent-key"): (None, 201),
+        ("DELETE", "/api/agent-key"): (None, 200),
         ("GET", "/api/config/phone"): (None, 200),
         ("GET", "/api/calls/{call_id}/trace"): (None, 404),
         ("GET", "/api/calls/{call_id}/recording"): (None, 404),
@@ -118,7 +121,7 @@ def test_no_route_shows_or_changes_anothers_data():
     }
     assert set(expected) == {route for route in _routes() if route[1] not in OPEN_PATHS}
     for (method, path), (body, status) in expected.items():
-        if method == "DELETE":
+        if path == "/api/me" and method == "DELETE":
             with anyone.websocket_connect(f"/api/calls/{call_id}/live?token={bela.token}") as socket:
                 socket.send_json({"type": "start"})
                 assert socket.receive_json()["code"] == "unavailable"
@@ -626,7 +629,7 @@ def test_the_usage_page_shows_use_and_nothing_private(sarvam_phone, monkeypatch,
         "username": "asha", "joined_at": "2026-03-10T08:00:00+05:30",
         "last_seen_at": "2026-03-10T08:00:00+05:30", "region": "Asia/Kolkata", "device": "Android",
         "from": "whatsapp", "logins": 0, "prescriptions": 1, "phone_calls": 1, "browser_calls": 0,
-        "parent_lang": "bn-IN", "phone_masked": "+91 ****** 0000",
+        "agent_uses": 0, "parent_lang": "bn-IN", "phone_masked": "+91 ****** 0000",
     }
     assert sorted(one["action"] for one in report["recent"]) == [
         "phone_call", "read_prescription", "saved_setup", "signed_up",

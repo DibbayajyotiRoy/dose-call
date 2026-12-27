@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
-from app import accounts, accounts_api, api, calls, config, db, limits, phone, sarvam, scheduler, store
+from app import accounts, accounts_api, api, calls, config, db, limits, mcp, phone, sarvam, scheduler, store
 
 logging.basicConfig(level=config.LOG_LEVEL, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger(__name__)
@@ -21,6 +21,7 @@ ERROR_STATUS = {
     phone.RecordingError: 502,
 }
 NOT_BUILT = "<!doctype html><title>Dose Call</title><p>Run <code>./run.sh</code> to build the app."
+BAD_KEY = "That key is not right. Make a new one in Dose Call: account menu, Connect your AI agent."
 
 
 @asynccontextmanager
@@ -40,6 +41,7 @@ HIDDEN = {"docs_url": None, "redoc_url": None, "openapi_url": None} if config.SE
 app = FastAPI(title="Dose Call", lifespan=lifespan, **HIDDEN)
 app.include_router(api.router)
 app.include_router(accounts_api.router)
+app.include_router(mcp.router)
 if config.SERVERLESS:  # only there: it starts the Lambda that holds a call, and needs boto3
     from app import live_start
 
@@ -54,7 +56,10 @@ OPEN_PATHS = {  # everything else under /api needs a session
 
 
 class SignIn:
-    """/api needs `Authorization: Bearer <token>`, or ?token= (a WebSocket). Sets the account."""
+    """/api needs `Authorization: Bearer <token>`, or ?token= (a WebSocket). Sets the account.
+
+    POST /mcp needs a personal agent key instead; neither works in the other's place.
+    """
 
     def __init__(self, inner):
         self.inner = inner
@@ -63,13 +68,17 @@ class SignIn:
         if scope["type"] not in ("http", "websocket"):
             return await self.inner(scope, receive, send)
         path, account = scope.get("path", ""), None
+        agent = path == "/mcp" and scope.get("method") == "POST"
         # a browser's preflight carries no headers
-        if path.startswith("/api/") and path not in OPEN_PATHS and scope.get("method") != "OPTIONS":
-            account = await asyncio.to_thread(accounts.resolve, _token(scope))
+        api_path = path.startswith("/api/") and path not in OPEN_PATHS and scope.get("method") != "OPTIONS"
+        if agent or api_path:
+            resolve = accounts.resolve_agent_key if agent else accounts.resolve
+            account = await asyncio.to_thread(resolve, _token(scope))
             if account is None:
                 if scope["type"] == "websocket":
                     return await send({"type": "websocket.close", "code": 4401})
-                return await JSONResponse({"detail": "Please sign in."}, 401)(scope, receive, send)
+                detail = BAD_KEY if agent else "Please sign in."
+                return await JSONResponse({"detail": detail}, 401)(scope, receive, send)
         with store.as_account(account):
             await self.inner(scope, receive, send)
 
@@ -128,7 +137,8 @@ def invalid_request(request: Request, error: RequestValidationError) -> JSONResp
 @app.get("/{path:path}", include_in_schema=False)
 def frontend(path: str) -> Response:
     """A file from web/dist, else the single-page app (it routes /, /parent and /debug itself)."""
-    if path == "api" or path.startswith("api/"):
+    # MCP clients look under .well-known for sign-in settings: there are none, and HTML confuses them
+    if path == "api" or path.startswith("api/") or ".well-known" in path.split("/"):
         raise HTTPException(404, "Not found.")
     dist = config.WEB_DIST.resolve()
     if not (dist / "index.html").is_file():

@@ -1,7 +1,8 @@
 """Sign up, log in, session tokens and the accounts themselves.
 
 Records: "USER" username -> account id (what makes names unique), "ACCOUNT" id -> the account,
-"SESSION" sha256(token) -> account id and expiry. The token itself is never stored.
+"SESSION" sha256(token) -> account id and expiry, "AGENTKEY" sha256(key) -> account id (the account
+holds the same digest: one key each). Neither token nor key is ever stored.
 """
 import hashlib
 import hmac
@@ -20,6 +21,7 @@ log = logging.getLogger(__name__)
 
 USERNAME = re.compile(r"[a-z0-9_]{3,24}")
 SOURCE = re.compile(r"[a-z0-9_-]{1,30}")
+AGENT_KEY_PREFIX = "dc_"
 DEVICES = (  # in this order: Android also says Linux, an iPhone also says Mac
     ("Android", "Android"), ("iPhone", "iPhone"), ("iPad", "iPhone"), ("Windows", "Windows"),
     ("Macintosh", "Mac"), ("Linux", "Linux"),
@@ -102,10 +104,45 @@ def resolve(token: str) -> str | None:
     row = backend.get_record("ACCOUNT", session["account"])
     if not row:
         return None
-    seen = datetime.strptime(row["last_seen_at"], config.TIMESTAMP)
-    if config.now() - seen > timedelta(seconds=config.LAST_SEEN_SECONDS):
-        backend.update_record("ACCOUNT", session["account"], {"last_seen_at": _stamp()})
+    _seen(session["account"], row)
     return session["account"]
+
+
+def resolve_agent_key(key: str) -> str | None:
+    """The account a personal agent key is for, or None. Marks it as seen."""
+    if not key.startswith(AGENT_KEY_PREFIX):
+        return None
+    backend, digest = store.current(), _digest(key)
+    record = backend.get_record("AGENTKEY", digest)
+    row = backend.get_record("ACCOUNT", record["account"]) if record else None
+    # the account must name it too: two made at once would otherwise both work
+    if not row or row.get("agent_key") != digest:
+        return None
+    _seen(record["account"], row)
+    return record["account"]
+
+
+def agent_key_made() -> str | None:
+    """When the current account's agent key was made, or None if it has none."""
+    return profile().get("agent_key_at") or None
+
+
+def new_agent_key() -> tuple[str, str]:
+    """(key, when made). The key before it stops working; this one is shown only now."""
+    drop_agent_key()
+    backend, account = store.current(), store.account_id()
+    key, made = AGENT_KEY_PREFIX + secrets.token_urlsafe(32), _stamp()
+    backend.add_record("AGENTKEY", _digest(key), {"account": account})
+    backend.update_record("ACCOUNT", account, {"agent_key": _digest(key), "agent_key_at": made})
+    return key, made
+
+
+def drop_agent_key() -> None:
+    """Stop the current account's agent key working, if it has one."""
+    backend, old = store.current(), profile().get("agent_key")
+    if old:
+        backend.delete_record("AGENTKEY", old)
+        backend.update_record("ACCOUNT", store.account_id(), {"agent_key": "", "agent_key_at": ""})
 
 
 def profile() -> dict:
@@ -132,6 +169,7 @@ def delete(password: str) -> None:
     if not _password_ok(row["username"], row, password):
         raise Refused(403, "That password is not right.")  # not 401: the session is still good
     usage.record("deleted_account")
+    drop_agent_key()
     # ponytail: reads every session to find this account's; index them by account if there are many.
     for digest, session in backend.records("SESSION"):
         if session["account"] == account:
@@ -181,6 +219,12 @@ def _spare_salt() -> bytes:
 
 def _hash(password: str, salt: bytes) -> str:
     return hashlib.scrypt(password.encode(errors="surrogatepass"), salt=salt, n=2**14, r=8, p=1).hex()
+
+
+def _seen(account: str, row: dict) -> None:
+    seen = datetime.strptime(row["last_seen_at"], config.TIMESTAMP)
+    if config.now() - seen > timedelta(seconds=config.LAST_SEEN_SECONDS):
+        store.current().update_record("ACCOUNT", account, {"last_seen_at": _stamp()})
 
 
 def _digest(token: str) -> str:

@@ -135,6 +135,7 @@ export interface Usage {
     prescriptions: number
     phone_calls: number
     browser_calls: number
+    agent_uses?: number
     parent_lang: string | null
     phone_masked: string | null
   }[]
@@ -142,6 +143,9 @@ export interface Usage {
 }
 
 const BASE = import.meta.env.VITE_API_URL ?? ''
+
+/** Where an AI agent connects. */
+export const MCP_URL = `${BASE || window.location.origin}/mcp`
 
 const TOKEN = 'dose-call-token'
 const FROM = 'dose-call-from' // who shared the link, kept until sign-up
@@ -265,6 +269,9 @@ export const api = {
     await request('/api/me', json('DELETE', { password }), true)
     setToken('')
   },
+  agentKey: () => request<{ created_at: string | null }>('/api/agent-key'),
+  createAgentKey: () => request<{ key: string; created_at: string }>('/api/agent-key', json('POST')),
+  removeAgentKey: () => request<{ ok: true }>('/api/agent-key', json('DELETE')),
   usage: (adminKey: string) => request<Usage>('/api/admin/usage?days=7', { headers: { 'X-Admin-Key': adminKey } }),
   recording,
   liveStart: (id: number) => request<{ channel: string }>(`/api/calls/${id}/live-start`, { method: 'POST' }),

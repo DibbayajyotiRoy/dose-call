@@ -6,6 +6,7 @@ import { api } from '../api'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Sheet from '../ui/Sheet'
+import AgentKey from './AgentKey'
 
 /** Who is signed in; log out, or delete the account. */
 export default function AccountMenu() {
@@ -54,6 +55,7 @@ export default function AccountMenu() {
                 Signed in as <strong className="break-all">{username}</strong>
               </p>
             )}
+            <AgentKey />
             <Button variant="secondary" className="w-full" onClick={() => void api.logOut()}>
               Log out
             </Button>
