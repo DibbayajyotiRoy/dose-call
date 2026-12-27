@@ -110,10 +110,3 @@ Re-run the conversation evals with `uv run python -m docs.evals.run`. They make 
 | `web/src/child`, `web/src/parent` | The child's app, the parent's call screen |
 | `docs/evals/` | Evals and benchmarks against the live models |
 | `tests/` | Unit tests: `uv run pytest` |
-
-## Not built yet
-
-- More than one parent per account
-- Scheduled calls that are not about a medicine
-- Password reset (sign-up asks for no email)
-- Pharmacy ordering and doctor integration
