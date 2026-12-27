@@ -1,6 +1,7 @@
 import { PhoneIncoming } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 
+import { isGuest } from '../../api'
 import { useNow } from '../../ui/useNow'
 import ErrorLine from '../components/ErrorLine'
 import type { CallSession } from '../useCallSession'
@@ -33,8 +34,8 @@ export default function WaitingScreen({ session }: { session: CallSession }) {
         >
           <PhoneIncoming className="size-12" />
         </motion.div>
-        <p role="status" className="text-xl leading-normal text-balance text-white/85">
-          {session.labels.waiting}
+        <p role="status" lang={isGuest ? 'en' : undefined} className="text-xl leading-normal text-balance text-white/85">
+          {isGuest ? 'Waiting for the call…' : session.labels.waiting}
         </p>
       </div>
       <ErrorLine error={session.error} />

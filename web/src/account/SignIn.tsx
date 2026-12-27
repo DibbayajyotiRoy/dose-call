@@ -27,6 +27,8 @@ export default function SignIn({ parent }: { parent: boolean }) {
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
   const [visible, setVisible] = useState(false)
+  const [trying, setTrying] = useState(false)
+  const [tryError, setTryError] = useState('')
   const form = useRef<HTMLFormElement>(null)
 
   function focus(field: string) {
@@ -67,6 +69,17 @@ export default function SignIn({ parent }: { parent: boolean }) {
     }
   }
 
+  async function trySample() {
+    setTrying(true)
+    setTryError('')
+    try {
+      await api.trySample() // reloads, on the sample's Home
+    } catch (failure) {
+      setTryError((failure as Error).message)
+      setTrying(false)
+    }
+  }
+
   return (
     <main className="mx-auto flex min-h-full max-w-md flex-col px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 sm:pt-4 lg:max-w-5xl">
       <header className="flex flex-wrap items-center justify-between gap-x-3">
@@ -91,9 +104,18 @@ export default function SignIn({ parent }: { parent: boolean }) {
             <li className="text-[0.875rem] leading-snug text-muted lg:text-lg">English: Ma, have you taken your medicine?</li>
           </ul>
         </div>
-        <div className="mt-4 lg:mt-0">
+        <div className="mt-4 lg:mt-0 max-lg:[@media(max-height:760px)]:mt-2">
+          {!parent && (
+            <div className="mb-2 space-y-1 border-b border-line pb-2 text-center">
+              <Button variant="strong" className="w-full" disabled={trying || busy} onClick={trySample}>
+                {trying ? 'Please wait…' : 'Try a sample family'}
+              </Button>
+              <p className="text-[0.875rem] leading-tight text-muted">No sign-up. Nobody gets called.</p>
+              {tryError && <Banner>{tryError}</Banner>}
+            </div>
+          )}
           {parent && <p className="mb-2 font-semibold leading-snug text-pretty">Sign in on this phone with the same account to answer the calls.</p>}
-          <form ref={form} onSubmit={submit} noValidate aria-label={joining ? 'Sign up' : 'Log in'} className="space-y-3">
+          <form ref={form} onSubmit={submit} noValidate aria-label={joining ? 'Sign up' : 'Log in'} className="space-y-3 max-lg:[@media(max-height:760px)]:space-y-2">
             <Field label="Username" hint={joining ? '3 to 24 letters, numbers or _.' : undefined} error={errors.username}>
               {(control) => <input {...control} name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={24} value={username} onChange={(e) => setUsername(e.target.value)} />}
             </Field>
@@ -119,7 +141,7 @@ export default function SignIn({ parent }: { parent: boolean }) {
               )}
             </Field>
             {errors.form && <Banner>{errors.form}</Banner>}
-            <Button type="submit" className="w-full" disabled={busy}>
+            <Button type="submit" className="w-full" disabled={busy || trying}>
               {busy ? 'Please wait…' : joining ? 'Create my account' : 'Log in'}
             </Button>
             <p className="text-[0.875rem] leading-tight text-muted text-pretty">{PRIVACY_NOTICE}</p>

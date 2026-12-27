@@ -1,6 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 
+import { isGuest } from '../api'
+
 import EndedScreen from './screens/EndedScreen'
 import InCallScreen from './screens/InCallScreen'
 import IncomingScreen from './screens/IncomingScreen'
@@ -47,6 +49,12 @@ export default function ParentApp() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
         >
+          {isGuest && (
+            // the sample's visitor is playing the parent, and may not read their language
+            <p lang="en" role="status" className="mb-3 w-full rounded-xl bg-white/10 px-4 py-2 text-lg leading-snug text-balance">
+              {session.state === 'ended' ? 'Now go back to the first tab to see the answer.' : `You are ${session.name || 'the parent'}. Say: yes, I took it.`}
+            </p>
+          )}
           {element}
         </motion.main>
       </AnimatePresence>

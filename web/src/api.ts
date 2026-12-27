@@ -148,10 +148,11 @@ export interface Note {
 
 /** What the owner sees; never anything said, taken or typed. */
 export interface Usage {
-  totals: { accounts: number; active_today: number; phone_calls_today: number; browser_calls_today: number; prescriptions_today: number }
+  totals: { accounts: number; active_today: number; phone_calls_today: number; browser_calls_today: number; prescriptions_today: number; guests?: number }
   limits: { phone_calls_per_day: number }
   accounts: {
     username: string
+    guest?: boolean
     joined_at: string
     last_seen_at: string | null
     region: string | null
@@ -178,6 +179,9 @@ export const MCP_URL = `${BASE || window.location.origin}/mcp`
 const TOKEN = 'dose-call-token'
 const FROM = 'dose-call-from' // who shared the link, kept until sign-up
 export const token = (): string => localStorage.getItem(TOKEN) ?? ''
+// A sample family's account can only be made here, so the browser knows it is one without asking.
+const GUEST = 'dose-call-guest'
+export const isGuest = localStorage.getItem(GUEST) === '1' // signing in or out reloads
 
 const link = new URL(window.location.href)
 const from = link.searchParams.get('from')
@@ -202,7 +206,9 @@ export const scoped = (path: string, who = person) =>
 
 // Signing in or out reloads the page, so nothing of the former account stays in memory. The token
 // (and which person was last looked at) is all the browser stores.
-function setToken(value: string) {
+function setToken(value: string, guest = false) {
+  if (guest) localStorage.setItem(GUEST, '1')
+  else localStorage.removeItem(GUEST)
   if (value) localStorage.setItem(TOKEN, value)
   else localStorage.removeItem(TOKEN)
   window.location.reload()
@@ -300,7 +306,17 @@ async function signIn(path: string, username: string, password: string) {
   setToken(session.token)
 }
 
+async function trySample() {
+  const session = await request<{ token: string }>(
+    '/api/guest',
+    json('POST', { from: sessionStorage.getItem(FROM) ?? undefined, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  )
+  localStorage.removeItem('dose-call-person') // start on the sample's first person
+  setToken(session.token, true)
+}
+
 export const api = {
+  trySample,
   signUp: (username: string, password: string) => signIn('/api/accounts', username, password),
   logIn: (username: string, password: string) => signIn('/api/login', username, password),
   logOut: () =>

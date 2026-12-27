@@ -1,7 +1,7 @@
 import { Phone, PhoneCall, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { api, type Call, type Setup } from '../api'
+import { api, isGuest, type Call, type Setup } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
 import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
@@ -9,6 +9,9 @@ import { isLive } from '../ui/callState'
 import { clock, dateKey, daysAgo } from '../ui/format'
 import { headline, liveLine } from './headline'
 import { useLive } from './useLive'
+
+// one tab for the sample's phone, reused from call to call
+const PHONE_TAB = 'dose-call-phone'
 
 interface Props {
   setup: Setup
@@ -54,7 +57,11 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
     if (phoneRings && !starting) api.me().then((me) => setLeft(me.phone_calls_left_today), () => {})
   }, [phoneRings, starting, calls.length])
 
+  const phonePage = `/parent?person=${setup.person ?? '1'}`
+
   async function callNow() {
+    // the sample's visitor answers too: open the phone inside the tap, before anything is awaited
+    const tab = isGuest ? window.open(phonePage, PHONE_TAB) : null
     setStarting(true)
     setError('')
     requestAnimationFrame(() => status.current?.focus()) // the button gives way to the call's status
@@ -62,6 +69,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       await api.callNow()
       await onCalled()
     } catch (failure) {
+      tab?.close()
       setError((failure as Error).message)
     } finally {
       setStarting(false)
@@ -74,7 +82,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
   const heard = urgent ?? latest
   const dial = urgent && setup.phone // their own number to ring, when there is one
   const page = (
-    <a href={`/parent?person=${setup.person ?? '1'}`} target="_blank" rel="noopener" className="inline-block py-1 font-semibold text-ink underline underline-offset-4">
+    <a href={phonePage} target="_blank" rel="noopener" className="inline-block py-1 font-semibold text-ink underline underline-offset-4">
       {name}'s phone page
     </a>
   )
@@ -85,7 +93,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       <h1 aria-live="polite" className={`text-[1.625rem] font-bold leading-[1.15] text-balance wrap-break-word sm:text-4xl ${urgent ? 'text-problem' : title.length > 48 ? 'line-clamp-3' : ''}`}>
         {title}
       </h1>
-      {!busy && !urgent && loaded && (
+      {!isGuest && !busy && !urgent && loaded && (
         <p className="mt-2 leading-snug text-muted text-pretty">
           {again || (title.startsWith('First call') ? null : next.when ? `${justSetUp && calls.length === 0 ? 'First' : 'Next'} call ${next.when}.` : 'You can still call right now.')}
           {!again && next.onPage && <> Rings on {page}.</>}
@@ -114,7 +122,17 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
           )}
           <p className="min-w-0 flex-1 basis-40 leading-snug text-pretty">
             {urgent && `${liveLine(name, call, answered, seconds)} `}
-            {!call ? 'Starting the call.' : call.channel === 'phone' ? `On ${name}'s phone. The answer shows here.` : <>Keep this page open. {name} answers on {page}.</>}
+            {isGuest ? (
+              <>
+                {answered ? `You are ${name}, in the other tab.` : `Answer in the other tab, as ${name}.`}
+                {/* also the way in when the browser blocked the new tab; not during the call, it would reload it */}
+                {!answered && (
+                  <a href={phonePage} target={PHONE_TAB} className="flex min-h-11 items-center font-semibold underline underline-offset-4">
+                    Open {name}'s phone
+                  </a>
+                )}
+              </>
+            ) : !call ? 'Starting the call.' : call.channel === 'phone' ? `On ${name}'s phone. The answer shows here.` : <>Keep this page open. {name} answers on {page}.</>}
           </p>
         </div>
       ) : (

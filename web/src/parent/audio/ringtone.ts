@@ -23,11 +23,13 @@ export function startRinging(context: AudioContext): () => void {
   }
   const burst = () => {
     void context.resume()
+    navigator.vibrate?.([400, 200, 400])
+    // with no tap yet there is no sound, and tones queued now would all play at once later
+    if (context.state === 'suspended') return
     for (const delay of [0, 0.6]) {
       tone(440, context.currentTime + delay)
       tone(554, context.currentTime + delay)
     }
-    navigator.vibrate?.([400, 200, 400])
   }
 
   burst()

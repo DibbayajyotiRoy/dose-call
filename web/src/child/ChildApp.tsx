@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import AccountMenu from '../account/AccountMenu'
-import { api, setPerson, type Setup } from '../api'
+import { api, isGuest, setPerson, type Setup } from '../api'
 import Banner from '../ui/Banner'
 import Brand from '../ui/Brand'
 import Button from '../ui/Button'
@@ -133,6 +133,14 @@ export default function ChildApp() {
         </div>
       ) : (
         <>
+          {isGuest && (
+            <p className="leading-snug text-muted text-pretty">
+              Sample family. Tap {setup.parent_name.length > 10 ? 'Call now' : `Call ${setup.parent_name} now`}, answer as {setup.parent_name}, and see the answer here.{' '}
+              <button type="button" onClick={() => void api.logOut()} className="-my-3 min-h-11 min-w-11 cursor-pointer font-semibold text-ink underline underline-offset-4 decoration-edge">
+                Sign up
+              </button>
+            </p>
+          )}
           {elsewhere && <UrgentElsewhere person={elsewhere} onPick={pick} />}
           <Home key={who} crowded={Boolean(elsewhere)} setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp === who} onEdit={() => setEditing(true)} messagesOpen={messagesOpen} onMessagesClose={() => setMessagesOpen(false)} />
         </>

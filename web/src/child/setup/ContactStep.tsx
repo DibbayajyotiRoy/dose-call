@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 
-import { RELATIONS, type Language, type Relation, type SetupInput } from '../../api'
+import { isGuest, RELATIONS, type Language, type Relation, type SetupInput } from '../../api'
 import Avatar from '../../ui/Avatar'
 import Button from '../../ui/Button'
 import Field from '../../ui/Field'
@@ -94,9 +94,13 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
         </Field>
         </div>
         <div className="sm:col-span-2">
-        <Field label="Their phone number (optional)" hint={phoneHint} error={errors.phone}>
-          {(control) => <input {...control} type="tel" inputMode="tel" autoComplete="off" value={contact.phone} maxLength={20} placeholder="+91 98765 43210" onChange={(e) => onChange({ ...contact, phone: e.target.value, consent: false })} />}
-        </Field>
+        {isGuest ? (
+          <p className="leading-snug text-muted">Sign up to call a real phone.</p>
+        ) : (
+          <Field label="Their phone number (optional)" hint={phoneHint} error={errors.phone}>
+            {(control) => <input {...control} type="tel" inputMode="tel" autoComplete="off" value={contact.phone} maxLength={20} placeholder="+91 98765 43210" onChange={(e) => onChange({ ...contact, phone: e.target.value, consent: false })} />}
+          </Field>
+        )}
         </div>
         <div className="sm:col-span-2">
         <Field label="Your name" error={errors.child_name}>
