@@ -229,7 +229,7 @@ def test_sign_up_log_in_log_out(clock):
 
     token = anyone.post("/api/login", json={"username": "asha", "password": PASSWORD}).json()["token"]
     other = {"Authorization": f"Bearer {token}"}
-    assert anyone.get("/api/me", headers=other).json() == {"username": "asha", "phone_calls_left_today": 6}
+    assert anyone.get("/api/me", headers=other).json() == {"username": "asha", "guest": False, "phone_calls_left_today": 6}
     assert anyone.post("/api/logout", headers=other).json() == {"ok": True}
     assert anyone.get("/api/me", headers=other).status_code == 401
     assert asha.client.get("/api/me").status_code == 200  # the other session is untouched
@@ -627,13 +627,13 @@ def test_the_usage_page_shows_use_and_nothing_private(sarvam_phone, monkeypatch,
     for private in ("Ammaji", "Zyxopril", "98300", "heart", "testclient", PASSWORD, token):
         assert private not in page.text, private
     assert report["totals"] == {
-        "accounts": 2, "active_today": 2, "phone_calls_today": 1, "browser_calls_today": 0,
+        "accounts": 2, "guests": 0, "active_today": 2, "phone_calls_today": 1, "browser_calls_today": 0,
         "prescriptions_today": 1,
     }
     assert report["limits"] == {"phone_calls_per_day": 40}
     row = next(row for row in report["accounts"] if row["username"] == "asha")
     assert row == {
-        "username": "asha", "joined_at": "2026-03-10T08:00:00+05:30", "people": 1,
+        "username": "asha", "guest": False, "joined_at": "2026-03-10T08:00:00+05:30", "people": 1,
         "last_seen_at": "2026-03-10T08:00:00+05:30", "region": "Asia/Kolkata", "device": "Android",
         "from": "whatsapp", "logins": 0, "prescriptions": 1, "phone_calls": 1, "browser_calls": 0,
         "agent_uses": 0, "notes": 0, "parent_lang": "bn-IN", "phone_masked": "+91 ****** 0000",

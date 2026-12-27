@@ -39,12 +39,14 @@ def report(days: int) -> dict:
     accounts = backend.records("ACCOUNT")
     today = today.isoformat()
     names = {account: row["username"] for account, row in accounts}
+    signed_up = [row for _, row in accounts if not row.get("guest")]
     done = Counter(row["action"] for row in rows if row["at"].startswith(today))
     counted = Counter((row["account"], row["action"]) for row in rows)
     return {
         "totals": {
-            "accounts": len(accounts),
-            "active_today": sum(row["last_seen_at"].startswith(today) for _, row in accounts),
+            "accounts": len(signed_up),
+            "guests": len(accounts) - len(signed_up),
+            "active_today": sum(row["last_seen_at"].startswith(today) for row in signed_up),
             "phone_calls_today": done["phone_call"],
             "browser_calls_today": done["browser_call"],
             "prescriptions_today": done["read_prescription"],
@@ -52,7 +54,7 @@ def report(days: int) -> dict:
         "limits": {"phone_calls_per_day": config.PHONE_CALLS_PER_DAY},
         "accounts": [
             {
-                "username": row["username"], "joined_at": _iso(row["joined_at"]),
+                "username": row["username"], "guest": bool(row.get("guest")), "joined_at": _iso(row["joined_at"]),
                 "last_seen_at": _iso(row["last_seen_at"]), "region": row["region"],
                 "device": row["device"], "from": row["from"], "people": len(row.get("people") or ["1"]),
                 **{column: counted[account, action] for column, action in COUNTS.items()},

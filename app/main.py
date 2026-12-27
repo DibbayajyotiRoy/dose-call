@@ -49,7 +49,7 @@ if config.SERVERLESS:  # only there: it starts the Lambda that holds a call, and
 
 
 OPEN_PATHS = {  # everything else under /api needs a session
-    "/api/health", "/api/languages", "/api/accounts", "/api/login",
+    "/api/health", "/api/languages", "/api/accounts", "/api/login", "/api/guest",
     "/api/phone/webhook",  # checks its own per-call token
     "/api/phone/answered",  # checks its own per-call signature
     "/api/admin/usage",  # checks its own key

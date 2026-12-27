@@ -149,6 +149,8 @@ def get_setup() -> dict:
 @router.put("/setup")
 def put_setup(setup: Setup, person: str = "") -> dict:
     """Replace the family and medicines. With person="new", of a person added for them."""
+    if (setup.phone or setup.child_phone) and limits.is_guest():
+        raise accounts.Refused(403, "Sign up to call a real phone.")
     if setup.phone and not setup.consent:
         raise HTTPException(422, "Please confirm they agreed to be called.")
     child = setup.child_phone

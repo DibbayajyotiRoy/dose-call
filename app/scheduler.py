@@ -11,6 +11,8 @@ log = logging.getLogger(__name__)
 def tick(now: datetime) -> None:
     """Do everything that is due at `now`: expire stale calls, then start at most one new one."""
     calls.expire_unanswered(now)
+    if limits.is_guest():  # a sample family is rung only when its visitor taps Call
+        return
     schedule = calls.dose_schedule()
     saved_at = calls.family()["setup_saved_at"] or ""
     # Oldest first. Looking back covers a busy line, a sleeping laptop or a restart; the date is
@@ -34,6 +36,7 @@ def tick_all(now: datetime) -> None:
             tick(now)
 
     accounts.each(one)
+    accounts.expire_guests()
 
 
 def _ring(dose_time: str, items: list[dict], date: str, callback_of: int | None = None) -> None:

@@ -96,10 +96,16 @@ def note_number(number: str) -> None:
         backend.update_record(kind, hashed, {"day": day})
 
 
+def is_guest() -> bool:
+    """Whether the current account is a sample family's."""
+    return (store.current().get_record("ACCOUNT", store.owner_id()) or {}).get("guest") is True
+
+
 def take_browser() -> list[str]:
     message = "That is all the calls in the browser for today. Please try again tomorrow."
     return take([
-        (f"browser#{store.owner_id()}", config.BROWSER_CALLS_PER_ACCOUNT, message),
+        (f"browser#{store.owner_id()}",
+         config.GUEST_BROWSER_CALLS if is_guest() else config.BROWSER_CALLS_PER_ACCOUNT, message),
         ("browser#all", config.BROWSER_CALLS_PER_DAY, message),
     ])
 
@@ -107,7 +113,8 @@ def take_browser() -> list[str]:
 def take_prescription() -> None:
     message = "That is all the prescriptions we can read today. Please try again tomorrow."
     take([
-        (f"prescription#{store.owner_id()}", config.PRESCRIPTIONS_PER_ACCOUNT, message),
+        (f"prescription#{store.owner_id()}",
+         config.GUEST_PRESCRIPTIONS if is_guest() else config.PRESCRIPTIONS_PER_ACCOUNT, message),
         ("prescription#all", config.PRESCRIPTIONS_PER_DAY, message),
     ])
 
@@ -142,6 +149,15 @@ def take_signup(address: str) -> list[str]:
     return take([
         (f"signup#{mac(f'{today} {address}')}", config.SIGNUPS_PER_ADDRESS, message),
         ("signup#all", config.SIGNUPS_PER_DAY, message),
+    ])
+
+
+def take_guest(address: str) -> None:
+    message = "No more sample families today. Please sign up instead."
+    today = config.now().date().isoformat()
+    take([
+        (f"guest#{mac(f'{today} {address}')}", config.GUESTS_PER_ADDRESS, message),
+        ("guest#all", config.GUESTS_PER_DAY, message),
     ])
 
 
