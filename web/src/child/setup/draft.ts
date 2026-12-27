@@ -11,6 +11,7 @@ export interface MedicineErrors {
 }
 
 export interface ContactErrors {
+  relation?: string
   child_name?: string
   parent_name?: string
   phone?: string

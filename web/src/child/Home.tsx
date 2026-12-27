@@ -20,6 +20,7 @@ import WeekStrip from './WeekStrip'
 
 interface Props {
   setup: Setup
+  crowded: boolean // someone else's urgent line takes room above
   phoneCalls: boolean | null // from /api/health; null until it has loaded
   justSetUp: boolean
   onEdit: () => void
@@ -31,7 +32,7 @@ type Open = { call: number; play?: boolean } | { day: Date } | 'messages' | null
 
 const LINK = 'inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4 decoration-edge'
 
-export default function Home({ setup, phoneCalls, justSetUp, onEdit, messagesOpen, onMessagesClose }: Props) {
+export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, messagesOpen, onMessagesClose }: Props) {
   const { calls, loaded, error, refresh } = useWeek()
   const [open, setOpen] = useState<Open>(null)
   const now = useNow(10_000)
@@ -49,7 +50,7 @@ export default function Home({ setup, phoneCalls, justSetUp, onEdit, messagesOpe
   }
 
   return (
-    <main className="grid grid-cols-1 items-start gap-6 pt-2 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-3">
+    <main className="grid grid-cols-1 items-start gap-6 pt-2 max-md:[@media(max-height:760px)]:gap-3 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-3">
       <div className="min-w-0 space-y-2">
         <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} />
         {error && <Banner>{error}</Banner>}
@@ -63,7 +64,7 @@ export default function Home({ setup, phoneCalls, justSetUp, onEdit, messagesOpe
           <>
             <WeekStrip setup={setup} now={now} calls={calls} onDay={(day) => setOpen({ day })} />
             {/* an urgent call leaves no room, or attention, for the week's summary on a phone */}
-            <div className={urgent ? 'max-md:hidden' : ''}>
+            <div className={urgent || crowded ? 'max-md:hidden' : ''}>
               <Summary finished={finished} />
             </div>
           </>

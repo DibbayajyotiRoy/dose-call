@@ -74,7 +74,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
   const heard = urgent ?? latest
   const dial = urgent && setup.phone // their own number to ring, when there is one
   const page = (
-    <a href="/parent" target="_blank" rel="noopener" className="inline-block py-1 font-semibold text-ink underline underline-offset-4">
+    <a href={`/parent?person=${setup.person ?? '1'}`} target="_blank" rel="noopener" className="inline-block py-1 font-semibold text-ink underline underline-offset-4">
       {name}'s phone page
     </a>
   )

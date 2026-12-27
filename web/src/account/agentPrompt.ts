@@ -7,7 +7,7 @@ export const codexCommands = (key: string) => `export DOSE_CALL_KEY="${key}"\nco
 /** One block a person pastes into their agent, which then sets itself up. */
 export const agentPrompt = (key: string) => `Set up Dose Call for me.
 
-Dose Call phones my parent at each medicine time, in their language, and tells me what they said. Its tools let you read that and manage the schedule.
+Dose Call phones my family at each medicine time, in their language, and tells me what they said. Its tools let you read that and manage the schedule.
 
 Add a remote MCP server:
 - name: dose-call

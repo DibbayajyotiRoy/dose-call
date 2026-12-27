@@ -3,6 +3,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
 import { api, type Language, type Medicine, type Setup } from '../../api'
+import Banner from '../../ui/Banner'
+import Button from '../../ui/Button'
+import Sheet from '../../ui/Sheet'
 import { devView } from '../devView'
 import ContactStep from './ContactStep'
 import { blankMedicine, cleanMedicine, contactErrors, toDraft } from './draft'
@@ -15,6 +18,8 @@ interface Props {
   languages: Language[]
   phoneCalls: boolean | null
   onSaved: (setup: Setup) => void
+  adding?: boolean // a new person, who exists only once saved
+  onRemove?: () => Promise<void> // absent for a new person and for the only one
   onCancel?: () => void // absent on first run: there is nowhere to go back to
 }
 
@@ -25,14 +30,16 @@ const CHECK = 2
 const DEV_STEPS: Record<string, number> = { first: WHO, contact: WHO, schedule: CHECK }
 
 /** Three short steps: who to call, the prescription, a check. All of it is saved at the end. */
-export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCancel }: Props) {
+export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCancel, adding, onRemove }: Props) {
   const [step, setStep] = useState(() => DEV_STEPS[devView ?? ''] ?? (saved.medicines.length > 0 ? CHECK : WHO))
   const [medicines, setMedicines] = useState(() => (devView === 'first' ? [] : saved.medicines.map(toDraft)))
-  const [contact, setContact] = useState({ child_name: saved.child_name, parent_name: saved.parent_name, phone: saved.phone, child_phone: saved.child_phone ?? '', consent: saved.phone !== '', lang: saved.lang || languages[0]?.code || 'hi-IN' })
+  const [contact, setContact] = useState({ relation: saved.parent_name ? saved.relation : undefined, child_name: saved.child_name, parent_name: saved.parent_name, phone: saved.phone, child_phone: saved.child_phone ?? '', consent: saved.phone !== '', lang: saved.lang || languages[0]?.code || 'hi-IN' })
   const [checkContact, setCheckContact] = useState(false) // show what is wrong with the contact
   const [refused, setRefused] = useState('') // the server's words about the child's number
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [removing, setRemoving] = useState<'ask' | 'busy' | null>(null)
+  const [removeError, setRemoveError] = useState('')
   const reduced = useReducedMotion()
   const name = contact.parent_name.trim()
 
@@ -54,6 +61,7 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
 
   async function save() {
     const wrong = contactErrors(contact.child_name, contact.parent_name, contact.phone, contact.consent, phoneCalls, contact.child_phone)
+    if (adding && !contact.relation) wrong.relation = 'Pick who they are.'
     if (Object.keys(wrong).length > 0) {
       setCheckContact(true)
       return go(WHO)
@@ -62,7 +70,7 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
     setError('')
     const phone = contact.phone.trim()
     try {
-      onSaved(await api.saveSetup({ ...contact, child_name: contact.child_name.trim(), parent_name: name, phone, child_phone: phone ? contact.child_phone.trim() : '', consent: contact.consent && phone !== '', medicines: medicines.map(cleanMedicine) }))
+      onSaved(await api.saveSetup({ ...contact, child_name: contact.child_name.trim(), parent_name: name, phone, child_phone: phone ? contact.child_phone.trim() : '', consent: contact.consent && phone !== '', medicines: medicines.map(cleanMedicine) }, adding))
     } catch (failure) {
       const { message } = failure as Error
       setSaving(false)
@@ -70,6 +78,17 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
       setRefused(message)
       setCheckContact(true)
       go(WHO)
+    }
+  }
+
+  async function remove() {
+    setRemoving('busy')
+    setRemoveError('')
+    try {
+      await onRemove!()
+    } catch (failure) {
+      setRemoveError((failure as Error).message)
+      setRemoving('ask')
     }
   }
 
@@ -105,6 +124,7 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
               phoneCalls={phoneCalls}
               checkNow={checkContact}
               refused={refused}
+              adding={adding}
               onChange={(next) => {
                 setRefused('')
                 setContact(next)
@@ -117,18 +137,31 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
           {step === CHECK && (
             <ScheduleStep
               medicines={medicines}
-              parent={name || 'your parent'}
+              parent={name || 'them'}
               phone={contact.phone.trim()}
-              saveLabel={onCancel ? 'Save changes' : `Save and start calling ${name}`}
+              saveLabel={onCancel && !adding ? 'Save changes' : name.length > 10 ? 'Save and start calling' : `Save and start calling ${name}`}
               saving={saving}
               error={error}
               onChange={setMedicines}
               onDone={save}
               onRescan={() => go(PRESCRIPTION)}
               onEditContact={() => go(WHO)}
+              onRemove={onRemove && (() => setRemoving('ask'))}
             />
           )}
         </motion.div>
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {removing && (
+          <Sheet title="Remove this person?" onClose={() => setRemoving(null)}>
+            <p className="text-pretty wrap-anywhere">This deletes {saved.parent_name ? `${saved.parent_name}'s` : 'their'} calls and schedule. It cannot be undone.</p>
+            {removeError && <Banner>{removeError}</Banner>}
+            <Button variant="danger" className="w-full ring-1 ring-inset ring-problem" disabled={removing === 'busy'} onClick={remove}>
+              {removing === 'busy' ? 'Removing…' : 'Remove'}
+            </Button>
+          </Sheet>
+        )}
       </AnimatePresence>
     </main>
   )

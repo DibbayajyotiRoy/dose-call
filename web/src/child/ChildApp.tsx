@@ -1,18 +1,29 @@
 import { useEffect, useState } from 'react'
 
 import AccountMenu from '../account/AccountMenu'
-import { api, type Setup } from '../api'
+import { api, setPerson, type Setup } from '../api'
 import Banner from '../ui/Banner'
 import Brand from '../ui/Brand'
 import Button from '../ui/Button'
 import { devView } from './devView'
 import Home from './Home'
+import PeopleRow, { UrgentElsewhere } from './PeopleRow'
 import SetupFlow from './setup/SetupFlow'
+import { usePeople } from './usePeople'
 import { useSetup } from './useSetup'
+import { urgentElsewhere } from './useUrgent'
+
+const LAST = 'dose-call-person' // who was looked at last
 
 export default function ChildApp() {
-  const { setup, setSetup, languages, error, reload } = useSetup()
-  const [justSetUp, setJustSetUp] = useState(false)
+  const { people, max, error: peopleError, refresh, change } = usePeople()
+  const [chosen, setChosen] = useState(() => localStorage.getItem(LAST) ?? '')
+  // someone removed (here or elsewhere) gives way to the first
+  const who = people ? ((people.find((person) => person.id === chosen) ?? people[0])?.id ?? '1') : ''
+  setPerson(who) // during render, so it is right before any child asks for anything
+  const { setup, keep, forget, languages, error: setupError, reload } = useSetup(who)
+  const [adding, setAdding] = useState(false)
+  const [justSetUp, setJustSetUp] = useState('') // the person just set up
   const [editing, setEditing] = useState(devView === 'schedule' || devView === 'contact')
   const [keyMissing, setKeyMissing] = useState(false)
   const [messagesOpen, setMessagesOpen] = useState(false)
@@ -29,21 +40,61 @@ export default function ChildApp() {
   }, [])
 
   const firstRun = setup !== null && (setup.medicines.length === 0 || devView === 'first')
+  const other = people?.find((person) => person.id !== who && person.set_up)
+  const error = setupError || (people ? '' : peopleError)
 
-  function finish(saved: Setup) {
-    setJustSetUp(Boolean(firstRun))
-    setSetup(saved)
+  function pick(id: string) {
+    setPerson(id)
+    localStorage.setItem(LAST, id)
+    setChosen(id)
+    setEditing(false)
+    setMessagesOpen(false)
+  }
+
+  function close() {
+    setAdding(false)
     setEditing(false)
     window.scrollTo(0, 0)
   }
 
-  const inSetup = setup !== null && (firstRun || editing)
+  function finish(saved: Setup) {
+    const id = saved.person ?? who
+    const name = saved.parent_name
+    const relation = saved.relation ?? 'other'
+    keep(id, saved)
+    change((all) =>
+      all.some((person) => person.id === id)
+        ? all.map((person) => (person.id === id ? { ...person, name, relation, set_up: true } : person))
+        : [...all, { id, name, relation, set_up: true, live: false, urgent: null, today: null }],
+    )
+    setJustSetUp(adding || firstRun ? id : '')
+    pick(id)
+    close()
+    void refresh()
+  }
+
+  async function remove() {
+    await api.removePerson(who)
+    forget(who)
+    change((all) => all.filter((person) => person.id !== who))
+    pick(other?.id ?? '')
+    close()
+    void refresh()
+  }
+
+  const inSetup = setup !== null && (adding || firstRun || editing)
+  const elsewhere = people && urgentElsewhere(people, who)
 
   return (
     <div className={`mx-auto flex w-full flex-col gap-3 px-4 pt-1 sm:px-6 sm:pt-3 ${inSetup ? 'h-dvh max-w-[36rem] pb-2' : 'min-h-full max-w-[36rem] pb-3 md:max-w-6xl'}`}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-line">
         <Brand />
-        <AccountMenu onEdit={setup && !inSetup ? () => setEditing(true) : undefined} onMessages={setup && !inSetup ? () => setMessagesOpen(true) : undefined} />
+        {people && !inSetup && people.some((person) => person.set_up) && <PeopleRow people={people} max={max} current={who} onPick={pick} onAdd={() => setAdding(true)} />}
+        <AccountMenu
+          onEdit={setup && !inSetup ? () => setEditing(true) : undefined}
+          onMessages={setup && !inSetup ? () => setMessagesOpen(true) : undefined}
+          phone={{ href: `/parent?person=${who || '1'}`, name: setup?.parent_name ?? '' }}
+        />
       </div>
 
       {keyMissing && (
@@ -56,7 +107,7 @@ export default function ChildApp() {
         error ? (
           <Banner>
             <p>{error}</p>
-            <Button variant="secondary" className="mt-3" onClick={reload}>
+            <Button variant="secondary" className="mt-3" onClick={() => (void refresh(), reload())}>
               Try again
             </Button>
           </Banner>
@@ -65,14 +116,27 @@ export default function ChildApp() {
             Loading…
           </p>
         )
-      ) : firstRun || editing ? (
+      ) : inSetup ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <SetupFlow saved={setup} languages={languages} phoneCalls={phoneCalls} onSaved={finish} onCancel={firstRun ? undefined : () => setEditing(false)} />
+          <SetupFlow
+            key={adding ? 'new' : who}
+            // your own name and number are the same whoever is called
+            saved={adding ? { child_name: setup.child_name, child_phone: setup.child_phone, parent_name: '', phone: '', lang: setup.lang, medicines: [], setup_saved_at: null } : setup}
+            adding={adding}
+            languages={languages}
+            phoneCalls={phoneCalls}
+            onSaved={finish}
+            // someone with nothing saved yet can still be left for another
+            onCancel={adding || !firstRun ? close : other ? () => pick(other.id) : undefined}
+            onRemove={!adding && people && people.length > 1 ? remove : undefined}
+          />
         </div>
       ) : (
-        <Home setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} onEdit={() => setEditing(true)} messagesOpen={messagesOpen} onMessagesClose={() => setMessagesOpen(false)} />
+        <>
+          {elsewhere && <UrgentElsewhere person={elsewhere} onPick={pick} />}
+          <Home key={who} crowded={Boolean(elsewhere)} setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp === who} onEdit={() => setEditing(true)} messagesOpen={messagesOpen} onMessagesClose={() => setMessagesOpen(false)} />
+        </>
       )}
-
     </div>
   )
 }

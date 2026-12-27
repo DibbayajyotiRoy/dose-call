@@ -11,6 +11,20 @@ export interface Medicine {
   notes: string
 }
 
+export const RELATIONS = ['mother', 'father', 'grandmother', 'grandfather', 'wife', 'husband', 'sister', 'brother', 'daughter', 'son', 'other'] as const
+export type Relation = (typeof RELATIONS)[number]
+
+/** One of the up to five people an account looks after. */
+export interface Person {
+  id: string // "1".."5"
+  name: string
+  relation: Relation
+  set_up: boolean
+  live: boolean // ringing or on a call
+  urgent: { id: number; created_at: string } | null
+  today: Outcome | null
+}
+
 /** What the child saves. */
 export interface SetupInput {
   child_name: string // what the call says it's from, e.g. "Riya"; "" when blank
@@ -19,9 +33,11 @@ export interface SetupInput {
   phone: string
   child_phone?: string // where an urgent call is put through to; missing from an older server
   medicines: Medicine[]
+  relation?: Relation // not sent: the saved one stays
 }
 
 export interface Setup extends SetupInput {
+  person?: string // the slot this setup belongs to
   setup_saved_at: string | null // "YYYY-MM-DD HH:MM:SS", server local time
 }
 
@@ -148,6 +164,7 @@ export interface Usage {
     agent_uses?: number
     notes?: number
     parent_lang: string | null
+    people?: number
     phone_masked: string | null
   }[]
   recent: { at: string; username: string; action: string; region: string | null; device: string | null }[]
@@ -170,8 +187,21 @@ if (link.searchParams.has('key')) {
   window.history.replaceState(null, '', link)
 }
 
+// Whose setup, calls and notes are asked for: ?person= on the phone page, the chosen one on the
+// home screen. "" leaves it to the server, which takes the account's first person.
+let person = /^[1-5]$/.test(link.searchParams.get('person') ?? '') ? link.searchParams.get('person')! : ''
+export const setPerson = (id: string) => {
+  person = id
+}
+export const currentPerson = () => person
+const PER_PERSON = /\/api\/(setup|calls|parent|week|note|metrics)\b/
+
+/** The path with its person, unless it names one already or is the whole account's. */
+export const scoped = (path: string, who = person) =>
+  who && PER_PERSON.test(path) && !path.includes('person=') ? `${path}${path.includes('?') ? '&' : '?'}person=${who}` : path
+
 // Signing in or out reloads the page, so nothing of the former account stays in memory. The token
-// is the only thing of an account's that the browser stores.
+// (and which person was last looked at) is all the browser stores.
 function setToken(value: string) {
   if (value) localStorage.setItem(TOKEN, value)
   else localStorage.removeItem(TOKEN)
@@ -193,7 +223,8 @@ export class ApiError extends Error {
 }
 
 /** An ok response, or an ApiError. `keepSession`: a 401 here is about what was typed, not about the sign-in. */
-async function send(path: string, init?: RequestInit, keepSession = false): Promise<Response> {
+async function send(to: string, init?: RequestInit, keepSession = false): Promise<Response> {
+  const path = scoped(to)
   const sent = token()
   let response: Response
   try {
@@ -218,7 +249,8 @@ const request = async <T>(path: string, init?: RequestInit, keepSession = false)
 
 /** A call's audio, which comes in slices small enough for the hosted server to send. */
 async function recording(id: number): Promise<Blob> {
-  const slice = (part: number) => send(`/api/calls/${id}/recording?part=${part}`)
+  const who = person // every slice from the same person, even if another is chosen meanwhile
+  const slice = (part: number) => send(scoped(`/api/calls/${id}/recording?part=${part}`, who))
   const first = await slice(0)
   const total = Number(first.headers.get('X-Parts'))
   if (!(total >= 1)) throw new ApiError(first.status, 'Could not load the recording. Please try again.') // never play half a call
@@ -297,7 +329,10 @@ export const api = {
   languages: () => request<Language[]>('/api/languages'),
 
   getSetup: () => request<Setup>('/api/setup'),
-  saveSetup: (setup: SetupInput & { consent: boolean }) => request<Setup>('/api/setup', json('PUT', setup)),
+  // `add`: a new person, created by this very save
+  saveSetup: (setup: SetupInput & { consent: boolean }, add = false) => request<Setup>(add ? '/api/setup?person=new' : '/api/setup', json('PUT', setup)),
+  people: () => request<{ max: number; people: Person[] }>('/api/people'),
+  removePerson: (id: string) => send(`/api/people/${id}`, { method: 'DELETE' }),
   readPrescription: async (file: Blob, filename: string) =>
     request<{ medicines: Medicine[] }>('/api/prescription', form('file', await shrink(file), filename)),
 

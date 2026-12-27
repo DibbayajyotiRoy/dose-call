@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
 
-import type { Call } from '../api'
+import type { Call, Person } from '../api'
 
 const STORE = 'dose-call-seen-urgent'
-const mark = (call: Call) => `${call.id} ${call.created_at}`
+const mark = (call: Pick<Call, 'id' | 'created_at'>) => `${call.id} ${call.created_at}`
+
+/** Whether this urgent call has been opened on this device. */
+const seenUrgent = (call: Pick<Call, 'id' | 'created_at'>) => (localStorage.getItem(STORE) ?? '').split(',').includes(mark(call))
+
+export const urgentNow = (person: Person) => person.urgent !== null && !seenUrgent(person.urgent)
+
+/** Someone not on screen who may need help, the first if several. */
+export const urgentElsewhere = (people: Person[], current: string) => people.find((person) => person.id !== current && urgentNow(person))
 
 /** The urgent call the child still has to act on: not opened yet, and no later call answered. `calls` are newest first. */
 export function useUrgent(calls: Call[], opened: Call | undefined) {

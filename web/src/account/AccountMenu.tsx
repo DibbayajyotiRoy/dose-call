@@ -12,10 +12,11 @@ const ITEM = 'flex min-h-12 w-full cursor-pointer items-center text-left font-se
 interface Props {
   onEdit?: () => void
   onMessages?: () => void
+  phone?: { href: string; name: string } // the phone page of the person on screen
 }
 
 /** Everything that is not the home screen's one job. */
-export default function AccountMenu({ onEdit, onMessages }: Props) {
+export default function AccountMenu({ onEdit, onMessages, phone }: Props) {
   const [username, setUsername] = useState('')
   const [open, setOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -76,8 +77,8 @@ export default function AccountMenu({ onEdit, onMessages }: Props) {
                 </a>
               </li>
               <li>
-                <a href="/parent" target="_blank" rel="noopener" className={ITEM}>
-                  Open the parent's phone page
+                <a href={phone?.href ?? '/parent'} target="_blank" rel="noopener" className={`${ITEM} wrap-anywhere`}>
+                  Open {phone?.name ? `${phone.name}'s` : 'the'} phone page
                 </a>
               </li>
               <li>
@@ -97,7 +98,7 @@ export default function AccountMenu({ onEdit, onMessages }: Props) {
               </Button>
             ) : (
               <form onSubmit={remove} noValidate className="space-y-4">
-                <p className="text-pretty">This deletes your account, your parent's details, the medicines and all calls. It cannot be undone.</p>
+                <p className="text-pretty">This deletes your account, everyone you added, their medicines and all calls. It cannot be undone.</p>
                 <input type="text" name="username" autoComplete="username" value={username} readOnly hidden />
                 <Field label="Your password" error={error}>
                   {(control) => <input {...control} type="password" autoComplete="current-password" autoFocus maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} />}
