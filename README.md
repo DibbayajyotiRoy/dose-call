@@ -8,6 +8,8 @@
 
 [![Home page: Ma hasn't taken it yet, the week, and what Ma said](docs/images/home-laptop.png)](https://preview-5tqt--dose-call.amplify.app)
 
+**Try it in one minute, no sign-up:** open the [live app](https://preview-5tqt--dose-call.amplify.app), tap **Try a sample family**, then **Call Ma now**. Answer as Ma. No real phone rings.
+
 ## In short
 
 | Question | Answer | See |
