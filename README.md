@@ -70,7 +70,7 @@ export SARVAM_API_KEY=sk_...
 ./run.sh
 ```
 
-Open <http://localhost:8000>, sign up with any username, add a parent, tap **Try a sample prescription**, and save. Open <http://localhost:8000/parent> in a second window, tap **Turn on calls**, then tap **Call now** in the first window.
+Open <http://localhost:8000>, sign up with any username, add a parent, tap **Try a sample prescription**, and save. Open <http://localhost:8000/parent> in a second window, tap **Turn on calls**, then tap **Call … now** (it shows your parent's name) in the first window.
 
 ## Hosted on AWS
 
