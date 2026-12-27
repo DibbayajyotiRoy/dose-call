@@ -27,12 +27,15 @@ Tested with Claude Code. Codex is untested. Claude's website and phone app do no
 
 | Tool | Job |
 |---|---|
+| `get_people` | List who you look after |
 | `get_schedule` | Show medicines and times |
 | `get_today` | Show today's calls and answers |
 | `get_week` | Show the last 7 days |
 | `set_medicine_times` | Change one medicine's times |
 | `leave_note` | Pass on a message in the next call |
-| `call_parent_now` | Ring your parent, for real |
+| `call_parent_now` | Ring them, for real |
+
+Each tool but `get_people` takes `person` (name or id). With several people, the `get_` tools answer for all; the others need it.
 
 ## Safety
 
