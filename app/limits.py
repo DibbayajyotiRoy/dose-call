@@ -68,7 +68,7 @@ def take_phone(number: str) -> list[str]:
             f"in {config.NUMBER_DAYS} days."
         )
     return take([
-        (f"phone#{store.account_id()}", config.PHONE_CALLS_PER_ACCOUNT,
+        (f"phone#{store.owner_id()}", config.PHONE_CALLS_PER_ACCOUNT,
          "You have used all of today's phone calls. Please try again tomorrow."),
         (f"to#{hashed}", config.PHONE_CALLS_PER_NUMBER,
          "That number has had all the calls it can have today."),
@@ -90,7 +90,7 @@ def take_transfer(phone: str) -> tuple[str, list[str]]:
 
 def note_number(number: str) -> None:
     """Remember that the current account rang `number`, for NUMBERS_PER_ACCOUNT."""
-    backend, kind, hashed = store.current(), f"NUMBER#{store.account_id()}", mac(number)
+    backend, kind, hashed = store.current(), f"NUMBER#{store.owner_id()}", mac(number)
     day = config.now().date().isoformat()
     if not backend.add_record(kind, hashed, {"day": day}):
         backend.update_record(kind, hashed, {"day": day})
@@ -99,7 +99,7 @@ def note_number(number: str) -> None:
 def take_browser() -> list[str]:
     message = "That is all the calls in the browser for today. Please try again tomorrow."
     return take([
-        (f"browser#{store.account_id()}", config.BROWSER_CALLS_PER_ACCOUNT, message),
+        (f"browser#{store.owner_id()}", config.BROWSER_CALLS_PER_ACCOUNT, message),
         ("browser#all", config.BROWSER_CALLS_PER_DAY, message),
     ])
 
@@ -107,7 +107,7 @@ def take_browser() -> list[str]:
 def take_prescription() -> None:
     message = "That is all the prescriptions we can read today. Please try again tomorrow."
     take([
-        (f"prescription#{store.account_id()}", config.PRESCRIPTIONS_PER_ACCOUNT, message),
+        (f"prescription#{store.owner_id()}", config.PRESCRIPTIONS_PER_ACCOUNT, message),
         ("prescription#all", config.PRESCRIPTIONS_PER_DAY, message),
     ])
 
@@ -115,7 +115,7 @@ def take_prescription() -> None:
 def take_dictation() -> None:
     message = "That is all the recordings we can take today. You can still type the note."
     take([
-        (f"dictation#{store.account_id()}", config.DICTATIONS_PER_ACCOUNT, message),
+        (f"dictation#{store.owner_id()}", config.DICTATIONS_PER_ACCOUNT, message),
         ("dictation#all", config.DICTATIONS_PER_DAY, message),
     ])
 
@@ -123,7 +123,7 @@ def take_dictation() -> None:
 def take_note() -> list[str]:
     message = "That is all the notes for today. Please try again tomorrow."
     return take([
-        (f"note#{store.account_id()}", config.NOTES_PER_ACCOUNT, message),
+        (f"note#{store.owner_id()}", config.NOTES_PER_ACCOUNT, message),
         ("note#all", config.NOTES_PER_DAY, message),
     ])
 
@@ -131,7 +131,7 @@ def take_note() -> list[str]:
 def take_summary() -> None:
     message = "That is all the weekly summaries for today."
     take([
-        (f"summary#{store.account_id()}", config.SUMMARIES_PER_ACCOUNT, message),
+        (f"summary#{store.owner_id()}", config.SUMMARIES_PER_ACCOUNT, message),
         ("summary#all", config.SUMMARIES_PER_DAY, message),
     ])
 
@@ -155,7 +155,7 @@ def phone_calls_left(phone: str) -> int:
     today, backend = config.now().date().isoformat(), store.current()
     number = mobile(phone)
     caps = [
-        (f"phone#{store.account_id()}", config.PHONE_CALLS_PER_ACCOUNT),
+        (f"phone#{store.owner_id()}", config.PHONE_CALLS_PER_ACCOUNT),
         ("phone#all", config.PHONE_CALLS_PER_DAY),
         *([(f"to#{mac(number)}", config.PHONE_CALLS_PER_NUMBER)] if number else []),
     ]
@@ -165,5 +165,5 @@ def phone_calls_left(phone: str) -> int:
 def _numbers_used() -> set[str]:
     """Hashes of the numbers the current account rang in the last NUMBER_DAYS days."""
     since = (config.now().date() - timedelta(days=config.NUMBER_DAYS - 1)).isoformat()
-    rows = store.current().records(f"NUMBER#{store.account_id()}")
+    rows = store.current().records(f"NUMBER#{store.owner_id()}")
     return {hashed for hashed, row in rows if row["day"] >= since}

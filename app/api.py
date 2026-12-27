@@ -6,7 +6,7 @@ import math
 import re
 import wave
 from array import array
-from typing import Annotated
+from typing import Annotated, Literal, get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response, UploadFile, WebSocket
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -27,6 +27,16 @@ def _text(max_length: int, min_length: int = 0, pattern: str | None = None):
 
 ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 MAX_ANSWERED_BYTES = 1024
+Relation = Literal[
+    "mother", "father", "grandmother", "grandfather", "wife", "husband", "sister", "brother",
+    "daughter", "son", "other",
+]
+NAMED = {  # what people are called at home -> relation, for a setup that never said
+    "mother": "ma maa mum mummy mom mommy amma ammi aai mother মা माँ मां अम्मा",
+    "father": "baba papa dad daddy appa abba abbu father বাবা पापा बाबा",
+    "grandmother": "dadi nani thakuma dida didima grandma ajji paati दादी नानी ঠাকুমা দিদা",
+    "grandfather": "dada nana dadu thakurda grandpa thatha दादा नाना দাদু ঠাকুরদা",
+}
 CallId = Annotated[int, Path(ge=1, le=2**62)]
 Measure = Annotated[float, Field(ge=0, le=1e9, allow_inf_nan=False)]  # browsers send fractions
 
@@ -49,6 +59,8 @@ class Medicine(BaseModel):
 
 class Setup(BaseModel):
     """Who to call, in which language, about what."""
+
+    relation: Relation | None = None  # not sent: the saved one stays
 
     parent_name: _text(config.MAX_PARENT_NAME_LENGTH, min_length=1)
     lang: str
@@ -111,27 +123,51 @@ def read_prescription(file: UploadFile) -> dict:
     return {"medicines": [_fit(medicine) for medicine in medicines[:config.MAX_MEDICINES]]}
 
 
+def relation_of(family: dict) -> str:
+    """The saved relation, or the one the name suggests."""
+    if family["relation"] in get_args(Relation):
+        return family["relation"]
+    first = next(iter(family["parent_name"].casefold().split()), "")
+    for name in (first, first.removesuffix("ji")):  # "Dadiji"
+        for relation, names in NAMED.items():
+            if name in names.split():
+                return relation
+    return "other"
+
+
 @router.get("/setup")
 def get_setup() -> dict:
-    """The saved family and medicines."""
+    """The saved family and medicines of one person."""
     backend = store.current()
-    return {**backend.get_family(), "medicines": backend.get_medicines()}
+    family = backend.get_family()
+    return {
+        **family, "relation": relation_of(family), "medicines": backend.get_medicines(),
+        "person": store.person_id(),
+    }
 
 
 @router.put("/setup")
-def put_setup(setup: Setup) -> dict:
-    """Replace the family and medicines."""
+def put_setup(setup: Setup, person: str = "") -> dict:
+    """Replace the family and medicines. With person="new", of a person added for them."""
     if setup.phone and not setup.consent:
         raise HTTPException(422, "Please confirm they agreed to be called.")
     child = setup.child_phone
     if child is None:
-        child = store.current().get_family()["child_phone"]
+        child = "" if person == "new" else store.current().get_family()["child_phone"]
     if child:
         number = limits.mobile(child)
         if not number:
             raise HTTPException(422, "Your number must be an Indian mobile, like +91 98765 43210.")
         if number[-10:] == re.sub(r"[ +-]", "", setup.phone)[-10:]:
             raise HTTPException(422, "Your number must be different from theirs.")
+    if person != "new":
+        return _save(setup, child)
+    slot = accounts.add_person()  # only now: a refused setup adds nobody
+    with store.as_account(accounts.space_of(store.owner_id(), slot)):
+        return _save(setup, child)
+
+
+def _save(setup: Setup, child: str) -> dict:
     # The first save with a time only: doses due before it were never going to be called.
     timed = any(medicine.times for medicine in setup.medicines)
     store.current().save_setup(
@@ -144,9 +180,49 @@ def put_setup(setup: Setup) -> dict:
     return get_setup()
 
 
+@router.get("/people")
+def people() -> dict:
+    """Everyone this account cares for, with what needs attention."""
+    account, rows = store.owner_id(), []
+    for slot in accounts.slots(accounts.profile()):
+        with store.as_account(accounts.space_of(account, slot)):
+            rows.append(_overview())
+    return {"max": accounts.MAX_PEOPLE, "people": rows}
+
+
+def _overview() -> dict:
+    """One person's line of GET /api/people."""
+    family, week = calls.family(), calls.week()  # newest first
+    # the newest urgent call, unless one after it was answered (web/src/child/useUrgent.ts)
+    at = next((index for index, call in enumerate(week) if call["urgent"]), None)
+    urgent = None
+    if at is not None and all(call["status"] != "done" for call in week[:at]):
+        urgent = {"id": week[at]["id"], "created_at": week[at]["created_at"]}
+    today = config.now().date().isoformat()
+    finished = (
+        call["outcome"] for call in week
+        if call["date"] == today and call["status"] in ("done", "unanswered")
+    )
+    return {
+        "id": store.person_id(), "name": family["parent_name"], "relation": relation_of(family),
+        "set_up": family["setup_saved_at"] is not None, "live": bool(store.current().open_calls()),
+        "urgent": urgent, "today": next(finished, None),
+    }
+
+
+@router.delete("/people/{person_id}", status_code=204)
+def remove_person(person_id: str) -> None:
+    """Remove a person and everything saved for them."""
+    with store.as_account(accounts.space(person_id)):
+        calls.expire_unanswered()  # one that rang out is not being waited for
+        if store.current().open_calls():
+            raise calls.WrongState("Wait for the call to end.")
+    accounts.remove_person(person_id)
+
+
 @router.post("/calls")
 def call_now() -> dict:
-    """Ring the parent now about every medicine that has a time."""
+    """Ring them now about every medicine that has a time."""
     items = [calls.to_item(medicine) for medicine in get_setup()["medicines"] if medicine["times"]]
     if not items:
         raise HTTPException(400, "Add a medicine with a daily time and save before calling.")
@@ -250,7 +326,7 @@ def phone_config() -> dict:
     """What still stops calls going to a real telephone, by name. Needs a session."""
     missing = config.phone_missing()
     if not phone.E164.fullmatch(calls.family()["phone"].replace(" ", "").replace("-", "")):
-        missing.append("parent phone number with a country code (setup page)")
+        missing.append(f"{calls.family()['parent_name']}'s phone number with a country code (setup page)")
     return {"ready": not missing, "missing": missing}
 
 

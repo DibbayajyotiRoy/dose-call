@@ -10,13 +10,14 @@ import re
 import secrets
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future, wait
+from contextlib import contextmanager
 from contextvars import copy_context
 from datetime import datetime, timedelta
 
 from app import (
-    config, conversation, feelings, limits, logs, metrics, notes, phone, sarvam, sarvam_stream, store,
+    accounts, config, conversation, feelings, limits, logs, metrics, notes, phone, sarvam, sarvam_stream, store,
     usage,
 )
 from app.store import WrongState
@@ -28,6 +29,7 @@ CALL_COLUMNS = "id, date, dose_time, medicines, status, outcome, message, callba
 CUT_OFF = " was cut off. Please call them."
 CALL_AGAIN = " We will call again at "
 FAULTS = ("cut_off", "restarted", "inactive", "no_result", "phone_failed")  # ends that are our failure
+PHONE_BUSY = "That phone is on another call. Please try again in a few minutes."
 
 # Opening line and audio being made while the phone rings, by (account, call id): ids repeat.
 _prepared: dict[tuple[str, int], Future] = {}
@@ -62,32 +64,33 @@ def start(
         number = limits.mobile(parent["phone"])
         if not number:
             refused = "bad_number: Only Indian mobile numbers (+91) can be rung."
-        else:
+    with _sole_call_to(number):  # held until the call's row says the phone is taken
+        if number:
             try:
                 taken = limits.take_phone(number)
             except limits.Limited as error:
                 if manual:
                     raise
                 refused = f"limit: {error}"
-    by_phone = bool(taken)
-    if not by_phone:
-        taken = limits.take_browser()
-    transfer_to = ""
-    if by_phone:
-        transfer_to, keys = limits.take_transfer(parent["child_phone"])
-        taken += keys  # given back with the rest if no telephone rings
-    token = secrets.token_urlsafe(24) if by_phone else None
-    try:
-        call_id = store.current().create_call({
-            "date": date or now.date().isoformat(), "dose_time": dose_time,
-            "medicines": ", ".join(map(describe, items)), "items": items, "status": "ringing",
-            "transcript": [], "created_at": stamp, "updated_at": stamp,
-            "channel": "phone" if by_phone else "browser", "webhook_token": token,
-            "number_hash": limits.mac(number) if by_phone else None,
-        }, callback_of=callback_of)
-    except Exception:
-        limits.give_back(taken)
-        raise
+        by_phone = bool(taken)
+        if not by_phone:
+            taken = limits.take_browser()
+        transfer_to = ""
+        if by_phone:
+            transfer_to, keys = limits.take_transfer(parent["child_phone"])
+            taken += keys  # given back with the rest if no telephone rings
+        token = secrets.token_urlsafe(24) if by_phone else None
+        try:
+            call_id = store.current().create_call({
+                "date": date or now.date().isoformat(), "dose_time": dose_time,
+                "medicines": ", ".join(map(describe, items)), "items": items, "status": "ringing",
+                "transcript": [], "created_at": stamp, "updated_at": stamp,
+                "channel": "phone" if by_phone else "browser", "webhook_token": token,
+                "number_hash": limits.mac(number) if by_phone else None,
+            }, callback_of=callback_of)
+        except Exception:
+            limits.give_back(taken)
+            raise
     with logs.about(call_id):
         log.info("call %s ringing dose_time=%s callback_of=%s", call_id, dose_time, callback_of)
         how = "phone" if by_phone else "browser"
@@ -105,6 +108,35 @@ def start(
             usage.record("browser_call")
             _prepare(call_id)
     return call_id
+
+
+@contextmanager
+def _sole_call_to(number: str | None) -> Iterator[None]:
+    """WrongState if another person of this account is on a phone call to `number` (they may
+    share a telephone). While inside, nobody else of the account can start one to it."""
+    account = store.owner_id()
+    people = accounts.slots(accounts.profile()) if number else []
+    if len(people) < 2:
+        yield
+        return
+    backend, hashed, mine = store.current(), limits.mac(number), store.account_id()
+    # a counter of one as a lock; the minute in its name frees one that a crash left behind
+    key = f"dial#{account}#{hashed}#{config.now():%Y%m%d%H%M}"
+    if backend.take([(key, 1)]) is not None:
+        raise WrongState(PHONE_BUSY)
+    try:
+        for space in (accounts.space_of(account, slot) for slot in people):
+            if space == mine:
+                continue
+            with store.as_account(space):
+                if any(
+                    call["channel"] == "phone" and call["number_hash"] == hashed
+                    for call in backend.open_calls()
+                ):
+                    raise WrongState(PHONE_BUSY)
+        yield
+    finally:
+        backend.give_back([key])
 
 
 def ringing() -> dict | None:

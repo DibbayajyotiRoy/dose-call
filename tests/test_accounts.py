@@ -99,6 +99,8 @@ def test_no_route_shows_or_changes_anothers_data():
     # every guarded route, as bela; a new route fails here until it is added
     expected = {
         ("GET", "/api/setup"): (None, 200),
+        ("GET", "/api/people"): (None, 200),
+        ("DELETE", "/api/people/{person_id}"): (None, 409),  # bela's only one
         ("GET", "/api/parent/incoming"): (None, 200),
         ("GET", "/api/week"): (None, 200),
         ("GET", "/api/week/summary"): (None, 200),
@@ -130,7 +132,7 @@ def test_no_route_shows_or_changes_anothers_data():
             with anyone.websocket_connect(f"/api/calls/{call_id}/live?token={bela.token}") as socket:
                 socket.send_json({"type": "start"})
                 assert socket.receive_json()["code"] == "unavailable"
-        url = path.replace("{call_id}", str(call_id))
+        url = path.replace("{call_id}", str(call_id)).replace("{person_id}", "1")
         who = live if path.endswith("live-start") else bela.client
         response = who.request(method, url, **({"json": body} if body else {}))
         assert response.status_code == status, (method, path, response.text)
@@ -631,7 +633,7 @@ def test_the_usage_page_shows_use_and_nothing_private(sarvam_phone, monkeypatch,
     assert report["limits"] == {"phone_calls_per_day": 40}
     row = next(row for row in report["accounts"] if row["username"] == "asha")
     assert row == {
-        "username": "asha", "joined_at": "2026-03-10T08:00:00+05:30",
+        "username": "asha", "joined_at": "2026-03-10T08:00:00+05:30", "people": 1,
         "last_seen_at": "2026-03-10T08:00:00+05:30", "region": "Asia/Kolkata", "device": "Android",
         "from": "whatsapp", "logins": 0, "prescriptions": 1, "phone_calls": 1, "browser_calls": 0,
         "agent_uses": 0, "notes": 0, "parent_lang": "bn-IN", "phone_masked": "+91 ****** 0000",

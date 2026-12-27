@@ -1,4 +1,4 @@
-"""What the owner sees: who does what. Never names of parents, medicines, numbers or what was said."""
+"""What the owner sees: who does what. Never names of people, relations, medicines, numbers or what was said."""
 import logging
 import secrets
 from collections import Counter
@@ -18,7 +18,7 @@ COUNTS = {  # column of the owner's page -> the action it counts
 def record(action: str) -> None:
     """Keep one action of the current account. Never raises: counting must not break a request."""
     try:
-        backend, account = store.current(), store.account_id()
+        backend, account = store.current(), store.owner_id()
         row = backend.get_record("ACCOUNT", account)
         if not row:
             return
@@ -54,7 +54,7 @@ def report(days: int) -> dict:
             {
                 "username": row["username"], "joined_at": _iso(row["joined_at"]),
                 "last_seen_at": _iso(row["last_seen_at"]), "region": row["region"],
-                "device": row["device"], "from": row["from"],
+                "device": row["device"], "from": row["from"], "people": len(row.get("people") or ["1"]),
                 **{column: counted[account, action] for column, action in COUNTS.items()},
                 "parent_lang": row["parent_lang"], "phone_masked": row["phone_masked"],
                 "child_phone_masked": row.get("child_phone_masked", ""),

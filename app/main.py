@@ -57,7 +57,8 @@ OPEN_PATHS = {  # everything else under /api needs a session
 
 
 class SignIn:
-    """/api needs `Authorization: Bearer <token>`, or ?token= (a WebSocket). Sets the account.
+    """/api needs `Authorization: Bearer <token>`, or ?token= (a WebSocket). Sets the space: the
+    account's person named by ?person=, else its first. Nothing else reads that to choose rows.
 
     POST /mcp needs a personal agent key instead; neither works in the other's place.
     """
@@ -73,8 +74,15 @@ class SignIn:
         # a browser's preflight carries no headers
         api_path = path.startswith("/api/") and path not in OPEN_PATHS and scope.get("method") != "OPTIONS"
         if agent or api_path:
-            resolve = accounts.resolve_agent_key if agent else accounts.resolve
-            account = await asyncio.to_thread(resolve, _token(scope))
+            try:
+                if agent:  # its tools choose the person themselves
+                    account = await asyncio.to_thread(accounts.resolve_agent_key, _token(scope))
+                else:
+                    account = await asyncio.to_thread(accounts.resolve, _token(scope), _person(scope))
+            except accounts.Refused as error:
+                if scope["type"] == "websocket":
+                    return await send({"type": "websocket.close", "code": 4000 + error.status})
+                return await JSONResponse({"detail": str(error)}, error.status)(scope, receive, send)
             if account is None:
                 if scope["type"] == "websocket":
                     return await send({"type": "websocket.close", "code": 4401})
@@ -90,7 +98,18 @@ def _token(scope) -> str:
         return header.removeprefix("Bearer ")
     if scope["type"] != "websocket":  # a browser cannot give a WebSocket a header
         return ""
-    return parse_qs(scope.get("query_string", b"").decode("latin-1")).get("token", [""])[0]
+    return _query(scope).get("token", [""])[0]
+
+
+def _person(scope) -> str:
+    person = _query(scope).get("person", [""])[-1]  # the last one, as FastAPI reads it
+    # "new" is only for saving a setup, which then makes the person (app.api.put_setup)
+    saving = scope.get("method") == "PUT" and scope.get("path") == "/api/setup"
+    return "" if person == "new" and saving else person
+
+
+def _query(scope) -> dict[str, list[str]]:
+    return parse_qs(scope.get("query_string", b"").decode("latin-1"))
 
 
 app.add_middleware(SignIn)
