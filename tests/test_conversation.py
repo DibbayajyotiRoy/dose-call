@@ -9,7 +9,8 @@ ITEMS = [
     {"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure"},
     {"name": "Paracetamol", "dose": "650 mg", "purpose": "fever"},
 ]
-BN = conversation.PHRASES["bn-IN"]
+_BN, _CHILD = conversation.PHRASES["bn-IN"], conversation.TALK["bn-IN"].child  # no name given
+BN = _BN._replace(closing=_BN.closing.format(child=_CHILD), noted=_BN.noted.format(child=_CHILD))
 BOTH_TAKEN = {"1": "taken", "2": "taken"}
 
 
@@ -421,7 +422,7 @@ def test_only_answers_end_like_the_re_ask(lang):
     reask = conversation.TALK[lang].reask
     for line in conversation.PHRASES[lang]:
         for text in line if isinstance(line, tuple) else (line,):
-            assert not text.format(name="x", medicines="x", when="x").endswith(reask)
+            assert not text.format(name="x", medicines="x", when="x", child="x").endswith(reask)
 
 
 def test_answered_and_taken_records_the_outcome_and_ends(model):

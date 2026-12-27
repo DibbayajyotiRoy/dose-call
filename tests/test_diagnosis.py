@@ -56,7 +56,7 @@ def _hook(call_id: int, status: str, reason: str | None = None, token: str | Non
 
 @pytest.mark.parametrize("status, verdict", [
     ("no_answer", "The phone rang but nobody answered."),
-    ("busy", "The parent's line was busy."),
+    ("busy", "Their line was busy."),
     ("failed", "Sarvam could not connect the call: carrier [number]."),
 ])
 def test_a_phone_call_that_did_not_connect(telephone, ring, status, verdict):
@@ -122,11 +122,11 @@ def test_a_bad_number(telephone, ring, backend):  # noqa: F811
     backend.save_setup(
         {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "98300"}, [], None
     )
-    assert _verdict(ring()).startswith("The parent's phone number cannot be rung:")
+    assert _verdict(ring()).startswith("Their phone number cannot be rung:")
 
 
 @pytest.mark.parametrize("close, verdict", [
-    ("decline", "The parent declined the call."),
+    ("decline", "They declined the call."),
     ("ring out", "The browser rang but nobody picked up."),
 ])
 def test_a_browser_call_nobody_took(ring, clock, close, verdict):
