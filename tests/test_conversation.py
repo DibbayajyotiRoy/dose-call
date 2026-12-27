@@ -237,7 +237,8 @@ def test_unusable_unclear_or_failed_reply_asks_again(model, raw):
 def test_forced_end_when_turns_are_used_up(model, raw):
     model(raw)
     result = call(*["again"] * (config.MAX_AGENT_TURNS - 1))
-    assert (result["say"], result["done"], result["outcome"]) == (BN.closing, True, "problem")
+    assert result["say"].endswith(BN.closing)  # after the answer, if they asked something
+    assert (result["done"], result["outcome"]) == (True, "problem")
     assert result["message"].startswith("Could not confirm that Ma took")
 
 
@@ -489,14 +490,15 @@ def test_medical_questions_get_the_fixed_problem_line_and_nothing_else(model, qu
 
 
 def test_only_so_many_questions_are_answered(model):
-    answered = f"{TALK.chat} {TALK.reask}"
-    child_calls = f"{TALK.child_calls.format(child=TALK.child)} {TALK.reask}"
+    # after the call-back offer, which does not use up the times the medicine may be asked about
+    answered = f"{TALK.chat} {BN.offer}"
+    child_calls = f"{TALK.child_calls.format(child=TALK.child)} {BN.offer}"
     model(asked("who"))
     turns = ["opening", *[answered] * (config.MAX_QUESTIONS - 1)]
     assert call(*turns)["say"] != child_calls
     assert call(*turns, answered)["say"] == child_calls
-    over = call(*turns, answered, child_calls)
-    assert (over["say"], over["done"], over["outcome"]) == (BN.closing, True, "problem")
+    over = call(*turns, answered, child_calls, *[child_calls] * config.MAX_AGENT_TURNS)
+    assert (over["done"], over["outcome"]) == (True, "problem")
     assert over["message"].endswith("Ma had more questions. Please call.")
 
 
@@ -577,3 +579,87 @@ def test_a_message_written_about_the_parent_is_not_named_twice(model):
     model({"heard": "taken", "items": BOTH_TAKEN, "tell": "Ma asked to be called tonight."})
     message = call("opening", f"{ACK} {TALK.reask}", child_name="রিয়া")["message"]
     assert message.endswith("Ma also asked to be called tonight.")
+
+
+# --- the question is not repeated for ever, and urgent words end the call ----------------------
+
+def _play(model, heard: list[str], value=None) -> list[dict]:
+    """A whole call: every reply, until the agent hangs up or the parent runs out of lines."""
+    model(value or {"heard": "unclear"})
+    transcript, results = [{"role": "agent", "text": "opening"}], []
+    for words in heard:
+        transcript.append({"role": "parent", "text": words})
+        results.append(conversation.reply("bn-IN", ITEMS, transcript, parent_name="Ma"))
+        transcript.append({"role": "agent", "text": results[-1]["say"]})
+        if results[-1]["done"]:
+            break
+    return results
+
+
+@pytest.mark.parametrize(
+    ("heard", "value"),
+    [
+        ([""] * 8, None),
+        (["হ্যালো?"] * 8, None),
+        (["কে?"] * 8, asked("who")),
+        (["", "হ্যাঁ", "হ্যালো?", "হ্যাঁ", ""], None),
+    ],
+)
+def test_the_medicine_question_is_asked_at_most_three_times(model, heard, value):
+    results = _play(model, heard, value)
+    asks = 1 + sum(not result["done"] for result in results)  # the opening asks too
+    assert asks == config.MAX_MEDICINE_ASKS and results[-1]["done"]
+    assert results[-1]["outcome"] == "problem"
+
+
+def test_a_call_back_is_still_offered_after_the_third_time(model):
+    model({"heard": "not_yet", "items": {"1": "not_taken", "2": "not_taken"}})
+    result = call("opening", BN.ask_again, BN.ask_again, said="পরে খাব")
+    assert (result["say"], result["done"]) == (BN.offer, False)
+
+
+def test_something_urgent_ends_the_call_with_the_112_line(model):
+    model({"heard": "problem", "urgent": True, "message": "Ma has chest pain."})
+    result = call(said="বুকে খুব ব্যথা হচ্ছে")
+    assert (result["say"], result["done"], result["outcome"], result["urgent"]) == (
+        TALK.urgent.format(child=TALK.child), True, "problem", True,
+    )
+    assert result["message"] == f"{conversation.urgent_message('Ma')} Ma has chest pain."
+
+
+def test_urgent_is_not_dropped_with_an_unusable_reading(model):
+    model({"heard": "nonsense", "urgent": True})
+    assert call()["urgent"] is True
+
+
+def test_nothing_more_is_asked_after_something_urgent(model):
+    model({"heard": "unclear"})
+    line = TALK.urgent.format(child=TALK.child)
+    result = call("opening", line, said="হ্যালো")  # the goodbye was talked over
+    assert (result["say"], result["done"], result["urgent"]) == (line, True, True)
+
+
+@pytest.mark.parametrize("lang", config.LANGUAGES)
+def test_every_language_has_the_urgent_line(lang):
+    line = conversation.TALK[lang].urgent
+    assert "112" in line and "{child}" in line
+
+
+@pytest.mark.parametrize("said", ["বললাম তো, ফোন রাখো।", "फ़ोन रखो!", "Just hang up."])
+@pytest.mark.parametrize("heard", ["not_yet", "unclear"])
+def test_told_to_hang_up_ends_the_call_with_no_call_back(model, said, heard):
+    model({"heard": heard})
+    result = call(said=said)
+    assert (result["say"], result["done"], result["outcome"]) == (BN.noted, True, "problem")
+    assert result["callback_minutes"] is None and "did not want to talk" in result["message"]
+
+
+@pytest.mark.parametrize("said", ["Please don't hang up.", "फ़ोन मत रखो", "ফোন রাখবেন না"])
+def test_asking_us_to_stay_is_not_hanging_up(model, said):
+    model({"heard": "unclear"})
+    assert call(said=said)["done"] is False
+
+
+def test_taken_is_still_recorded_when_they_then_hang_up(model):
+    model({"heard": "taken", "items": BOTH_TAKEN})
+    assert call(said="হ্যাঁ খেয়েছি, ফোন রাখো")["outcome"] == "taken"

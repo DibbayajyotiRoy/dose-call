@@ -24,7 +24,7 @@ FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "
           "child_phone": ""}
 NULLABLE_CALL = dict.fromkeys(
     ("outcome", "message", "callback_at", "attempt_id", "webhook_token", "number_hash", "interaction_id",
-     "answered_at")
+     "answered_at", "mood", "intent", "urgent")
 )
 RECENT_PAGE = 25  # the scheduler reads only the newest calls, this many at a time
 CONFLICT_ATTEMPTS = 5  # a write that collided with another Lambda's transaction is tried again

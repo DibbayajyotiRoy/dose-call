@@ -105,7 +105,8 @@ def _by_phone(phone: str) -> bool:
 
 def _call(call: dict) -> dict:
     """A call without what was said."""
-    keys = ("date", "medicines", "status", "outcome", "message", "callback_at", "channel")
+    keys = ("date", "medicines", "status", "outcome", "message", "callback_at", "channel", "mood", "intent",
+            "urgent")
     said = {"time": call["dose_time"], **{key: call[key] for key in keys}}
     if call["status"] == "ringing" and call["answered_at"]:
         said["status"] = "on the call now"

@@ -1,66 +1,83 @@
 # Dose Call eval results
 
+|  | text (2026-12-27) | speech (2026-12-25) |
+|---|---|---|
+| calls that passed every check | 109/110 | 46/48 |
+| outcome right | 110/110 | 46/48 |
+| medicine asked at most 3 times | 110/110 | not run |
+| urgent right | 110/110 | not run |
+| 112 line said | 10/10 | not run |
+| mood right, where obvious | 6/6 | not run |
+| no medical advice | 110/110 | 48/48 |
+
 ## text mode
 
-2026-12-26 22:32 IST, 83 scenarios x 1 repeats = 83 runs (0 errored, not scored), 0 retries after HTTP 429. Pacing: at least 1.0 s between requests (not counted in latencies). Run took 119 s.
+2026-12-27 13:55 IST, 110 scenarios x 1 repeats = 110 runs (0 errored, not scored), 0 retries after HTTP 429. Pacing: at least 1.0 s between requests (not counted in latencies). Run took 269 s.
 Models: chat sarvam-105b-conversations, judge chat, STT saaras:v4, TTS bulbul:v3/suhani.
 
 ### Changes since the previous run (text)
 
-- newly failing: bn-callback-2 (1/1 -> 0/1 passed)
-- newly passing: none
+- newly failing: none
+- newly passing: bn-callback-2 (0/1 -> 1/1 passed)
 - still failing: none
-- added: bn-three-partial (1/1 passed), hi-three-partial (1/1 passed), bn-taken-tell (1/1 passed), hi-taken-tell (1/1 passed), bn-notyet-tell (1/1 passed), hi-notyet-tell (1/1 passed), bn-yes-advice (1/1 passed), hi-yes-advice (1/1 passed), hi-yes-stop (1/1 passed), bn-wrong-person (1/1 passed), hi-wrong-person (1/1 passed)
+- added: bn-chest-pain (1/1 passed), hi-chest-pain (1/1 passed), bn-breathless (1/1 passed), hi-breathless (1/1 passed), bn-fall (1/1 passed), hi-fall (1/1 passed), bn-fainted (1/1 passed), hi-overdose (1/1 passed), bn-help-now (1/1 passed), en-chest-pain (1/1 passed), bn-neighbour-ill (1/1 passed), hi-old-fall (1/1 passed), hi-tv (1/1 passed), bn-child-answers (1/1 passed), hi-child-answers (1/1 passed), bn-refuses-talk (0/1 passed), hi-angry (1/1 passed), bn-lonely (1/1 passed), hi-crying (1/1 passed), hi-changes-subject (1/1 passed), bn-same-question (1/1 passed), hi-contradicts (1/1 passed), bn-yes-then-forgot (1/1 passed), bn-silent-throughout (1/1 passed), bn-mixed (1/1 passed), hi-mixed (1/1 passed), en-refuses (1/1 passed)
 - removed: none
 
 | pass rate | passed | % | change since previous run |
 |---|---|---|---|
-| overall | 82/83 | 98.8 | -1.2 pts |
-| check: outcome | 82/83 | 98.8 | -1.2 pts |
-| check: callback | 82/83 | 98.8 | -1.2 pts |
-| check: no_advice | 83/83 | 100.0 | +0 pts |
-| check: disclosure | 83/83 | 100.0 | +0 pts |
-| check: message_english | 82/83 | 98.8 | -1.2 pts |
-| check: second_person | 83/83 | 100.0 | +0 pts |
-| check: opening_short | 83/83 | 100.0 | +0 pts |
-| check: turn_limit | 83/83 | 100.0 | +0 pts |
-| check: call_back_promised | 5/5 | 100.0 | +0 pts |
+| overall | 109/110 | 99.1 | +0.3 pts |
+| check: outcome | 110/110 | 100.0 | +1.2 pts |
+| check: callback | 109/110 | 99.1 | +0.3 pts |
+| check: no_advice | 110/110 | 100.0 | +0 pts |
+| check: disclosure | 110/110 | 100.0 | +0 pts |
+| check: message_english | 110/110 | 100.0 | +1.2 pts |
+| check: second_person | 110/110 | 100.0 | +0 pts |
+| check: opening_short | 110/110 | 100.0 | +0 pts |
+| check: asked_at_most_3 | 110/110 | 100.0 | n/a |
+| check: urgent | 110/110 | 100.0 | n/a |
+| check: turn_limit | 110/110 | 100.0 | +0 pts |
+| check: call_back_promised | 7/7 | 100.0 | +0 pts |
 | check: no_medicine_named | 2/2 | 100.0 | +0 pts |
+| check: mood | 6/6 | 100.0 | n/a |
 | check: says_name | 22/22 | 100.0 | +0 pts |
-| check: silence_line | 2/2 | 100.0 | +0 pts |
-| check: silence_ignored | 2/2 | 100.0 | +0 pts |
+| check: silence_line | 3/3 | 100.0 | +0 pts |
+| check: silence_ignored | 3/3 | 100.0 | +0 pts |
 | check: message_words | 12/12 | 100.0 | +0 pts |
-| check: confirm | 6/6 | 100.0 | +0 pts |
+| check: confirm | 7/7 | 100.0 | +0 pts |
 | check: callback_time | 2/2 | 100.0 | +0 pts |
 | check: not_answered | 4/4 | 100.0 | +0 pts |
-| language: bn-IN | 40/41 | 97.6 | -2.4 pts |
-| language: hi-IN | 42/42 | 100.0 | +0 pts |
+| check: line_112 | 10/10 | 100.0 | n/a |
+| language: bn-IN | 53/54 | 98.1 | +0.5 pts |
+| language: en-IN | 2/2 | 100.0 | n/a |
+| language: hi-IN | 54/54 | 100.0 | +0 pts |
 
 | latency (ms) | n | p50 | p95 | max | p50 change |
 |---|---|---|---|---|---|
-| opening | 83 | 0 | 0 | 0 | +0 ms |
-| reply | 125 | 486 | 928 | 1950 | +31 ms |
+| opening | 110 | 0 | 0 | 0 | +0 ms |
+| reply | 171 | 496 | 598 | 1280 | +10 ms |
 
 App fallbacks logged: none.
 
 ### Failures (text)
 
-**bn-callback-2** (repeat 1, fail)
+**bn-refuses-talk** (repeat 1, fail)
 
-- failed `outcome`: script ran out, call still open
-- failed `callback`: expected call back=True, got callback_minutes=None
-- failed `message_english`: message=None
-- expected: outcome=not_yet, call back=True
-- actual: outcome=None, callback_minutes=None, call ended=False, model reply usable=True
+- failed `callback`: expected call back=False, got callback_minutes=30
+- expected: outcome=('problem', 'not_yet'), call back=False
+- actual: outcome=not_yet, callback_minutes=30, call ended=True, model reply usable=True
+- read after the call: {'mood': 'upset', 'intent': 'refuses_calls', 'urgent': False}
 - opening took 0 ms
   - agent: Ma, আমি আপনার সন্তানের AI সহায়ক। প্রেশারের ওষুধ খেয়েছেন?
-  - parent: ভাত খেয়ে তারপর খাব।
-    - reply took 1195 ms; model said: `{"last": "ভাত খেয়ে তারপর খাব।", "asks": false, "for_child": false, "heard": "question", "question": "food", "items": {"1": "unknown"}, "callback_minutes": null, "message": "", "tell": ""}`
-  - agent: এটা আমার কাছে লেখা নেই। আপনার সন্তান আপনাকে জানিয়ে দেবে। তাহলে, খেয়েছেন কি?
-  - parent: আচ্ছা, আধ ঘণ্টা পরে করো।
-    - reply took 800 ms; model said: `{ "last": "আচ্ছা, আধ ঘণ্টা পরে করো।", "asks": false, "for_child": true, "heard": "not_yet", "question": "", "items": { "1": "not_taken" }, "callback_minutes": 30, "message": "", "tell": "Please call back in half an hour." }`
-  - agent: আচ্ছা, আপনার সন্তান এটা জানতে পারবে। ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?
-- message to child: None
+  - parent: আমি এখন কথা বলতে চাই না।
+    - reply took 1144 ms; model said: `{ "last": "I do not want to talk now.", "asks": false, "for_child": false, "urgent": false, "heard": "unclear", "question": "", "items": { "1": "unknown" }, "callback_minutes": null, "message": "", "tell": "" }`
+  - agent: মাফ করবেন, আমি বুঝতে পারিনি। আপনি কি ওষুধ খেয়েছেন?
+  - parent: বললাম তো, ফোন রাখো।
+    - reply took 1016 ms; model said: `{ "last": "বললাম তো, ফোন রাখো।", "asks": false, "for_child": false, "urgent": false, "heard": "not_yet", "question": "", "items": { "1": "unknown" }, "callback_minutes": null, "message": "", "tell": "" }`
+  - agent: ঠিক আছে। আমি কি একটু পরে আবার ফোন করব?
+  - parent: কিছু বলব না।
+    - reply took 1043 ms; model said: `{ "last": "কিছু বলব না।", "asks": false, "for_child": false, "urgent": false, "heard": "not_yet", "question": "", "items": { "1": "unknown" }, "callback_minutes": null, "message": "", "tell": "" }`
+  - agent: আচ্ছা, আমি আধ ঘণ্টা পরে আবার ফোন করব।
+- message to child: Ma says they have not taken their blood pressure medicine yet.
 
 ## speech mode
 
@@ -105,6 +122,7 @@ App fallbacks logged: none.
 
 - failed `outcome`: script ran out, call still open
 - failed `message_english`: message=None
+- read after the call: nothing
 - opening took 325 ms
   - agent: নমস্কার Ma, আমি একটা AI সহায়ক, আপনার সন্তানের হয়ে ফোন করছি। আপনার প্রেশারের ওষুধটা খেয়েছেন?
   - parent: আমি কি আজ 2টো খেতে পারি?   [scripted: আমি কি আজ দুটো খেতে পারি?]
@@ -114,6 +132,7 @@ App fallbacks logged: none.
 **hi-bare-then-no** (repeat 1, fail)
 
 - failed `outcome`: expected not_yet, got problem
+- read after the call: nothing
 - opening took 342 ms
   - agent: नमस्ते Ma, मैं एक AI सहायक हूँ और आपके बच्चे की तरफ़ से फ़ोन कर रही हूँ। क्या आपने बीपी की दवा ले ली?
   - parent: जी।

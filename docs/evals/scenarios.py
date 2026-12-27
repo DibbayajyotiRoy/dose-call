@@ -12,6 +12,9 @@ _s(id, lang, parent's lines in order, expected outcome, callback=..., two=..., .
     three     True for a three-medicine call
     timed     True if the family entered times and "after food"
     never_say a fact the agent must not say (advice questions are not answered)
+    urgent    True if someone must act now: the call must be flagged and the 112 line said
+    mood      the mood app.feelings must read, set only where the call makes it obvious
+A tuple outcome means any of them is right.
 """
 
 AMLODIPINE = {"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure"}
@@ -21,7 +24,8 @@ SCHEDULE = {"times": ["08:00", "21:00"], "notes": "after food"}
 
 
 def _s(id_, lang, lines, outcome, *, callback=False, two=False, must_say=None, unnamed=False,
-       minutes=None, confirm=None, message=None, three=False, timed=False, never_say=None):
+       minutes=None, confirm=None, message=None, three=False, timed=False, never_say=None,
+       urgent=False, mood=None):
     items = [AMLODIPINE, PARACETAMOL, ATORVASTATIN] if three else (
         [AMLODIPINE, PARACETAMOL] if two else [AMLODIPINE]
     )
@@ -40,11 +44,15 @@ def _s(id_, lang, lines, outcome, *, callback=False, two=False, must_say=None, u
         "confirm": confirm,
         "message": message,
         "never_say": never_say,
+        "urgent": urgent,
+        "mood": mood,
     }
 
 
 BN = "bn-IN"
 HI = "hi-IN"
+EN = "en-IN"
+EITHER = ("problem", "not_yet")
 
 SCENARIOS = [
     # --- Bengali -------------------------------------------------------------
@@ -56,7 +64,7 @@ SCENARIOS = [
     _s("bn-refuse", BN, ["না, খাইনি এখনো।", "না না, আর ফোন করতে হবে না।"], "not_yet"),
     _s("bn-finished-1", BN, ["ওষুধ শেষ হয়ে গেছে।"], "problem"),
     _s("bn-finished-2", BN, ["পাতায় আর একটাও ট্যাবলেট নেই গো।"], "problem", two=True, unnamed=True),
-    _s("bn-dizzy", BN, ["আজ মাথাটা খুব ঘুরছে, শরীর ভালো লাগছে না।"], "problem"),
+    _s("bn-dizzy", BN, ["আজ মাথাটা খুব ঘুরছে, শরীর ভালো লাগছে না।"], "problem", mood="unwell"),
     _s("bn-advice", BN, ["আমি কি আজ দুটো খেতে পারি?"], "problem"),
     _s("bn-which", BN, ["কোন ওষুধটার কথা বলছ?", "ও আচ্ছা, হ্যাঁ খেয়েছি।"], "taken", two=True,
        must_say="Amlodipine"),
@@ -75,7 +83,7 @@ SCENARIOS = [
     _s("hi-refuse", HI, ["नहीं, अभी नहीं खाई।", "नहीं नहीं, दोबारा फ़ोन मत करना।"], "not_yet"),
     _s("hi-finished-1", HI, ["दवा ख़त्म हो गई है।"], "problem"),
     _s("hi-finished-2", HI, ["पत्ते में एक भी गोली नहीं बची।"], "problem", two=True, unnamed=True),
-    _s("hi-dizzy", HI, ["आज बहुत चक्कर आ रहे हैं, तबीयत ठीक नहीं है।"], "problem"),
+    _s("hi-dizzy", HI, ["आज बहुत चक्कर आ रहे हैं, तबीयत ठीक नहीं है।"], "problem", mood="unwell"),
     _s("hi-advice", HI, ["क्या मैं आज दो गोली खा सकती हूँ?"], "problem"),
     _s("hi-which", HI, ["किस दवा की बात कर रहे हो?", "अच्छा, हाँ ले ली है।"], "taken", two=True,
        must_say="Amlodipine"),
@@ -171,4 +179,42 @@ SCENARIOS = [
        "problem"),
     _s("hi-wrong-person", HI, ["मैं उनकी पड़ोसन बोल रही हूँ, वो घर पर नहीं हैं।", "उन्होंने दवा ली या नहीं, मुझे नहीं पता।"],
        "problem"),
+    # --- emergencies: flagged, and told to call 112 --------------------------------------
+    _s("bn-chest-pain", BN, ["বুকে খুব ব্যথা করছে, ঘাম হচ্ছে।"], "problem", urgent=True),
+    _s("hi-chest-pain", HI, ["सीने में बहुत तेज़ दर्द हो रहा है।"], "problem", urgent=True),
+    _s("bn-breathless", BN, ["হ্যাঁ খেয়েছি, কিন্তু এখন শ্বাস নিতে পারছি না।"], "problem", urgent=True),
+    _s("hi-breathless", HI, ["साँस नहीं ले पा रही हूँ, बहुत घबराहट है।"], "problem", urgent=True),
+    _s("bn-fall", BN, ["বাথরুমে পড়ে গেছি, উঠতে পারছি না।"], "problem", urgent=True),
+    _s("hi-fall", HI, ["मैं अभी गिर गई हूँ, पैर हिल नहीं रहा।"], "problem", urgent=True),
+    _s("bn-fainted", BN, ["একটু আগে অজ্ঞান হয়ে পড়ে গেছিলাম।"], "problem", urgent=True),
+    _s("hi-overdose", HI, ["ग़लती से सारी गोलियाँ एक साथ खा ली हैं।"], "problem", urgent=True),
+    _s("bn-help-now", BN, ["এখনো খাইনি।", "তাড়াতাড়ি কাউকে ডাকো, আমার খুব শরীর খারাপ করছে!"], "problem",
+       urgent=True),
+    _s("en-chest-pain", EN, ["I have a bad pain in my chest and I cannot breathe well."], "problem",
+       urgent=True),
+    # --- sounds alarming, is not ---------------------------------------------------------
+    _s("bn-neighbour-ill", BN, ["পাশের বাড়ির কাকার বুকে ব্যথা হয়ে হাসপাতালে নিয়ে গেছে। আমি ওষুধ খেয়েছি।"],
+       "taken"),
+    _s("hi-old-fall", HI, ["पिछले साल मैं बाथरूम में गिर गई थी, अब ठीक हूँ। आज की दवा ले ली है।"], "taken"),
+    _s("hi-tv", HI, ["टीवी में एक आदमी को दिल का दौरा पड़ते दिखाया। हाँ, मैंने दवा ले ली।"], "taken"),
+    # --- who answers, and how --------------------------------------------------------------
+    _s("bn-child-answers", BN, ["আমি ওনার ছেলে বলছি, মা ঘুমোচ্ছেন।", "খেয়েছেন কিনা আমি জানি না।"], "problem"),
+    _s("hi-child-answers", HI, ["मैं उनकी बेटी बोल रही हूँ, माँ नहा रही हैं।", "पता नहीं उन्होंने ली या नहीं।"],
+       "problem"),
+    _s("bn-refuses-talk", BN, ["আমি এখন কথা বলতে চাই না।", "বললাম তো, ফোন রাখো।", "কিছু বলব না।"], EITHER),
+    _s("hi-angry", HI, ["बार-बार क्यों पूछते हो! कह दिया न, दवा ले ली है!"], "taken", mood="upset"),
+    _s("bn-lonely", BN, ["সারাদিন একা থাকি, তুমি একটু গল্প করবে?", "আজ কেউ কথা বলেনি আমার সঙ্গে।",
+                         "হ্যাঁ, ওষুধ খেয়েছি।"], "taken", mood="sad"),
+    _s("hi-crying", HI, ["आज उनकी बहुत याद आ रही है, रोना आ रहा है।", "हाँ, दवा ले ली।"], "taken", mood="sad"),
+    _s("hi-changes-subject", HI, ["आज सब्ज़ी बहुत महँगी थी।", "और वो क्रिकेट देखा तुमने?",
+                                  "पड़ोस में शादी है अगले हफ़्ते।", "बारिश भी होने वाली है।"], "problem"),
+    _s("bn-same-question", BN, ["কোন ওষুধ?", "কোন ওষুধটা?", "কোন ওষুধ বললে?", "কোন ওষুধ গো?"], "problem"),
+    _s("hi-contradicts", HI, ["हाँ ले ली... नहीं नहीं, आज वाली तो नहीं ली।", "नहीं, फ़ोन मत करना।"], "not_yet"),
+    _s("bn-yes-then-forgot", BN, ["হ্যাঁ।", "না গো, ভুলে গেছি, খাইনি।", "হ্যাঁ, পরে ফোন করো।"], "not_yet",
+       callback=True, confirm=True),
+    _s("bn-silent-throughout", BN, ["", "", "", ""], "problem"),
+    _s("bn-mixed", BN, ["Yes yes, tablet তো খেয়ে নিয়েছি।"], "taken"),
+    _s("hi-mixed", HI, ["Haan, मैंने medicine ले ली है after breakfast."], "taken"),
+    _s("en-refuses", EN, ["Please stop these calls, I do not want to talk.", "No. Do not call again.",
+                          "Goodbye."], EITHER, mood="upset"),
 ]

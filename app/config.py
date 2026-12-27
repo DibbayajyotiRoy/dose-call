@@ -85,6 +85,7 @@ MAX_CALLBACK_MINUTES = 240
 CALLBACK_MAX_AGE_MINUTES = 120  # an older promised call back is no longer worth ringing
 MAX_AGENT_TURNS = 8             # the call is forced to end after this many agent turns
 MAX_QUESTIONS = 4               # answered per call; then the child is asked to ring
+MAX_MEDICINE_ASKS = 3           # times a call may ask whether the medicine was taken
 SCHEDULER_TICK_SECONDS = 20
 
 # The live call (app/live.py)
@@ -158,6 +159,11 @@ MAX_NOTE_SPOKEN_CHARS = 500     # its translation; with the call's last line, we
 MAX_NOTE_AUDIO_BYTES = 1_000_000  # 30 s of 16 kHz mono WAV
 NOTE_SILENCE_PEAK = 300         # no 16-bit sample louder than this: silence, which speech-to-text invents words for
 NOTE_REFUSAL_THRESHOLD = 0.5    # sarvam-prism's "yes" at or above this refuses the note
+
+# app/feelings.py, chosen on the dev half of docs/evals/feelings.py
+FEELING_MIN_CONFIDENCE = 0.6    # a mood or intent less likely than this is stored as unknown
+URGENT_YES = 0.3                # sarvam-prism's "yes" at or above this is urgent
+URGENT_NO = 0.1                 # at or below this is not urgent; in between is unknown (set by hand)
 
 METRICS_EVENTS = 500            # /api/metrics summarises this many recent events
 METRICS_CALLS = 20

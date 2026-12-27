@@ -16,15 +16,17 @@ from contextvars import copy_context
 from datetime import datetime, timedelta
 
 from app import (
-    config, conversation, limits, logs, metrics, notes, phone, sarvam, sarvam_stream, store, usage,
+    config, conversation, feelings, limits, logs, metrics, notes, phone, sarvam, sarvam_stream, store,
+    usage,
 )
 from app.store import WrongState
 
 log = logging.getLogger(__name__)
 
-CALL_COLUMNS = "id, date, dose_time, medicines, status, outcome, message, callback_at, created_at, channel, answered_at"
+CALL_COLUMNS = "id, date, dose_time, medicines, status, outcome, message, callback_at, created_at, channel, answered_at, mood, intent, urgent"
 
 CUT_OFF = " was cut off. Please call them."
+CALL_AGAIN = " We will call again at "
 FAULTS = ("cut_off", "restarted", "inactive", "no_result", "phone_failed")  # ends that are our failure
 
 # Opening line and audio being made while the phone rings, by (account, call id): ids repeat.
@@ -222,7 +224,7 @@ def think(call_id: int, heard: str) -> dict:
     )
     # only to someone who has said something: a call that was silent throughout told nobody
     spoke = any(line["text"] for line in transcript if line["role"] == "parent")
-    if result["done"] and result["outcome"] in phone.OUTCOMES and spoke:
+    if result["done"] and result["outcome"] in phone.OUTCOMES and spoke and not result.get("urgent"):
         result = _with_note(result, family)
     return {**result, "llm_ms": round((time.perf_counter() - started) * 1000)}
 
@@ -370,7 +372,8 @@ def detail(call_id: int) -> dict:
 
 def _summary(call: dict) -> dict:
     summary = {key: call[key] for key in CALL_COLUMNS.split(", ")}
-    return {**summary, "has_recording": _recorded(call) is not None}
+    urgent = None if summary["urgent"] is None else bool(summary["urgent"])  # SQLite keeps 0 or 1
+    return {**summary, "urgent": urgent, "has_recording": _recorded(call) is not None}
 
 
 def recording_of(call_id: int) -> str | None:
@@ -416,6 +419,35 @@ def _close(call_id: int, now: datetime, message: str, why: str, **guard: object)
 
 def _ended(call_id: int, why: str) -> None:
     metrics.milestone(call_id, "ended", why, ok=why.partition(":")[0] not in FAULTS)
+    # once per call: every way here is behind a guarded update that only one caller wins
+    if any(line["text"] for line in _get(call_id)["transcript"] if line["role"] == "parent"):
+        # ponytail: a restart before this finishes leaves the call unclassified; queue it if that matters
+        _in_background(_classify, call_id)
+
+
+def _classify(call_id: int) -> None:
+    """Note how the parent sounded, and raise the alarm if someone must act now.
+
+    Runs after the result is saved, so a slow or failed Prism changes nothing. It can only make a
+    result more serious.
+    """
+    call = _get(call_id)
+    reading = feelings.read(call["transcript"]) or {}
+    changes = {name: value for name, value in reading.items() if value is not None}
+    if call["urgent"] or reading.get("urgent"):  # the live call's own alarm is never taken back
+        changes |= _escalation(call, family()["parent_name"])
+    if changes:
+        store.current().update_call(call_id, changes, status=call["status"])
+
+
+def _escalation(call: dict, parent_name: str) -> dict:
+    message = call["message"] or ""
+    if CALL_AGAIN in message:  # no longer true: the call back is cancelled
+        before, _, after = message.partition(CALL_AGAIN)
+        message = before + after.partition(".")[2]
+    if not message.startswith(conversation.URGENT_PREFIX):
+        message = f"{conversation.urgent_message(parent_name)} {message}".strip()
+    return {"urgent": True, "outcome": "problem", "callback_at": None, "message": message}
 
 
 def _unanswered(now: datetime, message: str) -> dict:
@@ -610,8 +642,9 @@ def _turn_changes(call: dict, said: list[dict], result: dict) -> dict:
     message = result.get("message") if done else None
     callback = _callback_at(result) if done else None
     if callback:
-        message = f"{message} We will call again at {callback.strftime('%I:%M %p').lstrip('0')}."
-    return {
+        message = f"{message}{CALL_AGAIN}{callback.strftime('%I:%M %p').lstrip('0')}."
+    alarm = {"urgent": True} if result.get("urgent") else {}  # kept even if the goodbye is cut off
+    return alarm | {
         "transcript": call["transcript"] + said,
         "status": "done" if done else "active",
         "outcome": result.get("outcome") if done else None,

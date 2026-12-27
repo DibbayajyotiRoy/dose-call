@@ -14,7 +14,7 @@ MEDICINE = {"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure", "
 SETUP = {"parent_name": "Ma", "child_name": "Riya", "lang": "hi-IN", "phone": "+91 98300-00000", "medicines": [MEDICINE], "consent": True}
 CALL_KEYS = {
     "id", "date", "dose_time", "medicines", "status", "outcome", "message", "callback_at", "created_at", "channel",
-    "has_recording", "answered_at",
+    "has_recording", "answered_at", "mood", "intent", "urgent",
 }
 EVENT_KEYS = {"id", "call_id", "turn", "step", "ms", "ok", "detail", "created_at"}
 TIMING = {
