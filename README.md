@@ -4,7 +4,7 @@
 
 **[Try it](https://preview-5tqt--dose-call.amplify.app)** · **[Watch the demo](https://preview-5tqt--dose-call.amplify.app/demo.mp4)** (5 min, with two real calls)
 
-[![Watch the demo](docs/images/demo-poster.jpg)](https://preview-5tqt--dose-call.amplify.app/demo.mp4)
+[![Home page: Ma hasn't taken it yet, the week, and what Ma said](docs/images/home-laptop.png)](https://preview-5tqt--dose-call.amplify.app)
 
 ## How it works
 
@@ -18,9 +18,9 @@
 
 It says it is an AI. It never gives medical advice.
 
-| Set up | Call | Answer |
-|---|---|---|
-| ![Schedule](docs/images/child-setup.png) | ![Call in Bengali](docs/images/parent-call.png) | ![Home page](docs/images/child-home.png) |
+| Set up | Call | Answer | Urgent |
+|---|---|---|---|
+| ![Schedule](docs/images/child-setup.png) | ![Call in Bengali](docs/images/parent-call.png) | ![Home page](docs/images/child-home.png) | ![Urgent alert](docs/images/child-urgent.png) |
 
 **11 languages:** Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, English. Real phone calls so far: Bengali only.
 
