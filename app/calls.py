@@ -60,7 +60,7 @@ def start(
     stamp = now.strftime(config.TIMESTAMP)
     parent = family()
     number, taken, refused = None, [], ""
-    if config.phone_enabled() and parent["phone"]:
+    if config.phone_enabled() and parent["phone"] and not limits.is_guest():  # a guest never dials
         number = limits.mobile(parent["phone"])
         if not number:
             refused = "bad_number: Only Indian mobile numbers (+91) can be rung."
@@ -137,6 +137,22 @@ def _sole_call_to(number: str | None) -> Iterator[None]:
         yield
     finally:
         backend.give_back([key])
+
+
+def seed(call: dict, ended: str = "") -> None:
+    """Keep a finished browser call that was never made: a sample family's history (app.guest).
+
+    Created then closed, as a real one is, so the line is left free. Give them oldest first.
+    """
+    finished = {key: call[key] for key in ("status", "outcome", "message", "mood", "intent", "urgent")}
+    call_id = store.current().create_call({
+        **call, "status": "ringing", "medicines": ", ".join(map(describe, call["items"])),
+        "channel": "browser", "outcome": None, "message": None, "mood": None, "intent": None,
+        "urgent": None,
+    })
+    store.current().update_call(call_id, finished, status="ringing")
+    if ended:  # what the call's trace page reads
+        metrics.milestone(call_id, "ended", ended)
 
 
 def ringing() -> dict | None:
@@ -251,6 +267,7 @@ def think(call_id: int, heard: str) -> dict:
     result = conversation.reply(
         family["lang"], call["items"], transcript,
         parent_name=family["parent_name"],
+        callback_allowed=not limits.is_guest(),  # nobody would ring a sample family back
         child_name=family.get("child_name", ""),
         now=config.now().strftime("%H:%M"),
     )

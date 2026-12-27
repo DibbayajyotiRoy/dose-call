@@ -91,8 +91,57 @@ def log_in(username: str, password: str, tz: str, agent: str, source: str) -> tu
     return _session(user["account"]), username
 
 
+def new_guest(address: str, tz: str, agent: str, source: str) -> tuple[str, str, str]:
+    """An empty sample family's account, two people: (session token, username, account id).
+
+    It has no password, so nobody can log in to it: the token is the only way in (app.guest).
+    """
+    limits.take_guest(address)
+    backend, account = store.current(), secrets.token_hex(16)
+    username = f"guest_{secrets.token_hex(8)}"
+    if not backend.add_record("USER", username, {"account": account}):
+        raise Refused(409, "Please try again.")  # never share a name with a real account
+    token, now = _session(account), _stamp()
+    backend.add_record("ACCOUNT", account, {
+        "username": username, "salt": secrets.token_hex(16), "password": "", "guest": True,
+        "session": _digest(token), "people": ["1", "2"],
+        "joined_at": now, "last_seen_at": now, **_seen_from(tz, agent),
+        "from": source if SOURCE.fullmatch(source) else "", "parent_lang": "hi-IN", "phone_masked": "",
+    })
+    return token, username, account
+
+
+def remove_guest(account: str) -> None:
+    """Delete a sample family. Does nothing to an account that is not one."""
+    backend = store.current()
+    row = backend.get_record("ACCOUNT", account)
+    if not row or row.get("guest") is not True:
+        return
+    backend.delete_record("SESSION", row["session"])
+    _erase(account, row)
+
+
+def expire_guests() -> None:
+    """Delete the oldest sample families past their time, a few at a time (the minute tick)."""
+    before = (config.now() - timedelta(hours=config.GUEST_HOURS)).strftime(config.TIMESTAMP)
+    old = sorted(
+        (row["joined_at"], account) for account, row in store.current().records("ACCOUNT")
+        if row.get("guest") is True and row["joined_at"] <= before
+    )
+    for _, account in old[:config.GUEST_DELETES_PER_TICK]:
+        try:
+            remove_guest(account)
+        except Exception:
+            log.exception("could not delete guest %s", account[:8])
+
+
 def log_out(token: str) -> None:
-    store.current().delete_record("SESSION", _digest(token))
+    """End a session. A sample family goes with it."""
+    backend = store.current()
+    session = backend.get_record("SESSION", _digest(token))
+    backend.delete_record("SESSION", _digest(token))
+    if session:
+        remove_guest(session["account"])
 
 
 def resolve(token: str, person: str = "") -> str | None:
@@ -246,11 +295,19 @@ def delete(password: str) -> None:
     if not _password_ok(row["username"], row, password):
         raise Refused(403, "That password is not right.")  # not 401: the session is still good
     usage.record("deleted_account")
-    drop_agent_key()
     # ponytail: reads every session to find this account's; index them by account if there are many.
     for digest, session in backend.records("SESSION"):
         if session["account"] == account:
             backend.delete_record("SESSION", digest)
+    _erase(account, row)
+
+
+def _erase(account: str, row: dict) -> None:
+    """Everything saved under an account but its sessions. The account goes last, so a delete
+    that fails part way can be done again."""
+    backend = store.current()
+    with store.as_account(account):
+        drop_agent_key()
     for slot in range(1, MAX_PEOPLE + 1):  # every slot, so nothing of a removed person stays either
         _wipe(space_of(account, str(slot)))
     for hashed, _ in backend.records(f"NUMBER#{account}"):

@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from app import accounts, calls, config, limits, usage
+from app import accounts, calls, config, guest, limits, usage
 
 router = APIRouter(prefix="/api")
 
@@ -16,6 +16,11 @@ class Credentials(BaseModel):
     username: Text
     password: Text
     source: Text = Field("", alias="from")  # ?from= in the link that brought them
+    tz: Text = ""
+
+
+class Visitor(BaseModel):
+    source: Text = Field("", alias="from")
     tz: Text = ""
 
 
@@ -30,6 +35,13 @@ def sign_up(body: Credentials, request: Request) -> dict:
         body.username, body.password, address, body.tz,
         request.headers.get("user-agent", ""), body.source,
     )
+    return {"token": token, "username": username}
+
+
+@router.post("/guest", status_code=201)
+def try_sample(body: Visitor, request: Request) -> dict:
+    address = request.client.host if request.client else ""  # never X-Forwarded-For
+    token, username = guest.create(address, body.tz, request.headers.get("user-agent", ""), body.source)
     return {"token": token, "username": username}
 
 
@@ -51,6 +63,7 @@ def log_out(request: Request) -> dict:
 def me() -> dict:
     return {
         "username": accounts.profile()["username"],
+        "guest": limits.is_guest(),
         "phone_calls_left_today": limits.phone_calls_left(calls.family()["phone"]),
     }
 

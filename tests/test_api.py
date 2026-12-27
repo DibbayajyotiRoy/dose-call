@@ -206,7 +206,7 @@ def _routes() -> set[tuple[str, str]]:
 def test_every_route_needs_a_session():
     assert OPEN_PATHS == {  # widening this needs a reason
         "/api/health", "/api/languages", "/api/accounts", "/api/login", "/api/phone/webhook",
-        "/api/phone/answered", "/api/admin/usage",
+        "/api/phone/answered", "/api/admin/usage", "/api/guest",
     }
     anyone = TestClient(app, raise_server_exceptions=False)
     guarded = [(method, path) for method, path in _routes() if path not in OPEN_PATHS]
