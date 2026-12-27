@@ -230,3 +230,14 @@ def test_the_usage_page_counts_guests_apart(monkeypatch):
         "tester": False, "asha": False, guest.username: True,
     }
     assert [row["action"] for row in report["recent"] if row["username"] == guest.username] == ["tried_sample"]
+
+
+def test_a_guest_is_not_promised_a_call_back(monkeypatch):
+    asked = []
+    monkeypatch.setattr(calls, "_active", lambda _: ({"items": [], "transcript": []}, calls.family()))
+    monkeypatch.setattr(calls.conversation, "reply", lambda *_, **given: asked.append(
+        given["callback_allowed"]) or {"done": False, "outcome": None})
+    for account in (Guest().id, User("asha").id):
+        with store.as_account(account):
+            calls.think(1, "Not yet.")
+    assert asked == [False, True]

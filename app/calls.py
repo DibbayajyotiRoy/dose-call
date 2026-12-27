@@ -267,6 +267,7 @@ def think(call_id: int, heard: str) -> dict:
     result = conversation.reply(
         family["lang"], call["items"], transcript,
         parent_name=family["parent_name"],
+        callback_allowed=not limits.is_guest(),  # nobody would ring a sample family back
         child_name=family.get("child_name", ""),
         now=config.now().strftime("%H:%M"),
     )

@@ -40,7 +40,7 @@ PEOPLE = (
             (4, "21:00"): None,  # nobody picked up
             (2, "14:00"): ("not_yet", "Ma has not taken the sugar medicine yet: lunch is not done.", "calm", "not_yet", [
                 ("अभी नहीं, खाना खाकर लूँगी।", "Not yet, I will take it after eating."),
-                "ठीक है, खाने के बाद ले लीजिए। अपना ध्यान रखिए।",
+                "ठीक है, मैं रिया को बता दूँगी। अपना ध्यान रखिए।",
             ]),
             (1, "09:00"): ("problem", "Ma took it, but says the blood pressure tablets are almost finished.", "worried", "needs_help", [
                 ("ले ली, पर अब दो ही गोलियाँ बची हैं।", "I took it, but only two tablets are left."),
@@ -64,7 +64,7 @@ PEOPLE = (
         "others": {
             (3, "20:00"): ("not_yet", "Baba had not taken the bone medicine yet.", "calm", "not_yet", [
                 ("Not yet. I will take it after dinner.", None),
-                "All right, please take it after dinner. Take care.",
+                "All right, I will tell Riya. Take care.",
             ]),
         },
         "summary": "Baba took every dose but one this week. On {day3} evening Baba had not taken the bone medicine yet.",
