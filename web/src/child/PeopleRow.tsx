@@ -1,0 +1,77 @@
+import { PhoneCall, Plus } from 'lucide-react'
+
+import type { Person } from '../api'
+import Avatar from '../ui/Avatar'
+import { urgentNow } from './useUrgent'
+
+interface Props {
+  people: Person[]
+  max: number
+  current: string
+  onPick: (id: string) => void
+  onAdd: () => void
+}
+
+const MARK = 'absolute -top-1 -right-1.5 grid size-4 place-items-center rounded-full ring-2 ring-white'
+
+/** Who is being looked at, and the others. Under the name of the app on a phone, beside it when wide. */
+export default function PeopleRow({ people, max, current, onPick, onAdd }: Props) {
+  const alone = people.length === 1
+  // one person stays small and in a line; more stand avatar over name, so five fit a narrow phone
+  const item = `flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] px-1 leading-tight md:flex-row md:gap-2 md:px-2 md:text-base ${alone ? 'gap-2 px-2' : 'flex-col py-0.5 text-[0.875rem]'}`
+  return (
+    <nav aria-label="People" className="order-last min-w-0 basis-full md:order-none md:flex-1 md:basis-0">
+      <ul className="flex gap-1 py-1 md:justify-center">
+        {people.map((person) => {
+          const on = person.id === current
+          return (
+            <li key={person.id} className={`flex min-w-0 ${alone ? '' : 'flex-1 md:max-w-44 md:flex-initial'}`}>
+              <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(person.id)} className={`${item} w-full ${on ? 'bg-foil font-bold' : 'hover:bg-foil'}`}>
+                <span className={`relative flex shrink-0 rounded-full ${on ? 'ring-2 ring-ink' : ''}`}>
+                  <Avatar relation={person.relation} size={32} />
+                  {urgentNow(person) ? (
+                    <span className={`${MARK} bg-problem text-[0.875rem] font-bold leading-none text-white`}>
+                      <span aria-hidden>!</span>
+                      <span className="sr-only">May need help.</span>
+                    </span>
+                  ) : (
+                    person.live && (
+                      <span className={`${MARK} bg-accent`}>
+                        <PhoneCall size={10} strokeWidth={3} aria-hidden />
+                        <span className="sr-only">On a call.</span>
+                      </span>
+                    )
+                  )}
+                </span>
+                <span className="max-w-full truncate">{person.name || 'New'}</span>
+              </button>
+            </li>
+          )
+        })}
+        {people.length < max && (
+          <li className="flex shrink-0">
+            <button type="button" onClick={onAdd} aria-label="Add a person" className={item}>
+              <span className="grid size-8 place-items-center rounded-full ring-1 ring-inset ring-edge">
+                <Plus size={18} aria-hidden />
+              </span>
+              Add
+            </button>
+          </li>
+        )}
+      </ul>
+    </nav>
+  )
+}
+
+/** Someone who is not on screen may need help: said in words, one tap away. */
+export function UrgentElsewhere({ person, onPick }: { person: Person; onPick: (id: string) => void }) {
+  return (
+    <div role="alert">
+      <button type="button" onClick={() => onPick(person.id)} className="flex min-h-11 w-full cursor-pointer items-center gap-1 rounded-[10px] px-3 text-left font-semibold text-problem ring-2 ring-inset ring-problem">
+        <span className="min-w-0 truncate">{person.name}</span>{' '}
+        <span className="shrink-0">may need help.</span>{' '}
+        <span className="ml-auto shrink-0 pl-2 underline underline-offset-4">Open</span>
+      </button>
+    </div>
+  )
+}

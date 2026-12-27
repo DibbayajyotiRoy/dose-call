@@ -79,7 +79,7 @@ export default function SignIn({ parent }: { parent: boolean }) {
       <div className="grid grid-cols-1 gap-x-16 lg:my-auto lg:grid-cols-[1.25fr_1fr] lg:items-center">
         <div>
           <h1 className="mt-1 text-[1.875rem] font-bold leading-[1.08] text-balance sm:text-4xl lg:mt-0 lg:text-6xl">Did Ma take her medicine?</h1>
-          <p className="mt-1 leading-snug text-pretty lg:mt-4 lg:text-xl">We phone your parent at each medicine time, in their language, and tell you what they said.</p>
+          <p className="mt-1 leading-snug text-pretty lg:mt-4 lg:text-xl">We phone your family at each medicine time, in their language, and tell you what they said.</p>
           {/* what a call actually asks */}
           <ul aria-label="What the call asks" className="mt-2 border-l-4 border-ink pl-3 lg:mt-6 lg:space-y-2">
             <li lang="bn" className={ASKED}>

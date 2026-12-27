@@ -195,7 +195,7 @@ export default function ConnectPage() {
           <pre tabIndex={0} aria-label="Set-up prompt" className="h-24 select-all overflow-auto whitespace-pre-wrap wrap-anywhere rounded-[10px] bg-foil p-3 text-[0.875rem] leading-snug max-sm:[mask-image:linear-gradient(black_55%,transparent)] sm:h-auto sm:max-h-[28dvh] lg:max-h-[42dvh]">
             {agentPrompt(key || 'YOUR_KEY')}
           </pre>
-          <p className="text-[0.875rem] leading-snug text-muted text-pretty">Anyone with your key can see your parent's medicines and answers and start calls. Keep it private.</p>
+          <p className="text-[0.875rem] leading-snug text-muted text-pretty">Anyone with your key can see your family's medicines and answers and start calls. Keep it private.</p>
         </section>
 
         <div className="min-w-0 divide-y divide-line border-y border-line">
@@ -227,7 +227,7 @@ export default function ConnectPage() {
                 <li key={question}>{question}</li>
               ))}
             </ul>
-            <p className="py-2 text-[0.875rem] leading-snug text-muted text-pretty">"Call Ma now" rings your parent for real, within your usual daily limit. Your agent can't see or change the phone number. Claude's website and phone app aren't supported yet.</p>
+            <p className="py-2 text-[0.875rem] leading-snug text-muted text-pretty">"Call Ma now" rings them for real, within your usual daily limit. Your agent can't see or change the phone number. Claude's website and phone app aren't supported yet.</p>
           </details>
         </div>
       </div>

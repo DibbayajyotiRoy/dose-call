@@ -8,7 +8,7 @@ import { parseStamp } from '../ui/format'
 
 const KEY = 'dose-call-admin-key'
 
-const COLUMNS = ['Joined', 'Last seen', 'Region', 'Device', 'From', 'Logins', 'Prescriptions', 'Phone calls', 'Browser calls', 'AI agent uses', 'Notes', 'Parent language', 'Phone']
+const COLUMNS = ['Joined', 'Last seen', 'Region', 'Device', 'From', 'Logins', 'Prescriptions', 'Phone calls', 'Browser calls', 'AI agent uses', 'Notes', 'Language', 'Phone', 'People']
 
 function when(stamp: string | null) {
   if (!stamp) return '—'
@@ -142,7 +142,7 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
                       {/* a 24-letter name wraps on a phone, so the other columns stay reachable */}
                       <span className="block w-max max-w-32 whitespace-normal break-all sm:max-w-none">{a.username}</span>
                     </th>
-                    {[when(a.joined_at), when(a.last_seen_at), a.region, a.device, a.from, a.logins, a.prescriptions, a.phone_calls, a.browser_calls, a.agent_uses ?? null, a.notes ?? null, a.parent_lang, a.phone_masked].map((value, i) => (
+                    {[when(a.joined_at), when(a.last_seen_at), a.region, a.device, a.from, a.logins, a.prescriptions, a.phone_calls, a.browser_calls, a.agent_uses ?? null, a.notes ?? null, a.parent_lang, a.phone_masked, a.people ?? null].map((value, i) => (
                       <td key={COLUMNS[i]} className="px-3 py-2">
                         {value === null || value === '' ? '—' : value}
                       </td>

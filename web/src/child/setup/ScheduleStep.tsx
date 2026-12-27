@@ -19,9 +19,10 @@ interface Props {
   onDone: () => void
   onRescan: () => void
   onEditContact: () => void
+  onRemove?: () => void // absent for a new person and for the only one
 }
 
-export default function ScheduleStep({ medicines, parent, phone, saveLabel, saving, error, onChange, onDone, onRescan, onEditContact }: Props) {
+export default function ScheduleStep({ medicines, parent, phone, saveLabel, saving, error, onChange, onDone, onRescan, onEditContact, onRemove }: Props) {
   const [checked, setChecked] = useState(false)
   const reduced = useReducedMotion()
   const invalid = medicines.filter((m) => Object.keys(medicineErrors(m)).length > 0).length
@@ -38,8 +39,8 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
       <div className="-mx-1 min-h-0 flex-1 space-y-3 overflow-y-auto px-1">
       <StepHeading title="Check the medicines" text="Compare with the prescription and fix anything that looks wrong." />
       <div className="flex items-center gap-3 border-y border-line">
-        <p className="min-w-0 flex-1 py-1 font-semibold leading-snug break-words">
-          Calling {parent} {phone ? <span className="whitespace-nowrap">on {phone}</span> : "on the parent's phone page"}
+        <p className="min-w-0 flex-1 py-1 font-semibold leading-snug wrap-anywhere">
+          Calling {parent} {phone ? <span className="whitespace-nowrap">on {phone}</span> : "on their phone page"}
         </p>
         <Button variant="quiet" className="min-h-11 px-2" aria-label="Edit who to call" onClick={onEditContact}>
           Edit
@@ -78,6 +79,12 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
       {checked && invalid > 0 && <Banner>Please fix the {invalid === 1 ? 'medicine' : `${invalid} medicines`} marked in red.</Banner>}
 
       {error && <Banner>{error}</Banner>}
+
+      {onRemove && (
+        <Button variant="danger" className="max-w-full px-2!" onClick={onRemove}>
+          <span className="truncate">Remove {parent}</span>
+        </Button>
+      )}
 
       </div>
 
