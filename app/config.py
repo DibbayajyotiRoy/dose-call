@@ -74,6 +74,7 @@ PUBLIC_URL = os.environ.get("DOSE_CALL_PUBLIC_URL", "").strip().rstrip("/")  # h
 PHONE_REQUEST_TIMEOUT_SECONDS = 10
 PHONE_RESULT_TIMEOUT_SECONDS = 600  # a phone call with no webhook by then is closed
 PHONE_TALK_SECONDS = 300        # the agent's own call limit: added once a call is known to be answered
+PHONE_TRANSFER_SECONDS = 1800   # added when the call could be put through to the child: they talk
 MAX_PHONE_MESSAGE_CHARS = 200   # each of the summary and the parent's message to the child
 
 RING_TIMEOUT_SECONDS = 60       # an unanswered ring becomes "unanswered"
@@ -124,6 +125,7 @@ def _limit(name: str, default: int) -> int:
 PHONE_CALLS_PER_ACCOUNT = _limit("DOSE_CALL_PHONE_CALLS_PER_ACCOUNT", 6)
 PHONE_CALLS_PER_NUMBER = _limit("DOSE_CALL_PHONE_CALLS_PER_NUMBER", 6)
 PHONE_CALLS_PER_DAY = _limit("DOSE_CALL_PHONE_CALLS_PER_DAY", 40)
+TRANSFERS_PER_NUMBER = _limit("DOSE_CALL_TRANSFERS_PER_NUMBER", 20)  # counts every call that could use it, not transfers
 NUMBERS_PER_ACCOUNT = _limit("DOSE_CALL_NUMBERS_PER_ACCOUNT", 3)
 PRESCRIPTIONS_PER_ACCOUNT = _limit("DOSE_CALL_PRESCRIPTIONS_PER_ACCOUNT", 10)
 PRESCRIPTIONS_PER_DAY = _limit("DOSE_CALL_PRESCRIPTIONS_PER_DAY", 200)

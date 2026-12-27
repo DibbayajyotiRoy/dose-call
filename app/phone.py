@@ -18,6 +18,10 @@ log = logging.getLogger(__name__)
 
 OUTCOMES = ("taken", "not_yet", "problem")
 E164 = re.compile(r"\+[1-9]\d{7,14}")
+WEBHOOK_FIELDS = {  # as documented (instant outbound, webhook payload)
+    "attempt_id", "status", "channel_info", "app_id", "app_version", "duration", "interaction_id",
+    "failure_reason", "final_agent_variables", "webhook_config", "interaction_transcript",
+}
 
 _client = httpx.Client(timeout=config.PHONE_REQUEST_TIMEOUT_SECONDS)
 # httpx logs every URL, and a recording's carries the call's interaction id
@@ -108,6 +112,13 @@ def call_ref(account: str, call_id: int) -> str:
 
 def parse_webhook(payload: dict, parent_name: str = "Your parent") -> dict:
     """What a webhook means for the call: nothing in it is trusted without a check."""
+    # Sarvam documents no transfer or end reason here. Note the name of anything new, never values,
+    # except an end reason that is plainly a code like CALL_TRANSFER.
+    new = sorted(set(payload) - WEBHOOK_FIELDS)
+    if new:
+        reason = payload.get("end_reason")
+        code = reason if isinstance(reason, str) and re.fullmatch(r"[A-Z_]{1,40}", reason) else ""
+        log.info("webhook fields not in the docs: %.200s %s", new, code)
     status = payload.get("status")
     if status not in ("connected", "no_answer", "busy"):
         status = "failed"
@@ -188,6 +199,8 @@ def _body(call: dict, family: dict, number: str) -> dict:
                 "dose_time": _clock(call["dose_time"]),
                 "child_note": note,
                 "call_ref": call_ref(store.account_id(), call["id"]),
+                "transfer_to": call.get("transfer_to", ""),
+                "can_transfer": "yes" if call.get("transfer_to") else "no",
             },
             "app_overrides": {"initial_language_name": language},
         },

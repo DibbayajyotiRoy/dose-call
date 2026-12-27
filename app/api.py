@@ -3,6 +3,7 @@ import io
 import json
 import logging
 import math
+import re
 import wave
 from array import array
 from typing import Annotated
@@ -53,6 +54,8 @@ class Setup(BaseModel):
     lang: str
     child_name: _text(config.MAX_CHILD_NAME_LENGTH) = ""
     phone: _text(config.MAX_PHONE_LENGTH, pattern=r"^[0-9 +-]*$") = ""
+    # the child's own number, for emergencies; not sent: the saved one stays
+    child_phone: _text(config.MAX_PHONE_LENGTH, pattern=r"^[0-9 +-]*$") | None = None
     medicines: Annotated[list[Medicine], Field(max_length=config.MAX_MEDICINES)]
     consent: bool = False  # the person being rung agreed; needed with a number
 
@@ -120,14 +123,23 @@ def put_setup(setup: Setup) -> dict:
     """Replace the family and medicines."""
     if setup.phone and not setup.consent:
         raise HTTPException(422, "Please confirm they agreed to be called.")
+    child = setup.child_phone
+    if child is None:
+        child = store.current().get_family()["child_phone"]
+    if child:
+        number = limits.mobile(child)
+        if not number:
+            raise HTTPException(422, "Your number must be an Indian mobile, like +91 98765 43210.")
+        if number[-10:] == re.sub(r"[ +-]", "", setup.phone)[-10:]:
+            raise HTTPException(422, "Your number must be different from theirs.")
     # The first save with a time only: doses due before it were never going to be called.
     timed = any(medicine.times for medicine in setup.medicines)
     store.current().save_setup(
-        setup.model_dump(exclude={"medicines", "consent"}),
+        setup.model_dump(exclude={"medicines", "consent"}, exclude_none=True),
         [medicine.model_dump() for medicine in setup.medicines],
         config.now().strftime(config.TIMESTAMP) if timed else None,
     )
-    accounts.saved_setup(setup.lang, setup.phone)
+    accounts.saved_setup(setup.lang, setup.phone, child)
     log.info("setup saved lang=%s medicines=%s", setup.lang, len(setup.medicines))
     return get_setup()
 

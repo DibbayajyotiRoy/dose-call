@@ -153,14 +153,20 @@ def profile() -> dict:
     return row
 
 
-def saved_setup(lang: str, phone: str) -> None:
-    """Keep what the owner's page shows of a setup: the language and the last 4 digits."""
-    number = re.sub(r"[ -]", "", phone)
-    country = "+91 " if number.startswith("+91") else ""
-    masked = f"{country}****** {number[-4:]}" if len(number) >= 8 else ""
-    changes = {"parent_lang": lang, "phone_masked": masked}
+def saved_setup(lang: str, phone: str, child_phone: str) -> None:
+    """Keep what the owner's page shows of a setup: the language and the numbers' last 4 digits."""
+    changes = {
+        "parent_lang": lang, "phone_masked": _masked(phone),
+        "child_phone_masked": _masked(child_phone),
+    }
     store.current().update_record("ACCOUNT", store.account_id(), changes)
     usage.record("saved_setup")
+
+
+def _masked(phone: str) -> str:
+    number = re.sub(r"[ -]", "", phone)
+    country = "+91 " if number.startswith("+91") else ""
+    return f"{country}****** {number[-4:]}" if len(number) >= 8 else ""
 
 
 def delete(password: str) -> None:

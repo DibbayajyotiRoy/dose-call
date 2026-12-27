@@ -77,6 +77,17 @@ def take_phone(number: str) -> list[str]:
     ])
 
 
+def take_transfer(phone: str) -> tuple[str, list[str]]:
+    """(number, counter keys) if one more call may be transferred to `phone` today, else ("", [])."""
+    number = mobile(phone)
+    if number and store.current().get_record("BLOCKED", hashed := mac(number)) is None:
+        try:
+            return number, take([(f"transfer#{hashed}", config.TRANSFERS_PER_NUMBER, "")])
+        except Limited:
+            pass
+    return "", []
+
+
 def note_number(number: str) -> None:
     """Remember that the current account rang `number`, for NUMBERS_PER_ACCOUNT."""
     backend, kind, hashed = store.current(), f"NUMBER#{store.account_id()}", mac(number)

@@ -4,11 +4,12 @@ import json
 from app import db
 from app.store import WrongState, account_id
 
-FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None}
+FAMILY = {"parent_name": "Ma", "child_name": "", "lang": "hi-IN", "phone": "", "setup_saved_at": None,
+          "child_phone": ""}
 
 
 def get_family() -> dict:
-    """parent_name, child_name, lang, phone, setup_saved_at."""
+    """parent_name, child_name, lang, phone, setup_saved_at, child_phone."""
     rows = _rows(f"SELECT {', '.join(FAMILY)} FROM families WHERE account_id = ?", account_id())
     return rows[0] if rows else dict(FAMILY)
 
@@ -28,8 +29,8 @@ def save_setup(family: dict, medicines: list[dict], saved_at: str | None) -> Non
         conn.execute("INSERT OR IGNORE INTO families (account_id) VALUES (?)", (mine,))
         conn.execute(
             "UPDATE families SET parent_name = :parent_name, child_name = :child_name, lang = :lang, "
-            "phone = :phone WHERE account_id = :account_id",
-            {**family, "account_id": mine},
+            "phone = :phone, child_phone = COALESCE(:child_phone, child_phone) WHERE account_id = :account_id",
+            {"child_phone": None, **family, "account_id": mine},  # not given: keep it
         )
         conn.execute(
             "UPDATE families SET setup_saved_at = COALESCE(setup_saved_at, ?) WHERE account_id = ?",
