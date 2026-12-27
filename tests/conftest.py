@@ -6,7 +6,7 @@ from hashlib import sha256
 
 import pytest
 
-from app import calls, config, conversation, db, sarvam_stream, store
+from app import calls, config, conversation, db, feelings, sarvam_stream, store
 
 ITEMS = [{"name": "Amlodipine", "dose": "5 mg", "purpose": "blood pressure"}]
 
@@ -71,6 +71,7 @@ def temp_db(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "SERVERLESS", False)
     monkeypatch.setattr(config, "ADMIN_KEY", "")  # a developer's .env must not decide a test
     faked(monkeypatch, calls, "_in_background", lambda: None)
+    faked(monkeypatch, feelings, "read", lambda: None)  # no test classifies a call over the network
     for name in ("API_KEY", "ORG_ID", "WORKSPACE_ID", "APP_ID", "APP_VERSION", "CONNECTION_ID"):
         monkeypatch.setattr(config, f"VA_{name}", "")  # a developer's .env must not ring anyone
     calls._prepared.clear()

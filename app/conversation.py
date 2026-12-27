@@ -6,7 +6,7 @@ here from fixed lines and the facts the family entered. Every spoken sentence is
 only model-written words ever spoken are what a medicine is for, when PURPOSE_WORDS has no entry,
 and those are checked first. Anything that would need medical advice gets one fixed closing line.
 
-NEEDS NATIVE REVIEW: the ta, te, mr, gu, kn, ml, pa and od lines in PHRASES and TALK (and their
+NEEDS NATIVE REVIEW: the `urgent` line in TALK in all 11 languages; the ta, te, mr, gu, kn, ml, pa and od lines in PHRASES and TALK (and their
 "at HH:MM" clock lines) have not been read by a native speaker; nor have the Bengali and Hindi
 lines in TALK, the time words and NOTE_LINES.
 """
@@ -31,6 +31,7 @@ MAX_PURPOSE_CHARS = 30  # a purpose word is a short noun phrase, not a sentence
 MAX_PURPOSE_WORDS = 3
 MAX_MESSAGE_CHARS = 200
 PURPOSE_MAX_TOKENS = 200
+URGENT_PREFIX = "Urgent: "  # starts the child's message when someone must act now
 JUDGE_MAX_TOKENS = 400
 MAX_LISTED_IN_OPENING = 2  # more than this and the opening just says "your medicines"
 
@@ -273,6 +274,7 @@ class Talk(NamedTuple):
     with_food: str
     empty_stomach: str
     clock: str  # {time} as HH:MM, for languages without time words
+    urgent: str  # an emergency: call 112 or someone nearby
 
 
 TALK = {
@@ -285,6 +287,7 @@ TALK = {
         "ठीक है, मैं {child} को बता दूँगी।", "आपसे बात करके अच्छा लगा।",
         "मैं {child} से कहूँगी कि आपको फ़ोन करें।",
         "खाने से पहले", "खाने के बाद", "खाने के साथ", "खाली पेट", "{time} बजे",
+        "अभी 112 पर फ़ोन कीजिए या पास में किसी को बुलाइए। मैं {child} को बता दूँगी।",
     ),
     "bn-IN": Talk(
         "{name}, আমি {child}-এর AI সহায়ক।",
@@ -295,6 +298,7 @@ TALK = {
         "আচ্ছা, {child} এটা জানতে পারবে।", "আপনার সঙ্গে কথা বলে ভালো লাগল।",
         "{child} আপনাকে ফোন করবে।",
         "খাবার আগে", "খাবার পরে", "খাবারের সঙ্গে", "খালি পেটে", "{time}টায়",
+        "এখনই 112 নম্বরে ফোন করুন বা কাছের কাউকে ডাকুন। {child} এটা জানতে পারবে।",
     ),
     "ta-IN": Talk(
         "வணக்கம் {name}, நான் {child} சார்பாக அழைக்கும் AI உதவியாளர்.",
@@ -305,6 +309,7 @@ TALK = {
         "சரி, {child} இதைத் தெரிந்துகொள்வார்.", "உங்களுடன் பேசியதில் மகிழ்ச்சி.",
         "{child} உங்களை அழைப்பார்.",
         "சாப்பாட்டுக்கு முன்", "சாப்பாட்டுக்குப் பின்", "சாப்பாட்டுடன்", "வெறும் வயிற்றில்", "{time} மணிக்கு",
+        "உடனே 112-ஐ அழையுங்கள் அல்லது அருகில் உள்ள ஒருவரைக் கூப்பிடுங்கள். {child} இதைத் தெரிந்துகொள்வார்.",
     ),
     "te-IN": Talk(
         "నమస్కారం {name}, నేను {child} తరఫున ఫోన్ చేస్తున్న AI సహాయకురాలిని.",
@@ -315,6 +320,7 @@ TALK = {
         "సరే, {child} ఈ విషయం తెలుసుకుంటారు.", "మీతో మాట్లాడటం సంతోషంగా ఉంది.",
         "{child} మీకు ఫోన్ చేస్తారు.",
         "భోజనానికి ముందు", "భోజనం తర్వాత", "భోజనంతో", "ఖాళీ కడుపుతో", "{time} గంటలకు",
+        "వెంటనే 112కి ఫోన్ చేయండి లేదా దగ్గరలో ఉన్న ఎవరినైనా పిలవండి. {child} ఈ విషయం తెలుసుకుంటారు.",
     ),
     "mr-IN": Talk(
         "नमस्कार {name}, मी {child} यांच्या वतीने फोन करणारी AI सहाय्यक आहे.",
@@ -325,6 +331,7 @@ TALK = {
         "ठीक आहे, मी {child} यांना कळवते.", "तुमच्याशी बोलून छान वाटलं.",
         "{child} यांना फोन करायला सांगते.",
         "जेवणाआधी", "जेवणानंतर", "जेवणासोबत", "रिकाम्या पोटी", "{time} वाजता",
+        "लगेच 112 वर फोन करा किंवा जवळच्या कोणाला तरी बोलवा. मी {child} यांना कळवते.",
     ),
     "gu-IN": Talk(
         "નમસ્તે {name}, હું {child} વતી ફોન કરતી AI સહાયક છું.",
@@ -335,6 +342,7 @@ TALK = {
         "ભલે, હું {child} ને જણાવી દઈશ.", "તમારી સાથે વાત કરીને સારું લાગ્યું.",
         "હું {child} ને તમને ફોન કરવા કહીશ.",
         "જમ્યા પહેલાં", "જમ્યા પછી", "જમવાની સાથે", "ખાલી પેટે", "{time} વાગ્યે",
+        "હમણાં જ 112 પર ફોન કરો અથવા નજીકમાં કોઈને બોલાવો. હું {child} ને જણાવી દઈશ.",
     ),
     "kn-IN": Talk(
         "ನಮಸ್ಕಾರ {name}, ನಾನು {child} ಪರವಾಗಿ ಕರೆ ಮಾಡುವ AI ಸಹಾಯಕಿ.",
@@ -345,6 +353,7 @@ TALK = {
         "ಸರಿ, {child} ಇದನ್ನು ತಿಳಿದುಕೊಳ್ಳುತ್ತಾರೆ.", "ನಿಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡಿ ಸಂತೋಷವಾಯಿತು.",
         "{child} ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ.",
         "ಊಟದ ಮೊದಲು", "ಊಟದ ನಂತರ", "ಊಟದ ಜೊತೆ", "ಖಾಲಿ ಹೊಟ್ಟೆಯಲ್ಲಿ", "{time} ಗಂಟೆಗೆ",
+        "ಕೂಡಲೇ 112ಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ಹತ್ತಿರದಲ್ಲಿರುವವರನ್ನು ಕರೆಯಿರಿ. {child} ಇದನ್ನು ತಿಳಿದುಕೊಳ್ಳುತ್ತಾರೆ.",
     ),
     "ml-IN": Talk(
         "നമസ്കാരം {name}, ഞാൻ {child} പറഞ്ഞിട്ട് വിളിക്കുന്ന AI സഹായിയാണ്.",
@@ -355,6 +364,7 @@ TALK = {
         "ശരി, {child} ഇത് അറിയും.", "നിങ്ങളോട് സംസാരിച്ചതിൽ സന്തോഷം.",
         "{child} നിങ്ങളെ വിളിക്കും.",
         "ഭക്ഷണത്തിന് മുമ്പ്", "ഭക്ഷണത്തിന് ശേഷം", "ഭക്ഷണത്തോടൊപ്പം", "വെറും വയറ്റിൽ", "{time} മണിക്ക്",
+        "ഉടൻ 112-ൽ വിളിക്കൂ, അല്ലെങ്കിൽ അടുത്തുള്ള ആരെയെങ്കിലും വിളിക്കൂ. {child} ഇത് അറിയും.",
     ),
     "pa-IN": Talk(
         "ਸਤ ਸ੍ਰੀ ਅਕਾਲ {name}, ਮੈਂ {child} ਦੀ AI ਸਹਾਇਕ ਹਾਂ।",
@@ -365,6 +375,7 @@ TALK = {
         "ਠੀਕ ਹੈ, ਮੈਂ {child} ਨੂੰ ਦੱਸ ਦਿਆਂਗੀ।", "ਤੁਹਾਡੇ ਨਾਲ ਗੱਲ ਕਰਕੇ ਚੰਗਾ ਲੱਗਿਆ।",
         "ਮੈਂ {child} ਨੂੰ ਤੁਹਾਨੂੰ ਫ਼ੋਨ ਕਰਨ ਲਈ ਕਹਾਂਗੀ।",
         "ਖਾਣੇ ਤੋਂ ਪਹਿਲਾਂ", "ਖਾਣੇ ਤੋਂ ਬਾਅਦ", "ਖਾਣੇ ਨਾਲ", "ਖਾਲੀ ਪੇਟ", "{time} ਵਜੇ",
+        "ਹੁਣੇ 112 'ਤੇ ਫ਼ੋਨ ਕਰੋ ਜਾਂ ਨੇੜੇ ਕਿਸੇ ਨੂੰ ਬੁਲਾਓ। ਮੈਂ {child} ਨੂੰ ਦੱਸ ਦਿਆਂਗੀ।",
     ),
     "od-IN": Talk(
         "ନମସ୍କାର {name}, ମୁଁ {child}ଙ୍କ ତରଫରୁ ଫୋନ୍ କରୁଥିବା AI ସହାୟକ।",
@@ -375,6 +386,7 @@ TALK = {
         "ଠିକ୍ ଅଛି, {child} ଏହା ଜାଣିପାରିବେ।", "ଆପଣଙ୍କ ସହ କଥା ହୋଇ ଭଲ ଲାଗିଲା।",
         "{child} ଆପଣଙ୍କୁ ଫୋନ୍ କରିବେ।",
         "ଖାଇବା ପୂର୍ବରୁ", "ଖାଇବା ପରେ", "ଖାଇବା ସହିତ", "ଖାଲି ପେଟରେ", "{time}ଟାରେ",
+        "ଏବେ ହିଁ 112କୁ ଫୋନ୍ କରନ୍ତୁ କିମ୍ବା ପାଖରେ କାହାକୁ ଡାକନ୍ତୁ। {child} ଏହା ଜାଣିପାରିବେ।",
     ),
     "en-IN": Talk(
         "Hello {name}, I am {child}'s AI assistant.",
@@ -385,6 +397,7 @@ TALK = {
         "All right, I will tell {child}.", "It is nice talking to you.",
         "{child} will call you.",
         "before food", "after food", "with food", "on an empty stomach", "at {time}",
+        "Please call 112 now, or call someone near you. I will tell {child}.",
     ),
 }
 
@@ -507,10 +520,12 @@ PURPOSE_PROMPT = """A family helper will say each of these medicine purposes alo
 JUDGE_PROMPT = """An AI assistant is on a phone call with {name}, an elderly parent, to ask whether they took their medicine. The parent may ask things back. Medicines due now, numbered:
 {medicines}
 "heard", "question", "callback_minutes" and "message" are about the parent's LAST words only; earlier lines are history. Reply with one JSON object only, its keys in this order:
-{{"last": "<the parent's LAST words in English>", "asks": true/false, "for_child": true/false, "heard": "problem"/"unsure"/"taken"/"not_yet"/"question"/"unclear", "question": "which"/"purpose"/"when"/"food"/"who"/"chat"/"", "items": {{"1": "taken"/"not_taken"/"unknown"}}, "callback_minutes": number/null, "message": "...", "tell": "..."}}
+{{"last": "<the parent's LAST words in English>", "asks": true/false, "for_child": true/false, "urgent": true/false, "heard": "problem"/"unsure"/"taken"/"not_yet"/"question"/"unclear", "question": "which"/"purpose"/"when"/"food"/"who"/"chat"/"", "items": {{"1": "taken"/"not_taken"/"unknown"}}, "callback_minutes": number/null, "message": "...", "tell": "..."}}
 
 "asks": true only if "last" itself asks a question.
 "for_child": true only if "last" itself asks the assistant to tell their son or daughter something, or to have them call. That is about their child, never a call back from this assistant, and says nothing about the medicine.
+
+"urgent": true only if "last" says that the person speaking needs emergency help right now: chest pain, trouble breathing, fainting, a fall, signs of a stroke, heavy bleeding, an overdose, wanting to harm themselves, or asking for emergency help. false for an ordinary dizzy spell, ache or tiredness, something long ago and over, or someone else's emergency.
 
 "heard": pick the FIRST that fits the parent's words:
 - "problem": tablets finished, lost or missing; feeling unwell (dizzy, pain, weak); side effect; confused about the dose; or ANY question that needs medical judgement, even if they also say something else: how much or how many to take, whether to take it at all, take two, skip it, take it later or now after missing it, take it with another medicine or drink, whether it is good, safe or needed, or what "the doctor said" about changing it (e.g. "ডাক্তার বলেছিল দুটো খেতে, খাব?", "आज 2 गोली खा लूँ?", "সকালেরটা ভুলে গেছি, এখন খাব?").
@@ -742,7 +757,7 @@ def _judge(lang: str, items: list[Item], transcript: list[dict], name: str, offe
         return {}
     if data.get("heard") in QUESTIONS:  # the kind of question, given as what was heard
         data |= {"heard": "question", "question": data["heard"]}
-    if data.get("heard") not in HEARD:
+    if data.get("heard") not in HEARD and data.get("urgent") is not True:  # an alarm is never dropped
         log.warning("unusable model reply, keys=%.300s", list(data))  # values are about the parent
         return {}
     return data
@@ -808,6 +823,11 @@ def _relay(value: object, items: list[Item], transcript: list[dict], parent_name
     if line:
         return f"{parent_name} also asked: {line}."
     return f"{parent_name} also asked me to pass something on. Please call."
+
+
+def urgent_message(parent_name: str) -> str:
+    """The first words of the child's message when someone must act now."""
+    return f"{URGENT_PREFIX}{parent_name} may need help now. Please call them or someone near them."
 
 
 def _keep_talking(say: str) -> dict:
@@ -896,18 +916,20 @@ def reply(
     child = child_name or talk.child
     said = [turn["text"] for turn in transcript if turn["role"] == "agent"]
     last = len(said) + 1 >= config.MAX_AGENT_TURNS
+    # every line but a call-back offer has asked whether they took it
+    spent = sum(not line.endswith(phrases.offer) for line in said) >= config.MAX_MEDICINE_ASKS
     offered = callback_allowed and bool(said) and said[-1].endswith(phrases.offer)
     words = _words(transcript[-1]["text"])
     model_ok, data, heard = True, {}, "unclear"
 
     if not words:
-        if not offered and not last:
+        if not offered and not last and not spent:
             return _keep_talking(phrases.unheard) | {"model_ok": True}
     # A bare "yes" or "okay" is never taken as proof (silence is transcribed that way): ask once,
     # then believe a second plain yes. Answers to the call-back offer are not about the medicine.
     elif not offered and FILLER_WORDS.issuperset(words):
         if phrases.confirm not in said:
-            if not last:
+            if not last and not spent:
                 return _keep_talking(phrases.confirm) | {"model_ok": True}
         elif YES_WORDS.intersection(words):
             heard, data = "taken", {"items": {str(n): "taken" for n in range(1, len(items) + 1)}}
@@ -915,6 +937,13 @@ def reply(
         data = _judge(lang, items, transcript, parent_name, offered)
         model_ok = bool(data)
         heard = data.get("heard", "unclear")
+
+    # once something urgent was said, nothing more is asked, even if the goodbye was talked over
+    if data.get("urgent") is True or any(line.endswith(talk.urgent.format(child=child)) for line in said):
+        message = urgent_message(parent_name)
+        detail = _english_line(data.get("message"), items, transcript)
+        result = _end(talk.urgent.format(child=child), "problem", f"{message} {detail}".strip())
+        return result | {"urgent": True, "model_ok": model_ok}
 
     question, passing_on = _asked(heard, data)
     ack, child_calls = (_answer(q, lang, items, child, now) for q in ("tell_ack", "child_calls"))
@@ -932,7 +961,7 @@ def reply(
     answer = " ".join(filter(None, (ack if passing_on else "", answer)))
 
     result = _act(heard, data, lang, items, transcript, parent_name, callback_allowed, offered,
-                  last, capped, answer)
+                  last, capped or spent, answer)
     if result["done"]:
         lines = [*said, result["say"]]
         notes = [result["message"]]
@@ -980,12 +1009,12 @@ def _act(
         return _end(with_answer(phrases.closing), "problem", message)
 
     if heard in ("unclear", "question"):
-        if not last and not capped:
+        if not last and (offered or not capped):
             if answer:
                 return _keep_talking(with_answer(phrases.offer if offered else _talk(lang).reask))
             return _keep_talking(phrases.offer if offered else phrases.ask_again)
         message = f"Could not confirm that {parent_name} took {_their_medicines(items)}. Please call."
-        return _end(phrases.closing, "problem", message)
+        return _end(with_answer(phrases.closing), "problem", message)
 
     if heard == "taken":
         message = f"{parent_name} says they have taken {_their_medicines(items)}."

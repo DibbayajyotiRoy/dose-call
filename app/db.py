@@ -43,7 +43,10 @@ CREATE TABLE IF NOT EXISTS calls (
     webhook_token TEXT,                      -- what a phone call's webhook must present
     number_hash TEXT,                        -- HMAC of the telephone number rung
     interaction_id TEXT,                     -- Sarvam's id for an answered call: its recording
-    answered_at TEXT                         -- when a phone call's agent said it was picked up
+    answered_at TEXT,                        -- when a phone call's agent said it was picked up
+    mood TEXT,                               -- mood, intent, urgent: app/feelings.py, NULL if unsure
+    intent TEXT,
+    urgent INTEGER                           -- 0 | 1
 );
 CREATE TABLE IF NOT EXISTS call_events (
     id INTEGER PRIMARY KEY,
@@ -79,6 +82,7 @@ ADDED_COLUMNS = {  # table -> columns a database made earlier may lack
     "calls": {
         "channel": "TEXT NOT NULL DEFAULT 'browser'", "attempt_id": "TEXT", "webhook_token": "TEXT",
         "account_id": "TEXT", "number_hash": "TEXT", "interaction_id": "TEXT", "answered_at": "TEXT",
+        "mood": "TEXT", "intent": "TEXT", "urgent": "INTEGER",
     },
     "call_events": {"account_id": "TEXT"},
 }
