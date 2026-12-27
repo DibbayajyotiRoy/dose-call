@@ -52,7 +52,7 @@ A non-empty `child_note` is passed on once, at the end of the call, as a message
 ## Emergency transfer to the child
 
 - The child saves their own number (`child_phone`, an Indian mobile, not the parent's) in setup. In an emergency on a real phone call the agent connects the call to it. Browser calls cannot transfer.
-- `can_transfer` is `no` when there is no number, it is on the block list, or it was already offered to 3 calls today (`DOSE_CALL_TRANSFERS_PER_NUMBER`). The call still goes ahead.
+- `can_transfer` is `no` when there is no number, it is on the block list, or it was already offered to 20 calls today (`DOSE_CALL_TRANSFERS_PER_NUMBER`). The call still goes ahead.
 - Sarvam's webhook does not document whether a call was transferred, so the child's message does not say. A missing result is never "taken".
 - With a number saved, a call waits 30 minutes longer for its result before it is closed as "no result".
 
