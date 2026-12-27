@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/DibbayajyotiRoy/dose-call/actions/workflows/ci.yml/badge.svg)](https://github.com/DibbayajyotiRoy/dose-call/actions/workflows/ci.yml)
 
-**An AI calls your parent at medicine time, in their language, and tells you what they said.**
+**An AI calls your family at medicine time, in their language, and tells you what they said.**
 
 **[Try it](https://preview-5tqt--dose-call.amplify.app)** · **[Watch the launch film](https://preview-5tqt--dose-call.amplify.app/demo.mp4)** (38 s) · **[Full demo](https://preview-5tqt--dose-call.amplify.app/demo-full.mp4)** (5 min, with two real calls)
 
@@ -14,14 +14,14 @@
 |---|---|---|
 | Does it work? | Yes. It makes real phone calls, one of them to the builder's own mother. | [Two real calls](https://preview-5tqt--dose-call.amplify.app/demo-full.mp4) · [Live app](https://preview-5tqt--dose-call.amplify.app) |
 | How deep is Sarvam? | 9 products, each with a job in the app. | [Table](#built-on-sarvam) |
-| Who is it for? | Anyone living away from family who take medicines. | [How it works](#how-it-works) |
+| Who is it for? | Anyone living away from family who take medicines. Up to 5 people: parents, grandparents, a sister, your child. | [How it works](#how-it-works) |
 | What is new? | It phones them. No app or smartphone needed. It asks again after a quick "yes". | [Phone calls](docs/voice-agent.md) |
 | Is it safe? | No medical advice. Emergencies are flagged. | [Test results](#results) |
 
 ## How it works
 
 1. **Photograph** the prescription.
-2. **We call** your parent at each dose.
+2. **We call** them at each dose.
 3. **You see** the answer: taken, not yet, or a problem.
 
 **Speak a note**, like "I'll visit on Sunday". We pass it on in the next call.
@@ -62,7 +62,7 @@ export SARVAM_API_KEY=sk_...
 ./run.sh
 ```
 
-1. Open <http://localhost:8000>, sign up and add a parent. Skip the phone number.
+1. Open <http://localhost:8000>, sign up and add someone. Skip the phone number.
 2. Tap **Try a sample prescription**, then save.
 3. Open <http://localhost:8000/parent> in a second window. Tap **Turn on calls**.
 4. In the first window, tap **Call … now**. Answer in the second.
