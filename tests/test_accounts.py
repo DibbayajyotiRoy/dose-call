@@ -354,13 +354,13 @@ def test_only_indian_mobiles_are_rung(sarvam_phone, number):  # noqa: F811
     assert sarvam_phone["requests"] == []
 
 
-def test_three_different_numbers_in_seven_days(sarvam_phone, clock):  # noqa: F811
+def test_five_different_numbers_in_seven_days(sarvam_phone, clock):  # noqa: F811
     asha = User("asha")
-    for last in range(3):
+    for last in range(config.NUMBERS_PER_ACCOUNT):  # one for each person
         asha.setup(phone=f"+91 98300 0000{last}")
         assert _channel(asha, asha.call()) == "phone"
     asha.setup(phone="+91 98300 00009")
-    _refused(asha.call(), "3 different numbers")
+    _refused(asha.call(), "5 different numbers")
     asha.setup(phone="+91 98300 00000")
     assert _channel(asha, asha.call()) == "phone"  # one already rung is fine
     clock.tick(days=config.NUMBER_DAYS)
