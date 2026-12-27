@@ -3,7 +3,7 @@ import logging
 
 import pytest
 
-from app import accounts, calls, config, limits, phone, store
+from app import accounts, calls, config, limits, mcp, phone, store
 from tests.conftest import ACCOUNT
 from tests.test_phone import (  # noqa: F401  (fixtures)
     ITEMS, _hook, _said, _sent, _start, client, sarvam_phone,
@@ -125,3 +125,8 @@ def test_an_end_reason_we_do_not_know_is_only_named(sarvam_phone, caplog):
     _start()
     _hook(sarvam_phone, variables=_said(), end_reason="CALL_TRANSFER", extra="secret words")
     assert "['end_reason', 'extra'] CALL_TRANSFER" in caplog.text and "secret words" not in caplog.text
+
+
+def test_mcp_never_shows_the_number(sarvam_phone):
+    _save(child_phone=CHILD)
+    assert "91234" not in str(mcp.get_schedule(mcp.NoArguments()))
