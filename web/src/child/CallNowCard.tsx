@@ -24,24 +24,24 @@ interface Props {
   onCalled: () => Promise<void>
   onHear: (id: number) => void
   onOpen: (id: number) => void
+  onEdit: () => void
 }
 
-/** When the next scheduled call comes, and whether it rings the web page. time "" with no daily times. */
-function nextCall(times: string[], phone: string, phoneCalls: boolean | null, now: Date) {
+/** When the next scheduled call comes, "" with no daily times, and whether that is too early or late to ring a phone. */
+function nextCall(times: string[], now: Date) {
   const later = times.find((time) => time > now.toTimeString().slice(0, 5))
   const time = later ?? times[0]
   const when = time ? `${later ? 'today' : 'tomorrow'} at ${clock(time)}` : ''
-  // the server only rings real phones in these hours; outside them it rings the page
-  const onPage = !phone || phoneCalls === false || Boolean(time && (time < '07:00' || time > '22:30'))
-  return { when, onPage }
+  return { when, offHours: Boolean(time && (time < '07:00' || time > '22:30')) }
 }
 
 /** The answer in a sentence, then the one big action: ring the parent now. During a call, the call. */
-export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, loaded, urgent, onCalled, onHear, onOpen }: Props) {
+export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, loaded, urgent, onCalled, onHear, onOpen, onEdit }: Props) {
   const name = setup.parent_name
   const phoneRings = setup.phone !== '' && phoneCalls !== false
   const times = [...new Set(setup.medicines.flatMap((medicine) => medicine.times))].sort()
-  const next = nextCall(times, setup.phone, phoneCalls, now)
+  const next = nextCall(times, now)
+  const needsNumber = Boolean(phoneCalls) && !isGuest && !setup.phone
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState('')
   const [left, setLeft] = useState<number | null>(null)
@@ -76,7 +76,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
     }
   }
 
-  const { title, again } = urgent ? { title: `Call ${name.length > 10 ? 'them' : name} now. It may be urgent.`, again: '' } : busy ? { title: liveLine(name, call, answered, seconds), again: '' } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
+  const { title, again } = urgent ? { title: `Call ${name.length > 10 ? 'them' : name} now. It may be urgent.`, again: '' } : busy ? { title: liveLine(name, call, answered, seconds), again: '' } : needsNumber ? { title: `Add ${name}'s phone number.`, again: '' } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
   // the server's words about the latest call, unless the headline already says them
   const said = urgent ? (urgent.message ? urgent : undefined) : !busy && latest?.status === 'done' && latest.message && !title.includes(latest.message) ? latest : undefined
   const heard = urgent ?? latest
@@ -93,11 +93,13 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       <h1 aria-live="polite" className={`text-[1.625rem] font-bold leading-[1.15] text-balance wrap-break-word sm:text-4xl ${urgent ? 'text-problem' : title.length > 48 ? 'line-clamp-3' : ''}`}>
         {title}
       </h1>
-      {!isGuest && !busy && !urgent && loaded && (
+      {needsNumber && !busy && !urgent && <p className="mt-2 leading-snug text-muted">Then we can call at each medicine time.</p>}
+      {!isGuest && !needsNumber && !busy && !urgent && loaded && (
         <p className="mt-2 leading-snug text-muted text-pretty">
           {again || (title.startsWith('First call') ? null : next.when ? `${justSetUp && calls.length === 0 ? 'First' : 'Next'} call ${next.when}.` : 'You can still call right now.')}
-          {!again && next.onPage && <> Rings on {page}.</>}
-          {!again && !next.onPage && <span className="hidden sm:inline"> To {setup.phone.replaceAll(' ', '\u00a0')}.</span>}
+          {!again && phoneCalls === false && <> Rings on {page}.</>}
+          {!again && phoneRings && next.offHours && ' We only call from 7 AM to 10:30 PM. Please change the time.'}
+          {!again && phoneRings && !next.offHours && <span className="hidden sm:inline"> To {setup.phone.replaceAll(' ', '\u00a0')}.</span>}
           {phoneRings && left !== null && <span className={left === 0 ? '' : 'hidden sm:inline'}> {left} {left === 1 ? 'call' : 'calls'} left today.</span>}
         </p>
       )}
@@ -135,6 +137,11 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
             ) : !call ? 'Starting the call.' : call.channel === 'phone' ? `On ${name}'s phone. The answer shows here.` : <>Keep this page open. {name} answers on {page}.</>}
           </p>
         </div>
+      ) : needsNumber && !urgent ? (
+        <Button className="mt-4 min-h-14 w-full text-xl" onClick={onEdit}>
+          <Phone size={22} className="shrink-0" aria-hidden />
+          Add phone number
+        </Button>
       ) : (
         <>
           {/* in an emergency, never let the AI's call pass for ringing them yourself */}

@@ -28,7 +28,7 @@ CALL_COLUMNS = "id, date, dose_time, medicines, status, outcome, message, callba
 
 CUT_OFF = " was cut off. Please call them."
 CALL_AGAIN = " We will call again at "
-FAULTS = ("cut_off", "restarted", "inactive", "no_result", "phone_failed")  # ends that are our failure
+FAULTS = ("cut_off", "restarted", "inactive", "no_result", "phone_failed", "not_placed")  # ends that are our failure
 PHONE_BUSY = "That phone is on another call. Please try again in a few minutes."
 
 # Opening line and audio being made while the phone rings, by (account, call id): ids repeat.
@@ -51,19 +51,26 @@ def start(
 ) -> int:
     """Ring the parent and return the call id. WrongState if a call is already in progress.
 
-    The telephone rings when phone calls are set up and there is a number, else the browser page.
+    Where phone calls are set up only the telephone rings. If it cannot (no number, a limit), a
+    `manual` call raises, and a scheduled one is kept as unanswered with the reason.
+    The browser page rings for a sample family, and on a server without phone calls.
     With `callback_of`, that call's pending callback is used up in the same transaction.
-    Over a phone limit, a scheduled call rings the browser instead and a `manual` one raises
-    limits.Limited, as does any call over the browser's limit.
     """
     now = config.now()
     stamp = now.strftime(config.TIMESTAMP)
     parent = family()
-    number, taken, refused = None, [], ""
-    if config.phone_enabled() and parent["phone"] and not limits.is_guest():  # a guest never dials
+    number, taken, refused, reason = None, [], "", ""
+    by_phone = config.phone_enabled() and not limits.is_guest()  # a guest never dials
+    if by_phone:
         number = limits.mobile(parent["phone"])
         if not number:
-            refused = "bad_number: Only Indian mobile numbers (+91) can be rung."
+            refused = "bad_number"
+            reason = (
+                "Only Indian mobile numbers (+91) can be called." if parent["phone"]
+                else f"Add a phone number for {parent['parent_name'] or 'them'} first."
+            )
+            if manual:
+                raise WrongState(reason)
     with _sole_call_to(number):  # held until the call's row says the phone is taken
         if number:
             try:
@@ -71,12 +78,11 @@ def start(
             except limits.Limited as error:
                 if manual:
                     raise
-                refused = f"limit: {error}"
-        by_phone = bool(taken)
+                refused, reason = "limit", str(error)
         if not by_phone:
             taken = limits.take_browser()
         transfer_to = ""
-        if by_phone:
+        if taken and by_phone:
             transfer_to, keys = limits.take_transfer(parent["child_phone"])
             taken += keys  # given back with the rest if no telephone rings
         token = secrets.token_urlsafe(24) if by_phone else None
@@ -86,7 +92,7 @@ def start(
                 "medicines": ", ".join(map(describe, items)), "items": items, "status": "ringing",
                 "transcript": [], "created_at": stamp, "updated_at": stamp,
                 "channel": "phone" if by_phone else "browser", "webhook_token": token,
-                "number_hash": limits.mac(number) if by_phone else None,
+                "number_hash": limits.mac(number) if number else None,
             }, callback_of=callback_of)
         except Exception:
             limits.give_back(taken)
@@ -97,14 +103,16 @@ def start(
         if parent["phone"] and not config.phone_enabled():
             how += f": phone settings missing: {', '.join(config.phone_missing())}"
         metrics.milestone(call_id, "ringing", how)
-        if by_phone:
+        if refused:
+            metrics.milestone(call_id, "phone_placed", f"{refused}: {reason}", ok=False)
+            message = f"We did not call {parent['parent_name']} at {dose_time}. {reason}"
+            _close(call_id, now, message, "not_placed", status="ringing")
+        elif by_phone:
             limits.note_number(number)
             call = {"id": call_id, "dose_time": dose_time, "items": items, "webhook_token": token,
                     "transfer_to": transfer_to}
             _dial(call, parent, taken)
         else:
-            if refused:
-                metrics.milestone(call_id, "phone_placed", refused, ok=False)
             usage.record("browser_call")
             _prepare(call_id)
     return call_id
@@ -521,18 +529,16 @@ def _prepare(call_id: int) -> None:
 
 
 def _dial(call: dict, family: dict, taken: list[str]) -> None:
-    """Ring the telephone; if that fails, ring the browser page so the dose is not skipped."""
+    """Ring the telephone; if that fails, close the call and ask the child to ring them."""
     try:
         attempt_id = phone.place_call(call, family)
     except phone.PhoneError as error:
         limits.give_back(taken)  # no telephone rang
-        usage.record("browser_call")
-        log.warning("call %s not placed, ringing the browser instead: %s", call["id"], error)
+        log.warning("call %s not placed: %s", call["id"], error)
         why = f"{error.code}: {error.detail or error}"
         metrics.milestone(call["id"], "phone_placed", why, ok=False)
-        changes = {"channel": "browser", "updated_at": _stamp()}
-        store.current().update_call(call["id"], changes, status="ringing")
-        _prepare(call["id"])
+        message = f"We could not place the call to {family['parent_name']}. Please call them."
+        _close(call["id"], config.now(), message, "not_placed", status="ringing")
         return
     usage.record("phone_call")
     if attempt_id:

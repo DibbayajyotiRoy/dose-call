@@ -1,5 +1,6 @@
 """Telephone calls, with Sarvam Voice Agents faked at the HTTP layer."""
 import json
+import re
 
 import httpx
 import pytest
@@ -128,10 +129,19 @@ def test_a_missing_setting_means_the_browser(sarvam_phone, monkeypatch, name):
     assert sarvam_phone["requests"] == []
 
 
-def test_no_number_means_the_browser(sarvam_phone):
+@pytest.mark.parametrize("number, why", [
+    ("", "Add a phone number for Ma first."),
+    ("98300 00000", "Only Indian mobile numbers (+91) can be called."),
+])
+def test_no_number_to_ring_means_no_call(sarvam_phone, number, why):
     with db.connect() as conn:
-        conn.execute("UPDATE families SET phone = ''")
-    assert calls.detail(_start())["channel"] == "browser"
+        conn.execute("UPDATE families SET phone = ?", (number,))
+    with pytest.raises(calls.WrongState, match=re.escape(why)):
+        calls.start("08:00", ITEMS, manual=True)
+    call = calls.detail(_start())  # at dose time the child is told why nobody was called
+    assert (call["status"], call["message"]) == (
+        "unanswered", f"We did not call Ma at 08:00. {why}")
+    assert client.get("/api/parent/incoming").json() == {"call": None}
     assert sarvam_phone["requests"] == []
 
 
@@ -141,20 +151,15 @@ def test_no_number_means_the_browser(sarvam_phone):
     httpx.Response(200, text="<html>"),
     httpx.ConnectError("down"),
 ])
-def test_a_call_that_cannot_be_placed_rings_the_browser(sarvam_phone, response):
+def test_a_call_that_cannot_be_placed_says_so(sarvam_phone, response):
     sarvam_phone["response"] = response
     call_id = _start()
-    assert calls.detail(call_id)["channel"] == "browser"
-    assert client.get("/api/parent/incoming").json()["call"]["id"] == call_id
+    call = calls.detail(call_id)
+    assert (call["status"], call["message"]) == (
+        "unanswered", "We could not place the call to Ma. Please call them.")
+    assert client.get("/api/parent/incoming").json() == {"call": None}
     [event] = _events(call_id, "phone_placed")
     assert event["ok"] is False
-
-
-def test_a_number_without_a_country_code_rings_the_browser(sarvam_phone):
-    with db.connect() as conn:
-        conn.execute("UPDATE families SET phone = '98300 00000'")
-    assert calls.detail(_start())["channel"] == "browser"
-    assert sarvam_phone["requests"] == []
 
 
 def test_a_connected_call_is_done(sarvam_phone, clock):

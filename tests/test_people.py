@@ -257,7 +257,8 @@ def _hook_of(sent: dict):
 def test_deleting_the_account_removes_every_persons_data(sarvam_phone, monkeypatch):  # noqa: F811
     monkeypatch.setattr(notes, "_refusal", lambda text: "")
     monkeypatch.setattr(notes, "_translate", lambda text, lang: text)
-    asha, didi = _family()
+    asha = _family()[0]
+    didi = _add(asha, "Auntie", phone_number=OTHER)
     space = f"{asha.id}-{didi}"
     asha.client.put(f"/api/note?person={didi}", json={"text": "Kwx-note"})
     call_id = _ring(asha, didi)

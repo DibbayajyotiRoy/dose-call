@@ -2,13 +2,13 @@ import { X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
-import { api, type Language, type Medicine, type Setup } from '../../api'
+import { api, isGuest, type Language, type Medicine, type Setup } from '../../api'
 import Banner from '../../ui/Banner'
 import Button from '../../ui/Button'
 import Sheet from '../../ui/Sheet'
 import { devView } from '../devView'
 import ContactStep from './ContactStep'
-import { blankMedicine, cleanMedicine, contactErrors, toDraft } from './draft'
+import { blankMedicine, cleanMedicine, contactErrors, toDraft, withCountryCode } from './draft'
 import PrescriptionStep from './PrescriptionStep'
 import Progress from './Progress'
 import ScheduleStep from './ScheduleStep'
@@ -31,7 +31,7 @@ const DEV_STEPS: Record<string, number> = { first: WHO, contact: WHO, schedule: 
 
 /** Three short steps: who to call, the prescription, a check. All of it is saved at the end. */
 export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCancel, adding, onRemove }: Props) {
-  const [step, setStep] = useState(() => DEV_STEPS[devView ?? ''] ?? (saved.medicines.length > 0 ? CHECK : WHO))
+  const [step, setStep] = useState(() => DEV_STEPS[devView ?? ''] ?? (saved.medicines.length > 0 && (saved.phone || isGuest || !phoneCalls) ? CHECK : WHO))
   const [medicines, setMedicines] = useState(() => (devView === 'first' ? [] : saved.medicines.map(toDraft)))
   const [contact, setContact] = useState({ relation: saved.parent_name ? saved.relation : undefined, child_name: saved.child_name, parent_name: saved.parent_name, phone: saved.phone, child_phone: saved.child_phone ?? '', consent: saved.phone !== '', lang: saved.lang || languages[0]?.code || 'hi-IN' })
   const [checkContact, setCheckContact] = useState(false) // show what is wrong with the contact
@@ -68,7 +68,7 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
     }
     setSaving(true)
     setError('')
-    const phone = contact.phone.trim()
+    const phone = withCountryCode(contact.phone)
     try {
       onSaved(await api.saveSetup({ ...contact, child_name: contact.child_name.trim(), parent_name: name, phone, child_phone: phone ? contact.child_phone.trim() : '', consent: contact.consent && phone !== '', medicines: medicines.map(cleanMedicine) }, adding))
     } catch (failure) {

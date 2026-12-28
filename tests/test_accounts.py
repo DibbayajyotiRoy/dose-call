@@ -254,7 +254,7 @@ def test_ten_wrong_passwords_lock_the_name_for_a_while(clock):
 def test_delete_my_account_removes_everything_of_mine_only(sarvam_phone):  # noqa: F811
     asha, bela = User("asha"), User("bela")
     asha.setup(phone=NUMBER)
-    bela.setup(parent="Didi")
+    bela.setup(parent="Didi", phone="+91 98300 00001")
     call_id = asha.call().json()["call_id"]
     bela.call()
 
@@ -295,12 +295,17 @@ def _channel(user, response) -> str:
 
 
 def _scheduled(user) -> tuple[str, str]:
+    """("phone" or "not called", why not) of a dose-time call."""
     with store.as_account(user.id):
         call_id = calls.start("08:00", [calls.to_item(MEDICINE)])
-    placed = user.events(call_id, "phone_placed")
-    channel = user.detail(call_id)["channel"]
-    user.end(call_id)
-    return channel, placed[0]["detail"] if placed and not placed[0]["ok"] else ""
+    [placed] = user.events(call_id, "phone_placed")
+    row = user.detail(call_id)
+    assert row["channel"] == "phone"
+    if placed["ok"]:
+        user.end(call_id)
+        return "phone", ""
+    assert row["status"] == "unanswered" and row["message"].startswith("We did not call Ma at 08:00. ")
+    return "not called", placed["detail"]
 
 
 def _refused(response, words: str) -> None:
@@ -315,7 +320,7 @@ def test_phone_calls_per_account(sarvam_phone, monkeypatch, clock):  # noqa: F81
     assert asha.client.get("/api/me").json()["phone_calls_left_today"] == 0
     _refused(asha.call(), "today's phone calls")
     channel, why = _scheduled(asha)
-    assert channel == "browser" and why.startswith("limit: ")
+    assert channel == "not called" and why.startswith("limit: ")
     assert len(sarvam_phone["requests"]) == 2
     clock.tick(days=1)
     assert _channel(asha, asha.call()) == "phone"
@@ -331,18 +336,18 @@ def test_phone_limits_across_accounts(sarvam_phone, monkeypatch, limit, words): 
     bela.setup(phone="+919830000000")  # the same telephone, written another way
     assert _channel(asha, asha.call()) == "phone"
     _refused(bela.call(), words)
-    assert _scheduled(bela)[0] == "browser"
+    assert _scheduled(bela)[0] == "not called"
 
 
 @pytest.mark.parametrize("hour, minute, channel", [
-    (6, 59, "browser"), (7, 0, "phone"), (22, 30, "phone"), (22, 31, "browser"),
+    (6, 59, "not called"), (7, 0, "phone"), (22, 30, "phone"), (22, 31, "not called"),
 ])
 def test_telephones_ring_only_by_day_in_india(sarvam_phone, clock, hour, minute, channel):  # noqa: F811
     asha = User("asha")
     asha.setup(phone=NUMBER)
     clock.set(2026, 3, 10, hour, minute)
     assert _scheduled(asha)[0] == channel
-    if channel == "browser":
+    if channel == "not called":
         _refused(asha.call(), "7:00 AM")
 
 
@@ -350,7 +355,9 @@ def test_telephones_ring_only_by_day_in_india(sarvam_phone, clock, hour, minute,
 def test_only_indian_mobiles_are_rung(sarvam_phone, number):  # noqa: F811
     asha = User("asha")
     asha.setup(phone=number)
-    assert _channel(asha, asha.call()) == "browser"
+    response = asha.call()
+    assert response.status_code == 409 and "Indian mobile" in response.json()["detail"]
+    assert _scheduled(asha)[0] == "not called"
     assert sarvam_phone["requests"] == []
 
 
@@ -373,7 +380,9 @@ def test_a_call_that_was_not_placed_is_not_counted(sarvam_phone, monkeypatch):  
     asha = User("asha")
     asha.setup(phone=NUMBER)
     sarvam_phone["response"] = httpx.ConnectError("down")
-    assert _channel(asha, asha.call()) == "browser"
+    failed = asha.detail(asha.call().json()["call_id"])
+    assert (failed["status"], failed["message"]) == (
+        "unanswered", "We could not place the call to Ma. Please call them.")
     sarvam_phone["response"] = httpx.Response(200, json={"attempt_id": "a"})
     assert _channel(asha, asha.call()) == "phone"
 
@@ -490,7 +499,7 @@ def test_stop_calls_blocks_the_number_for_everyone(sarvam_phone):  # noqa: F811
     assert row["message"] == "Ma asked us to stop calling. We will not ring that number again."
     for user in (asha, bela):
         _refused(user.call(), "stop calling")
-        assert _scheduled(user)[0] == "browser"
+        assert _scheduled(user)[0] == "not called"
     assert len(sarvam_phone["requests"]) == 1
     assert "98300" not in str(store.current().records("BLOCKED"))
 

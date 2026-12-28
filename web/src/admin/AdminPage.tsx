@@ -8,7 +8,7 @@ import { parseStamp } from '../ui/format'
 
 const KEY = 'dose-call-admin-key'
 
-const COLUMNS = ['Joined', 'Last seen', 'Region', 'Device', 'From', 'Logins', 'Prescriptions', 'Phone calls', 'Browser calls', 'AI agent uses', 'Notes', 'Language', 'Phone', 'People']
+const COLUMNS = ['Joined', 'Last seen', 'Region', 'Device', 'From', 'Logins', 'Prescriptions', 'Phone calls', 'AI agent uses', 'Notes', 'Language', 'Phone', 'People']
 
 function when(stamp: string | null) {
   if (!stamp) return '—'
@@ -103,7 +103,7 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
     ['Sample families', totals.guests ?? 0],
     ['Active today', totals.active_today],
     ['Phone calls today', `${totals.phone_calls_today} of ${limits.phone_calls_per_day}`],
-    ['Browser calls today', totals.browser_calls_today],
+    ['Sample calls today', totals.browser_calls_today],
     ['Prescriptions today', totals.prescriptions_today],
   ]
   return (
@@ -144,7 +144,7 @@ function Report({ usage: { totals, limits, accounts, recent } }: { usage: Usage 
                       <span className="block w-max max-w-32 whitespace-normal break-all sm:max-w-none">{a.username}</span>
                       {a.guest && <span className="block font-normal text-muted">guest</span>}
                     </th>
-                    {[when(a.joined_at), when(a.last_seen_at), a.region, a.device, a.from, a.logins, a.prescriptions, a.phone_calls, a.browser_calls, a.agent_uses ?? null, a.notes ?? null, a.parent_lang, a.phone_masked, a.people ?? null].map((value, i) => (
+                    {[when(a.joined_at), when(a.last_seen_at), a.region, a.device, a.from, a.logins, a.prescriptions, a.phone_calls, a.agent_uses ?? null, a.notes ?? null, a.parent_lang, a.phone_masked, a.people ?? null].map((value, i) => (
                       <td key={COLUMNS[i]} className="px-3 py-2">
                         {value === null || value === '' ? '—' : value}
                       </td>

@@ -93,7 +93,7 @@ export default function ChildApp() {
         <AccountMenu
           onEdit={setup && !inSetup ? () => setEditing(true) : undefined}
           onMessages={setup && !inSetup ? () => setMessagesOpen(true) : undefined}
-          phone={{ href: `/parent?person=${who || '1'}`, name: setup?.parent_name ?? '' }}
+          phone={isGuest || phoneCalls === false ? { href: `/parent?person=${who || '1'}`, name: setup?.parent_name ?? '' } : undefined}
         />
       </div>
 

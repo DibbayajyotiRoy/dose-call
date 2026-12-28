@@ -40,11 +40,9 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
     onChange({ ...contact, relation, parent_name: suggested ? (CALLED[relation] ?? '') : contact.parent_name })
   }
   const phoneHint =
-    phoneCalls === null
-      ? undefined
-      : phoneCalls
-        ? undefined // the placeholder shows the shape
-        : "Phone calling isn't set up on this server yet, so calls ring the Dose Call page on their phone instead."
+    phoneCalls !== false
+      ? undefined // the placeholder shows the shape
+      : "Phone calling isn't set up on this server yet, so calls ring the Dose Call page on their phone instead."
 
   function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -97,7 +95,7 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
         {isGuest ? (
           <p className="leading-snug text-muted">Sign up to call a real phone.</p>
         ) : (
-          <Field label="Their phone number (optional)" hint={phoneHint} error={errors.phone}>
+          <Field label={phoneCalls === false ? 'Their phone number (optional)' : 'Their phone number'} hint={phoneHint} error={errors.phone}>
             {(control) => <input {...control} type="tel" inputMode="tel" autoComplete="off" value={contact.phone} maxLength={20} placeholder="+91 98765 43210" onChange={(e) => onChange({ ...contact, phone: e.target.value, consent: false })} />}
           </Field>
         )}

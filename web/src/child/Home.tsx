@@ -52,7 +52,7 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, me
   return (
     <main className="grid grid-cols-1 items-start gap-6 pt-2 max-md:[@media(max-height:760px)]:gap-3 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-3">
       <div className="min-w-0 space-y-2">
-        <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} />
+        <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} />
         {error && <Banner>{error}</Banner>}
       </div>
 

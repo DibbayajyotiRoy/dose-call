@@ -7,7 +7,7 @@ Logs: search for `[call 12]`. Hosted: CloudWatch log group `/aws/lambda/dose-cal
 
 | Symptom | Where to look | Likely cause |
 |---|---|---|
-| Phone does not ring, browser does | `/debug` "Phone calls" box, or `GET /api/config/phone` | a setting or the parent's number is missing |
+| "We did not call…" or "We could not place the call" | the call's page in `/debug`, or `GET /api/config/phone` | no phone number, a daily limit, outside 7 AM to 10:30 PM, or Sarvam refused |
 | "Sarvam refused the outbound call" | the HTTP code and reason in the verdict | wrong app id, version, connection or key; no credits |
 | "Waiting for the phone result" | Sarvam call logs, search the attempt id | call still going, or webhook cannot reach `DOSE_CALL_PUBLIC_URL` |
 | "Result was refused: token did not match" | `DOSE_CALL_PUBLIC_URL` | it points at another server or database |

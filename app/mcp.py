@@ -66,7 +66,7 @@ def get_schedule(_: NoArguments) -> dict:
         "parent_name": saved["parent_name"],
         "language": config.LANGUAGES[saved["lang"]],
         "medicines": saved["medicines"],
-        "calls_ring": "their telephone" if _by_phone(saved["phone"]) else "the browser page",
+        "calls_ring": _rings(saved["phone"]),
         "phone_calls_left_today": limits.phone_calls_left(saved["phone"]),
     }
 
@@ -114,8 +114,10 @@ def call_parent_now(_: NoArguments) -> dict:
     return {"call_id": call_id, "ringing": "their telephone" if phone else "the browser page"}
 
 
-def _by_phone(phone: str) -> bool:
-    return config.phone_enabled() and limits.mobile(phone) is not None
+def _rings(phone: str) -> str:
+    if limits.is_guest() or not config.phone_enabled():
+        return "the browser page"
+    return "their telephone" if limits.mobile(phone) else "nothing until a phone number is added on the website"
 
 
 def _call(call: dict) -> dict:
@@ -140,7 +142,7 @@ TOOLS = dict([
     _tool(get_people, Nothing, "The people looked after: name, relation, id and how each is doing "
           "today.", readOnlyHint=True),
     _tool(get_schedule, NoArguments, "Who is called, in which language, the medicines and their "
-          "times, and whether calls ring a telephone or the browser page.", readOnlyHint=True),
+          "times, and whether calls can ring their telephone.", readOnlyHint=True),
     _tool(get_today, NoArguments, "Today's doses and calls: whether each was answered, what came of "
           "it, the message from it, any promised call back and a note still waiting to be passed "
           "on.", readOnlyHint=True),

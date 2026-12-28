@@ -54,16 +54,17 @@ def _diagnose(call: dict, events: list[dict], now: datetime) -> tuple[str, str, 
         return "Nothing was recorded for this call.", "unknown", LOGS
     if call["channel"] == "phone":
         return _phone(call, last, why, now)
-    verdict, step, check = _browser(call, events, why, now)
-    placed = last.get("phone_placed")
-    if placed and not placed["ok"]:  # the telephone failed first: that is what to fix
-        code, _, detail = placed["detail"].partition(": ")
-        verdict = f"{NOT_PLACED.get(code, 'The phone call was not placed')}: {detail}. Rang the browser instead. {verdict}"
-        step, check = "phone_placed", "Check GET /api/config/phone and their number."
-    return verdict, step, check
+    return _browser(call, events, why, now)
 
 
 def _phone(call: dict, last: dict, why: str, now: datetime) -> tuple[str, str, str]:
+    placed = last.get("phone_placed")
+    if placed and not placed["ok"]:
+        code, _, detail = placed["detail"].partition(": ")
+        return (
+            f"{NOT_PLACED.get(code, 'The phone call was not placed')}: {detail.rstrip('.')}.",
+            "phone_placed", "Check GET /api/config/phone and their number.",
+        )
     result = last.get("phone_call")
     if result:
         status, _, reason = result["detail"].partition(" ")

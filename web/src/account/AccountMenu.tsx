@@ -12,7 +12,7 @@ const ITEM = 'flex min-h-12 w-full cursor-pointer items-center text-left font-se
 interface Props {
   onEdit?: () => void
   onMessages?: () => void
-  phone?: { href: string; name: string } // the phone page of the person on screen
+  phone?: { href: string; name: string } // the page that rings, where no real phone does
 }
 
 /** Everything that is not the home screen's one job. */
@@ -76,11 +76,13 @@ export default function AccountMenu({ onEdit, onMessages, phone }: Props) {
                   Connect your AI agent
                 </a>
               </li>
-              <li>
-                <a href={phone?.href ?? '/parent'} target="_blank" rel="noopener" className={`${ITEM} wrap-anywhere`}>
-                  Open {phone?.name ? `${phone.name}'s` : 'the'} phone page
-                </a>
-              </li>
+              {phone && (
+                <li>
+                  <a href={phone.href} target="_blank" rel="noopener" className={`${ITEM} wrap-anywhere`}>
+                    Open {phone.name ? `${phone.name}'s` : 'the'} phone page
+                  </a>
+                </li>
+              )}
               <li>
                 <button type="button" className={ITEM} onClick={() => void api.logOut()}>
                   {isGuest ? 'Leave the sample' : 'Log out'}

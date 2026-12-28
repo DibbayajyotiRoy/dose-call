@@ -103,7 +103,7 @@ def test_a_webhook_with_the_wrong_token(telephone, ring):
 def test_a_call_that_could_not_be_placed(telephone, ring, response, start):
     telephone["response"] = response
     call_id = ring()
-    assert _verdict(call_id).startswith(f"{start}. Rang the browser instead. Ringing")
+    assert _verdict(call_id) == f"{start}."
 
 
 def test_a_refusal_that_echoes_secrets_is_scrubbed(telephone, ring, caplog, monkeypatch):
