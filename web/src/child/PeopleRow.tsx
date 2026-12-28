@@ -18,7 +18,7 @@ const MARK = 'absolute -top-1 -right-1.5 grid size-4 place-items-center rounded-
 export default function PeopleRow({ people, max, current, onPick, onAdd }: Props) {
   const alone = people.length === 1
   // one person stays small and in a line; more stand avatar over name, so five fit a narrow phone
-  const item = `flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] px-1 leading-tight md:flex-row md:gap-2 md:px-2 md:text-base ${alone ? 'gap-2 px-2' : 'flex-col py-0.5 text-[0.875rem]'}`
+  const item = `flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] leading-tight transition-colors duration-150 md:flex-row md:gap-2 md:py-1.5 md:pr-3 md:pl-2 md:text-base ${alone ? 'gap-2 pr-3 pl-2' : 'flex-col gap-0.5 px-1 py-1 text-[0.875rem]'}`
   return (
     <nav aria-label="People" className="order-last min-w-0 basis-full md:order-none md:flex-1 md:basis-0">
       <ul className="flex gap-1 py-1 md:justify-center">
@@ -26,11 +26,11 @@ export default function PeopleRow({ people, max, current, onPick, onAdd }: Props
           const on = person.id === current
           return (
             <li key={person.id} className={`flex min-w-0 ${alone ? '' : 'flex-1 md:max-w-44 md:flex-initial'}`}>
-              <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(person.id)} className={`${item} w-full ${on ? 'bg-foil font-bold' : 'hover:bg-foil'}`}>
-                <span className={`relative flex shrink-0 rounded-full ${on ? 'ring-2 ring-ink' : ''}`}>
-                  <Avatar relation={person.relation} size={32} />
+              <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(person.id)} className={`${item} w-full ${on ? 'bg-white font-medium shadow-panel' : 'text-muted hover:bg-foil hover:text-ink'}`}>
+                <span className="relative flex shrink-0 rounded-full">
+                  <Avatar relation={person.relation} size={28} />
                   {urgentNow(person) ? (
-                    <span className={`${MARK} bg-problem text-[0.875rem] font-bold leading-none text-white`}>
+                    <span className={`${MARK} bg-problem text-[0.875rem] font-semibold leading-none text-white`}>
                       <span aria-hidden>!</span>
                       <span className="sr-only">May need help.</span>
                     </span>
@@ -50,8 +50,8 @@ export default function PeopleRow({ people, max, current, onPick, onAdd }: Props
         })}
         {people.length < max && (
           <li className="flex shrink-0">
-            <button type="button" onClick={onAdd} aria-label="Add a person" className={item}>
-              <span className="grid size-8 place-items-center rounded-full ring-1 ring-inset ring-edge">
+            <button type="button" onClick={onAdd} aria-label="Add a person" className={`${item} text-muted hover:bg-foil hover:text-ink`}>
+              <span className="grid size-7 place-items-center rounded-full bg-foil">
                 <Plus size={18} aria-hidden />
               </span>
               Add
@@ -67,10 +67,13 @@ export default function PeopleRow({ people, max, current, onPick, onAdd }: Props
 export function UrgentElsewhere({ person, onPick }: { person: Person; onPick: (id: string) => void }) {
   return (
     <div role="alert">
-      <button type="button" onClick={() => onPick(person.id)} className="flex min-h-11 w-full cursor-pointer items-center gap-1 rounded-[10px] px-3 text-left font-semibold text-problem ring-2 ring-inset ring-problem">
-        <span className="min-w-0 truncate">{person.name}</span>{' '}
-        <span className="shrink-0">may need help.</span>{' '}
-        <span className="ml-auto shrink-0 pl-2 underline underline-offset-4">Open</span>
+      <button type="button" onClick={() => onPick(person.id)} className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[10px] bg-white px-3 text-left font-medium text-problem shadow-panel hover:bg-problem-soft">
+        <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-problem text-[0.875rem] font-semibold leading-none text-white">
+          !
+        </span>
+        <span className="min-w-0 truncate">{person.name}</span>
+        <span className="-ml-1 shrink-0"> may need help.</span>
+        <span className="ml-auto shrink-0 pl-2 text-ink">Open</span>
       </button>
     </div>
   )

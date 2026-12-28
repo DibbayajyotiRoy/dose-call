@@ -13,8 +13,8 @@ export default function ReadingMessage() {
 
   return (
     <div className="text-center" role="status">
-      <p className="text-lg font-bold">{MESSAGES[index]}</p>
-      <p className="mt-1 text-muted">This usually takes a few seconds.</p>
+      <p className="font-medium">{MESSAGES[index]}</p>
+      <p className="mt-1 text-[0.875rem] text-muted">This usually takes a few seconds.</p>
     </div>
   )
 }

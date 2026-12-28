@@ -15,7 +15,7 @@ interface Props {
 }
 
 export const CONTROL_CLASS =
-  'min-h-12 w-full min-w-0 rounded-[10px] border-0 bg-white px-3 text-[1.0625rem] text-ink ring-1 ring-inset ring-edge placeholder:text-muted aria-invalid:ring-2 aria-invalid:ring-problem'
+  'min-h-12 w-full min-w-0 rounded-[10px] border-0 bg-white px-3 text-base text-ink ring-1 ring-inset ring-edge/60 hover:ring-edge placeholder:text-muted aria-invalid:ring-2 aria-invalid:ring-problem'
 
 /** Label, control, hint and error, wired together for screen readers. */
 export default function Field({ label, hint, error, children }: Props) {
@@ -24,7 +24,7 @@ export default function Field({ label, hint, error, children }: Props) {
   const note = error || hint
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block font-semibold">
+      <label htmlFor={id} className="mb-1.5 block text-[0.9375rem] font-medium">
         {label}
       </label>
       {children({ id, className: CONTROL_CLASS, 'aria-invalid': Boolean(error), 'aria-describedby': note ? noteId : undefined })}

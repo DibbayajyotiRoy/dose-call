@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 
 import { CONTROL_CLASS } from '../../ui/Field'
 import { MAX_TIMES } from './draft'
@@ -13,13 +13,13 @@ interface Props {
 export default function TimeList({ name, times, error, onChange }: Props) {
   return (
     <fieldset>
-      <legend className="mb-1 font-semibold">When to call</legend>
+      <legend className="mb-1.5 text-[0.9375rem] font-medium">When to call</legend>
       {times.length === 0 && (
-        <p className="mb-2 border-l-4 border-ink pl-3">Not on a daily schedule, so we won't call about it.</p>
+        <p className="mb-2 text-[0.875rem] text-muted">Not on a daily schedule, so we won't call about it.</p>
       )}
       <div className="flex flex-wrap gap-2">
         {times.map((time, index) => (
-          <div key={index} className="flex items-center rounded-[10px] ring-1 ring-inset ring-edge">
+          <div key={index} className="flex items-center rounded-[10px] ring-1 ring-inset ring-edge/60">
             <input
               type="time"
               value={time}
@@ -42,8 +42,9 @@ export default function TimeList({ name, times, error, onChange }: Props) {
           <button
             type="button"
             onClick={() => onChange([...times, ''])}
-            className="flex min-h-12 cursor-pointer items-center rounded-[10px] px-3 font-semibold underline underline-offset-4 hover:bg-foil"
+            className="flex min-h-12 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-[0.875rem] font-medium text-muted hover:bg-foil hover:text-ink"
           >
+            <Plus size={16} aria-hidden />
             Add time
           </button>
         )}

@@ -1,11 +1,11 @@
 // Shared by Button and by links that look like one.
-// `primary` is marigold: a screen's one main action. `strong` confirms a step inside a screen.
+// `primary` is a screen's one main action. `quiet` is an action in a line of text or a toolbar.
 export const VARIANTS = {
-  primary: 'bg-accent text-ink hover:bg-accent-strong',
+  primary: 'bg-ink text-white hover:bg-ink/85',
   strong: 'bg-ink text-white hover:bg-ink/85',
-  secondary: 'bg-white text-ink ring-1 ring-inset ring-edge hover:bg-foil',
-  quiet: 'text-ink underline underline-offset-4 decoration-edge hover:bg-foil',
-  danger: 'text-problem underline underline-offset-4 hover:bg-foil',
+  secondary: 'bg-white text-ink ring-1 ring-inset ring-line hover:bg-foil',
+  quiet: 'text-muted hover:bg-foil hover:text-ink',
+  danger: 'text-problem hover:bg-problem-soft',
 }
 
-export const BUTTON_CLASS = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-center font-semibold leading-tight'
+export const BUTTON_CLASS = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-center font-medium leading-tight active:scale-[0.985]'

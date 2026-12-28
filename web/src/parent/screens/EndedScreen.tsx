@@ -11,7 +11,7 @@ export default function EndedScreen({ session }: { session: CallSession }) {
     <>
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <Avatar className="mb-4 size-32" />
-        <h1 className="text-3xl font-semibold">Dose Call</h1>
+        <h1 className="text-3xl font-semibold leading-tight">Dose Call</h1>
         <p role="status" className="flex items-center gap-3 text-2xl text-white/80">
           <PhoneOff aria-hidden className="size-7 text-red-300" /> {session.labels.callEnded}
         </p>

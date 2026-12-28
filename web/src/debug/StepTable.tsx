@@ -12,7 +12,7 @@ export default function StepTable({ steps }: { steps: StepStats[] }) {
         <thead className="text-muted">
           <tr>
             {['Step', 'Count', 'Errors', 'p50', 'p95', 'Max'].map((head, index) => (
-              <th key={head} scope="col" className={`py-1 font-semibold ${index === 0 ? 'text-left' : 'pl-2'}`}>
+              <th key={head} scope="col" className={`py-1 font-medium ${index === 0 ? 'text-left' : 'pl-2'}`}>
                 {head}
               </th>
             ))}
@@ -21,11 +21,11 @@ export default function StepTable({ steps }: { steps: StepStats[] }) {
         {steps.map((step) => (
           <tbody key={step.step} className="border-t border-line">
             <tr>
-              <th scope="row" className="pt-2 text-left font-mono font-semibold">
+              <th scope="row" className="pt-2 text-left font-mono font-medium">
                 {step.step}
               </th>
               <td className="pl-2 pt-2">{step.count}</td>
-              <td className={`pl-2 pt-2 ${step.errors ? 'font-bold text-problem' : ''}`}>{step.errors}</td>
+              <td className={`pl-2 pt-2 ${step.errors ? 'font-medium text-problem' : ''}`}>{step.errors}</td>
               <td className="pl-2 pt-2">{step.p50_ms}</td>
               <td className="pl-2 pt-2">{step.p95_ms}</td>
               <td className="pl-2 pt-2">{step.max_ms}</td>

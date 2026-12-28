@@ -1,9 +1,11 @@
+import { Pencil } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 
 import type { Setup, Stopped } from '../api'
 import Banner from '../ui/Banner'
-import { clock } from '../ui/format'
+import Button from '../ui/Button'
+import Panel from '../ui/Panel'
 import Sheet from '../ui/Sheet'
 import { useNow } from '../ui/useNow'
 import CallNowCard from './CallNowCard'
@@ -15,7 +17,7 @@ import NoteBox from './NoteBox'
 import Summary from './Summary'
 import { useUrgent } from './useUrgent'
 import { useWeek } from './useWeek'
-import { dueAt, scheduleTimes } from './week'
+import { scheduleTimes } from './week'
 import WeekStrip from './WeekStrip'
 
 interface Props {
@@ -31,7 +33,10 @@ interface Props {
 
 type Open = { call: number; play?: boolean } | { day: Date } | 'messages' | null
 
-const LINK = 'inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4 decoration-edge'
+// below lg each part of the left column is its own panel; from lg they share one
+const PHONE_PANEL = 'max-lg:rounded-2xl max-lg:bg-white max-lg:shadow-panel'
+const TITLE = 'text-[0.9375rem] font-medium'
+const TOOL = 'min-h-11 px-3! text-[0.875rem]'
 
 export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, onStopped, messagesOpen, onMessagesClose }: Props) {
   const { calls, loaded, error, refresh } = useWeek()
@@ -51,72 +56,59 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, on
   }
 
   return (
-    <main className="grid grid-cols-1 items-start gap-6 pt-2 max-md:[@media(max-height:760px)]:gap-3 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-3">
-      <div className="min-w-0 space-y-2">
-        <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} onStopped={onStopped} />
-        {error && <Banner>{error}</Banner>}
-      </div>
-
-      <section aria-labelledby="week-title" className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
-        <h2 id="week-title" className="sr-only text-xl font-bold leading-tight lg:not-sr-only lg:mb-1">
-          This week
-        </h2>
-        {loaded ? (
-          <>
-            <WeekStrip setup={setup} now={now} calls={calls} onDay={(day) => setOpen({ day })} />
-            {/* an urgent call leaves no room, or attention, for the week's summary on a phone */}
-            <div className={urgent || crowded ? 'max-md:hidden' : ''}>
-              <Summary finished={finished} />
-            </div>
-          </>
-        ) : (
-          <p role="status" className="text-muted">
-            {error ? 'The week could not be loaded. Trying again…' : 'Loading the week…'}
-          </p>
-        )}
-      </section>
-
-      <div className="min-w-0 md:col-start-1 md:row-start-2">
-        <NoteBox name={name} finished={finished} />
-      </div>
-
-      <div className="hidden min-w-0 space-y-4 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:block">
-        {/* on a wide screen there is room for these; on a phone they are in the menu */}
-        <section aria-labelledby="messages-title">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="messages-title" className="text-xl font-bold leading-tight">
-              What {name} said
-            </h2>
-            {messages.length > 3 && (
-              <button type="button" onClick={() => setOpen('messages')} className={LINK}>
-                All messages
-              </button>
-            )}
+    <main className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:gap-4">
+      <div className="contents lg:flex lg:shrink-0 lg:gap-4">
+        <div className="contents lg:flex lg:w-[22.5rem] lg:shrink-0 lg:flex-col lg:rounded-2xl lg:bg-white lg:shadow-panel">
+          <div className={`order-1 space-y-2 p-4 lg:flex-1 lg:p-6 ${PHONE_PANEL}`}>
+            <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} onStopped={onStopped} />
+            {error && <Banner>{error}</Banner>}
           </div>
-          {loaded && <Messages calls={messages.slice(0, 3)} now={now} brief onOpen={openCall} />}
-        </section>
-        <section aria-labelledby="schedule-title">
-          <h2 id="schedule-title" className="mb-1 text-xl font-bold leading-tight">
-            Schedule
-          </h2>
-          <ul className="max-h-40 overflow-y-auto" tabIndex={0} aria-labelledby="schedule-title">
-            {scheduleTimes(setup).map((time) => (
-              <li key={time} className="flex gap-3 leading-snug">
-                <span className="w-20 shrink-0 font-semibold tabular-nums">{clock(time)}</span>
-                <span className="min-w-0 wrap-break-word first-letter:uppercase">{dueAt(setup, time)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <nav aria-label="More" className="flex flex-wrap gap-x-4 border-t border-line">
-          <button type="button" onClick={onEdit} className={LINK}>
-            Edit schedule
-          </button>
-          <a href="/connect" className={LINK}>
-            Connect your AI agent
-          </a>
-        </nav>
+          <div className={`order-3 p-1 lg:border-t lg:border-line lg:p-3 ${PHONE_PANEL}`}>
+            <NoteBox name={name} finished={finished} />
+          </div>
+        </div>
+
+        <Panel aria-labelledby="week-title" className="order-2 p-2 lg:flex-1 lg:px-5 lg:pt-3 lg:pb-4">
+          {/* on a phone the grid needs no heading, and editing is in the menu */}
+          <div className="sr-only lg:not-sr-only lg:mb-1 lg:flex lg:items-center lg:justify-between lg:gap-3">
+            <h2 id="week-title" className={TITLE}>
+              This week
+            </h2>
+            <Button variant="quiet" className={`${TOOL} -mr-3 max-lg:hidden`} onClick={onEdit}>
+              <Pencil size={16} aria-hidden />
+              Edit schedule
+            </Button>
+          </div>
+          {loaded ? (
+            <>
+              <WeekStrip setup={setup} now={now} calls={calls} onDay={(day) => setOpen({ day })} />
+              {/* an urgent call leaves no room, or attention, for the week's summary on a phone */}
+              <div className={urgent || crowded ? 'max-lg:hidden' : scheduleTimes(setup).length > 4 ? 'max-lg:[@media(max-height:760px)]:hidden' : ''}>
+                <Summary finished={finished} />
+              </div>
+            </>
+          ) : (
+            <p role="status" className="p-2 text-muted">
+              {error ? 'The week could not be loaded. Trying again…' : 'Loading the week…'}
+            </p>
+          )}
+        </Panel>
       </div>
+
+      {/* on a wide screen there is room for these; on a phone they are in the menu */}
+      <Panel aria-labelledby="messages-title" className="order-4 hidden min-h-0 flex-col px-5 py-3 lg:flex">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <h2 id="messages-title" className={TITLE}>
+            What {name} said
+          </h2>
+          {messages.length > 3 && (
+            <Button variant="quiet" className={`${TOOL} -mr-3`} onClick={() => setOpen('messages')}>
+              All messages
+            </Button>
+          )}
+        </div>
+        <div className="min-h-0 overflow-y-auto">{loaded && <Messages calls={messages.slice(0, 3)} now={now} brief onOpen={openCall} />}</div>
+      </Panel>
 
       <AnimatePresence>
         {openedCall ? (

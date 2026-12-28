@@ -40,7 +40,7 @@ export default function InCallScreen({ session }: { session: CallSession }) {
         </div>
       </header>
 
-      <p role="status" className={`mt-5 flex items-center justify-center gap-3 text-3xl leading-snug font-bold text-balance [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:text-2xl ${tone}`}>
+      <p role="status" className={`mt-5 flex items-center justify-center gap-3 text-3xl leading-snug font-semibold text-balance [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:text-2xl ${tone}`}>
         <motion.span
           key={session.state}
           aria-hidden
@@ -69,7 +69,7 @@ export default function InCallScreen({ session }: { session: CallSession }) {
               type="button"
               onClick={session.doneSpeaking}
               whileTap={{ scale: 0.96 }}
-              className="flex min-h-18 [@media(max-height:700px)]:min-h-14 w-full items-center justify-center gap-3 rounded-full bg-white px-6 py-2 text-xl leading-snug font-bold text-balance text-call-bg"
+              className="flex min-h-18 [@media(max-height:700px)]:min-h-14 w-full items-center justify-center gap-3 rounded-full bg-white px-6 py-2 text-xl leading-snug font-semibold text-balance text-call-bg"
             >
               <Check aria-hidden className="size-7 text-taken" strokeWidth={3} />
               {labels.done}

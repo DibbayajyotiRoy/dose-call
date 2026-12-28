@@ -2,15 +2,15 @@ import type { TagState } from './callState'
 
 /* One bubble of a medicine strip. Shape and mark differ, not only colour. */
 const LOOKS: Record<TagState, string> = {
-  taken: 'bg-taken text-white',
+  taken: 'bg-taken-soft text-taken',
   problem: 'bg-problem text-white',
-  unanswered: 'bg-unanswered text-white',
-  ended_early: 'bg-unanswered text-white',
-  not_yet: 'border-2 border-ink bg-white bg-[linear-gradient(to_top,var(--color-ink)_50%,transparent_50%)]',
-  calling: 'border-2 border-ink bg-white text-ink motion-safe:animate-pulse',
-  upcoming: 'border-2 border-edge bg-[#cdd3da] shadow-[inset_0_0_0_3px_white]',
-  starts_tomorrow: 'border-2 border-dashed border-edge',
-  none: 'border-2 border-dashed border-edge',
+  unanswered: 'bg-line text-unanswered',
+  ended_early: 'bg-line text-unanswered',
+  not_yet: 'border-[1.5px] border-ink bg-white bg-[linear-gradient(to_top,var(--color-ink)_50%,transparent_50%)]',
+  calling: 'bg-accent text-ink motion-safe:animate-pulse',
+  upcoming: 'border-[1.5px] border-edge/70',
+  starts_tomorrow: 'border-[1.5px] border-dashed border-edge/70',
+  none: 'border-[1.5px] border-dashed border-edge/70',
 }
 
 const MARKS: Partial<Record<TagState, string>> = {
@@ -25,7 +25,7 @@ export default function Bubble({ state, className = 'size-8' }: { state: TagStat
   return (
     <span aria-hidden className={`grid shrink-0 place-items-center rounded-full ${LOOKS[state]} ${className}`}>
       {MARKS[state] && (
-        <svg viewBox="0 0 24 24" className="size-3/4" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 24 24" className="size-3/4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <path d={MARKS[state]} />
         </svg>
       )}

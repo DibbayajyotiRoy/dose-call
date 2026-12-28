@@ -23,17 +23,23 @@ export default function MedicineCard({ medicine, parent, errors, onChange, onRem
   const label = medicine.name || 'this medicine'
 
   if (!open) {
-    const times = medicine.times.map(clock).join(', ') || "no daily time, so we won't call"
     return (
-      <div className="flex items-center gap-3 border-b border-line pb-2">
+      <div className="flex items-center gap-3 py-2.5">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-bold leading-tight break-words">
-            {medicine.name} <span className="font-medium text-muted">{medicine.dose}</span>
+          <h2 className="font-medium leading-snug break-words">
+            {medicine.name} <span className="font-normal text-muted">{medicine.dose}</span>
           </h2>
-          <p className="text-[0.9375rem] leading-snug text-muted break-words first-letter:uppercase">{medicine.purpose || 'What it is for: not set'}</p>
-          <p className="text-[0.9375rem] font-semibold tabular-nums">{times}</p>
+          <p className="text-[0.875rem] leading-snug text-muted break-words first-letter:uppercase">{medicine.purpose || 'What it is for: not set'}</p>
+          {medicine.times.length === 0 && <p className="text-[0.875rem] leading-snug">No daily time, so we won't call</p>}
         </div>
-        <Button variant="secondary" className="px-3.5" aria-label={`Edit ${label}`} onClick={() => setOpen(true)}>
+        <p className="shrink-0 text-right text-[0.875rem] leading-snug tabular-nums">
+          {medicine.times.map((time) => (
+            <span key={time} className="block">
+              {clock(time)}
+            </span>
+          ))}
+        </p>
+        <Button variant="quiet" className="-mr-3 min-h-11! px-3! text-[0.875rem]" aria-label={`Edit ${label}`} onClick={() => setOpen(true)}>
           Edit
         </Button>
       </div>
@@ -41,9 +47,9 @@ export default function MedicineCard({ medicine, parent, errors, onChange, onRem
   }
 
   return (
-    <div className="space-y-3 border-b-2 border-ink pb-4">
+    <div className="space-y-3 py-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="min-w-0 truncate text-xl font-bold">{medicine.name || 'New medicine'}</h2>
+        <h2 className="min-w-0 truncate text-[0.9375rem] font-medium">{medicine.name || 'New medicine'}</h2>
         <Button variant="danger" className="-mr-3 px-3" onClick={onRemove} aria-label={`Remove ${label}`}>
           Remove
         </Button>

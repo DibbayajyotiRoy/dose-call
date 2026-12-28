@@ -5,7 +5,7 @@ import { api, isGuest, type Call, type Setup, type Stopped } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
 import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
-import { isLive } from '../ui/callState'
+import { isLive, STATE_LABELS } from '../ui/callState'
 import { clock, dateKey, daysAgo } from '../ui/format'
 import { headline, liveLine, untilWhen } from './headline'
 import StopCalls from './StopCalls'
@@ -53,6 +53,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
   const busy = starting || Boolean(call)
   const today = dateKey(daysAgo(0))
   const latest = calls.find((c) => c.date === today)
+  const finished = calls.find((c) => c.date === today && !isLive(c))
 
   // asked again after each try and each new call, scheduled ones included
   useEffect(() => {
@@ -78,90 +79,126 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
     }
   }
 
-  const { title, again } = urgent ? { title: `Call ${name.length > 10 ? 'them' : name} now. It may be urgent.`, again: '' } : busy ? { title: liveLine(name, call, answered, seconds), again: '' } : needsNumber ? { title: `Add ${name}'s phone number.`, again: '' } : setup.stopped ? { title: `Calls to ${name} are stopped.`, again: untilWhen(setup.stopped) } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
+  const { title, again } = urgent ? { title: `Call ${name.length > 10 ? 'them' : name} now.\nIt may be urgent.`, again: '' } : busy ? { title: liveLine(name, call, answered, seconds), again: '' } : needsNumber ? { title: `Add ${name}'s phone number.`, again: '' } : setup.stopped ? { title: `Calls to ${name} are stopped.`, again: untilWhen(setup.stopped) } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
   // the server's words about the latest call, unless the headline already says them
-  const said = urgent ? (urgent.message ? urgent : undefined) : !busy && latest?.status === 'done' && latest.message && !title.includes(latest.message) ? latest : undefined
+  // a dose taken needs no more words. Kept, unseen, during a call so nothing below it moves.
+  const said = urgent ? (urgent.message ? urgent : undefined) : finished?.status === 'done' && finished.outcome !== 'taken' && finished.message && !title.includes(finished.message) ? finished : undefined
   const heard = urgent ?? latest
   const dial = urgent && setup.phone // their own number to ring, when there is one
   const page = (
-    <a href={phonePage} target="_blank" rel="noopener" className="inline-block py-1 font-semibold text-ink underline underline-offset-4">
+    <a href={phonePage} target="_blank" rel="noopener" className="inline-block font-medium text-ink underline underline-offset-4">
       {name}'s phone page
     </a>
   )
+  // what to do while the call is on
+  const how = isGuest ? (
+    answered ? `You are ${name}, in the other tab.` : `Answer in the other tab, as ${name}.`
+  ) : !call ? (
+    'Starting the call.'
+  ) : call.channel === 'phone' ? (
+    `On ${name}'s phone. The answer shows here.`
+  ) : (
+    <>
+      Keep this page open. {name} answers on {page}.
+    </>
+  )
 
   return (
-    <section aria-label="Today">
-      {justSetUp && !urgent && <p className="mb-2 font-semibold leading-snug">All set.</p>}
-      <h1 aria-live="polite" className={`text-[1.625rem] font-bold leading-[1.15] text-balance wrap-break-word sm:text-4xl ${urgent ? 'text-problem' : title.length > 48 ? 'line-clamp-3' : ''}`}>
-        {title}
-      </h1>
-      {needsNumber && !busy && !urgent && <p className="mt-2 leading-snug text-muted">Then we can call at each medicine time.</p>}
-      {!isGuest && !needsNumber && !busy && !urgent && loaded && (
-        <p className="mt-2 leading-snug text-muted text-pretty">
-          {again || (title.startsWith('First call') ? null : next.when ? `${justSetUp && calls.length === 0 ? 'First' : 'Next'} call ${next.when}.` : 'You can still call right now.')}
-          {!again && phoneCalls === false && <> Rings on {page}.</>}
-          {!again && phoneRings && next.offHours && ' We only call from 7 AM to 10:30 PM. Please change the time.'}
-          {!again && phoneRings && !next.offHours && <span className="hidden sm:inline"> To {setup.phone.replaceAll(' ', '\u00a0')}.</span>}
-          {phoneRings && left !== null && <span className={left === 0 ? '' : 'hidden sm:inline'}> {left} {left === 1 ? 'call' : 'calls'} left today.</span>}
-        </p>
-      )}
-      {said && (
-        <button type="button" onClick={() => onOpen(said.id)} className="mt-2 block min-h-11 cursor-pointer text-left leading-snug">
-          <span className={`wrap-break-word ${urgent ? 'line-clamp-3' : 'line-clamp-2'}`}>{said.message}</span>
-        </button>
-      )}
-      {dial && (
-        <a href={`tel:${dial.replace(/[ -]/g, '')}`} className={`${BUTTON_CLASS} mt-4 min-h-14 w-full text-xl wrap-break-word ${VARIANTS.primary}`}>
-          <Phone size={22} className="shrink-0" aria-hidden />
-          {name.length > 10 ? 'Phone them yourself' : `Phone ${name} yourself`}
-        </a>
-      )}
-      {busy ? (
-        <div ref={status} tabIndex={-1} className="mt-4 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-y border-line py-2">
-          <PhoneCall size={26} className="shrink-0 motion-safe:animate-pulse" aria-hidden />
-          {answered && (
-            <span role="timer" aria-label="Time on the call" className="text-3xl font-bold tabular-nums">
-              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
-            </span>
-          )}
-          <p className="min-w-0 flex-1 basis-40 leading-snug text-pretty">
-            {urgent && `${liveLine(name, call, answered, seconds)} `}
-            {isGuest ? (
+    <section aria-label="Today" className="flex h-full flex-col">
+      {justSetUp && !urgent && <p className="mb-2 font-medium leading-snug">All set.</p>}
+      {/* room is always held, so a new sentence does not move the button */}
+      <div className={urgent ? '' : 'min-h-[5.5rem] lg:min-h-24'}>
+        <h1 aria-live="polite" className={`text-[1.5rem] font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
+          {title}
+        </h1>
+        {needsNumber && !busy && !urgent && <p className="mt-2 text-[0.875rem] leading-snug text-muted">Then we can call at each medicine time.</p>}
+        {!needsNumber && !urgent && (
+          <p className="mt-1 text-[0.875rem] leading-snug text-muted text-pretty">
+            {busy ? (
+              how
+            ) : !isGuest && loaded ? (
               <>
-                {answered ? `You are ${name}, in the other tab.` : `Answer in the other tab, as ${name}.`}
+                {again || (title.startsWith('First call') ? null : next.when ? `${justSetUp && calls.length === 0 ? 'First' : 'Next'} call ${next.when}.` : 'You can still call right now.')}
+                {!again && phoneCalls === false && <> Rings on {page}.</>}
+                {!again && phoneRings && next.offHours && ' We only call from 7 AM to 10:30 PM. Please change the time.'}
+                {phoneRings && left !== null && left <= 2 && (
+                  <>
+                    {' '}
+                    {left} {left === 1 ? 'call' : 'calls'} left today.
+                  </>
+                )}
+              </>
+            ) : null}
+          </p>
+        )}
+        {said && (
+          <button type="button" onClick={() => onOpen(said.id)} className={`mt-1 block min-h-11 w-full cursor-pointer rounded-lg text-left leading-snug ${busy && !urgent ? 'invisible' : ''}`}>
+            <span className={`wrap-break-word ${urgent ? 'line-clamp-3' : 'line-clamp-2'}`}>{said.message}</span>
+          </button>
+        )}
+      </div>
+      {/* on a laptop the actions sit at the panel's foot, above the note */}
+      <div className="lg:mt-auto">
+        {dial && (
+          <a href={`tel:${dial.replace(/[ -]/g, '')}`} className={`${BUTTON_CLASS} mt-3 min-h-14 w-full wrap-break-word ${VARIANTS.primary}`}>
+            <Phone size={20} className="shrink-0" aria-hidden />
+            {name.length > 10 ? 'Phone them yourself' : `Phone ${name} yourself`}
+          </a>
+        )}
+        {busy ? (
+          // the call takes the button's place, at the button's size
+          <div ref={status} tabIndex={-1} className={`flex items-center justify-center gap-3 rounded-[10px] bg-accent font-medium ${dial ? 'mt-2 h-12' : 'mt-3 h-14'}`}>
+            <PhoneCall size={20} className="shrink-0 motion-safe:animate-pulse" aria-hidden />
+            {answered ? (
+              <span role="timer" aria-label="Time on the call" className="text-xl font-semibold tabular-nums">
+                {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+              </span>
+            ) : (
+              STATE_LABELS.calling
+            )}
+          </div>
+        ) : needsNumber && !urgent ? (
+          <Button className="mt-3 min-h-14 w-full" onClick={onEdit}>
+            <Phone size={20} className="shrink-0" aria-hidden />
+            Add phone number
+          </Button>
+        ) : (
+          /* in an emergency, never let the AI's call pass for ringing them yourself */
+          <Button variant={urgent ? 'secondary' : 'primary'} className={`w-full wrap-break-word ${dial ? 'mt-2' : 'mt-3 min-h-14'}`} onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
+            <Phone size={20} className="shrink-0" aria-hidden />
+            {urgent ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
+          </Button>
+        )}
+        {!(needsNumber && !urgent) && (
+          <div className={`-mx-3 mt-1 flex min-h-11 flex-wrap items-center justify-between gap-x-2 ${urgent || isGuest ? 'empty:hidden' : ''}`}>
+            {busy ? (
+              <p className="px-3 text-[0.875rem] leading-snug text-muted text-pretty">
+                {urgent && (
+                  <>
+                    {liveLine(name, call, answered, seconds)} {how}
+                  </>
+                )}
                 {/* also the way in when the browser blocked the new tab; not during the call, it would reload it */}
-                {!answered && (
-                  <a href={phonePage} target={PHONE_TAB} className="flex min-h-11 items-center font-semibold underline underline-offset-4">
+                {isGuest && !answered && (
+                  <a href={phonePage} target={PHONE_TAB} className="flex min-h-11 items-center font-medium text-ink underline underline-offset-4">
                     Open {name}'s phone
                   </a>
                 )}
+              </p>
+            ) : (
+              <>
+                {!isGuest && !urgent && <StopCalls name={name} stopped={setup.stopped ?? null} onChange={onStopped} />}
+                {heard?.has_recording && (
+                  <Button variant="quiet" className="min-h-11 px-3! text-[0.875rem]" onClick={() => onHear(heard.id)}>
+                    <Play size={16} aria-hidden />
+                    Hear the call
+                  </Button>
+                )}
               </>
-            ) : !call ? 'Starting the call.' : call.channel === 'phone' ? `On ${name}'s phone. The answer shows here.` : <>Keep this page open. {name} answers on {page}.</>}
-          </p>
-        </div>
-      ) : needsNumber && !urgent ? (
-        <Button className="mt-4 min-h-14 w-full text-xl" onClick={onEdit}>
-          <Phone size={22} className="shrink-0" aria-hidden />
-          Add phone number
-        </Button>
-      ) : (
-        <>
-          {/* in an emergency, never let the AI's call pass for ringing them yourself */}
-          <Button variant={urgent ? 'secondary' : 'primary'} className={`w-full wrap-break-word ${dial ? 'mt-2' : urgent ? 'mt-4' : 'mt-4 min-h-14 text-xl'}`} onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
-            <Phone size={22} className="shrink-0" aria-hidden />
-            {urgent ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
-          </Button>
-          <div className={`flex flex-wrap gap-x-6 ${dial ? 'mt-1' : 'mt-2'}`}>
-            {heard?.has_recording && (
-              <Button variant="quiet" className="min-h-11 px-0!" onClick={() => onHear(heard.id)}>
-                <Play size={18} aria-hidden />
-                Hear the call
-              </Button>
             )}
-            {!isGuest && !urgent && <StopCalls name={name} stopped={setup.stopped ?? null} onChange={onStopped} />}
           </div>
-        </>
-      )}
+        )}
+      </div>
       {error && (
         <div className="mt-2">
           <Banner>{error}</Banner>

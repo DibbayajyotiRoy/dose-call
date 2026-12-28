@@ -7,7 +7,7 @@ export default function CallbackNote({ call, now }: { call: Call; now: Date }) {
   const at = parseStamp(call.callback_at)
   if (at <= now) return null
   return (
-    <span className="block font-semibold tabular-nums">
+    <span className="block text-[0.875rem] font-medium tabular-nums">
       Calling again at {clock(at.toTimeString().slice(0, 5))}
     </span>
   )

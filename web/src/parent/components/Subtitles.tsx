@@ -22,7 +22,7 @@ function Bubble({ text, speaker, pending, newest, labels }: Line & { newest: boo
       initial={{ opacity: 0, y: still ? 0 : 12 }}
       animate={{ opacity: pending ? 0.75 : 1, y: 0 }}
       aria-hidden={pending} // only the finished sentence is announced
-      className={`flex gap-3 rounded-xl px-4 py-3 text-left ${size(text, newest)} ${agent ? 'mr-3 bg-white/12 font-semibold' : 'ml-8 bg-foil font-medium text-ink'}`}
+      className={`flex gap-3 rounded-2xl px-4 py-3 text-left ${size(text, newest)} ${agent ? 'mr-3 bg-white/12 font-medium' : 'ml-8 bg-foil text-ink'}`}
     >
       {agent ? (
         <span role="img" aria-label={labels.agentSaid} className="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-white">

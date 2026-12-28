@@ -20,8 +20,8 @@ export default function Summary({ finished }: { finished: string }) {
 
   if (!summary) return null
   return (
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-6 block md:mt-2 min-h-11 w-full cursor-pointer text-left leading-snug">
-      <span className={open ? 'block' : 'line-clamp-2 lg:line-clamp-4'}>{summary}</span>
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-1 block min-h-11 w-full cursor-pointer rounded-lg px-1 text-left text-[0.875rem] leading-snug text-muted hover:text-ink">
+      <span className={open ? 'block' : 'line-clamp-2'}>{summary}</span>
     </button>
   )
 }

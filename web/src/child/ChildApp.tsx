@@ -86,8 +86,8 @@ export default function ChildApp() {
   const elsewhere = people && urgentElsewhere(people, who)
 
   return (
-    <div className={`mx-auto flex w-full flex-col gap-3 px-4 pt-1 sm:px-6 sm:pt-3 ${inSetup ? 'h-dvh max-w-[36rem] pb-2' : 'min-h-full max-w-[36rem] pb-3 md:max-w-6xl'}`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-line">
+    <div className={`mx-auto flex w-full flex-col gap-3 px-3 pt-1 sm:px-6 sm:pt-3 ${inSetup ? 'h-dvh max-w-[36rem] pb-2' : `min-h-full max-w-[36rem] pb-3 lg:max-w-[73rem] lg:pb-6 ${setup ? 'lg:h-dvh lg:min-h-[40rem]' : ''}`}`}>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 px-1 lg:px-0">
         <Brand />
         {people && !inSetup && people.some((person) => person.set_up) && <PeopleRow people={people} max={max} current={who} onPick={pick} onAdd={() => setAdding(true)} />}
         <AccountMenu
@@ -99,7 +99,7 @@ export default function ChildApp() {
 
       {keyMissing && (
         <Banner tone="warning">
-          Calls and photo reading are switched off: the server has no Sarvam key. Add <code className="font-semibold">SARVAM_API_KEY</code> and restart it.
+          Calls and photo reading are switched off: the server has no Sarvam key. Add <code className="font-medium">SARVAM_API_KEY</code> and restart it.
         </Banner>
       )}
 
@@ -134,9 +134,9 @@ export default function ChildApp() {
       ) : (
         <>
           {isGuest && (
-            <p className="leading-snug text-muted text-pretty">
+            <p className="px-1 text-[0.875rem] leading-snug text-muted text-pretty">
               Sample family. Tap {setup.parent_name.length > 10 ? 'Call now' : `Call ${setup.parent_name} now`}, answer as {setup.parent_name}, and see the answer here.{' '}
-              <button type="button" onClick={() => void api.logOut()} className="-my-3 min-h-11 min-w-11 cursor-pointer font-semibold text-ink underline underline-offset-4 decoration-edge">
+              <button type="button" onClick={() => void api.logOut()} className="-my-3 min-h-11 min-w-11 cursor-pointer font-medium text-ink underline underline-offset-4 decoration-edge">
                 Sign up
               </button>
             </p>

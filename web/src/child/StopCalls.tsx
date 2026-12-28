@@ -35,13 +35,13 @@ export default function StopCalls({ name, stopped, onChange }: { name: string; s
   return (
     <>
       {stopped ? (
-        <Button variant="quiet" className="min-h-11 px-0!" disabled={busy} onClick={() => void send(api.startCalls)}>
-          <Play size={18} aria-hidden />
+        <Button variant="quiet" className="min-h-11 px-3! text-[0.875rem]" disabled={busy} onClick={() => void send(api.startCalls)}>
+          <Play size={16} aria-hidden />
           Start calls again
         </Button>
       ) : (
-        <Button variant="quiet" className="min-h-11 px-0!" onClick={() => setAsking(true)}>
-          <CirclePause size={18} aria-hidden />
+        <Button variant="quiet" className="min-h-11 px-3! text-[0.875rem]" onClick={() => setAsking(true)}>
+          <CirclePause size={16} aria-hidden />
           Stop calls
         </Button>
       )}
@@ -49,14 +49,14 @@ export default function StopCalls({ name, stopped, onChange }: { name: string; s
       <AnimatePresence>
         {asking && (
           <Sheet title={`Stop calls to ${name}?`} onClose={() => setAsking(false)}>
-            <div className="space-y-2">
+            <div className="space-y-2 p-px">
               {CHOICES.map(([label, days]) => (
                 <Button key={label} variant="secondary" className="min-h-14 w-full" disabled={busy} onClick={() => void send(() => api.stopCalls(days))}>
                   {label}
                 </Button>
               ))}
             </div>
-            <p className="text-muted">We won't call at medicine times. You can still tap Call now.</p>
+            <p className="text-[0.875rem] text-muted">We won't call at medicine times. You can still tap Call now.</p>
             {error && <Banner>{error}</Banner>}
           </Sheet>
         )}

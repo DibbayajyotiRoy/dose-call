@@ -1,10 +1,11 @@
-import { X } from 'lucide-react'
+import { ChevronLeft, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
 import { api, isGuest, type Language, type Medicine, type Setup } from '../../api'
 import Banner from '../../ui/Banner'
 import Button from '../../ui/Button'
+import Panel from '../../ui/Panel'
 import Sheet from '../../ui/Sheet'
 import { devView } from '../devView'
 import ContactStep from './ContactStep'
@@ -94,24 +95,26 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
 
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex items-center gap-3">
+      <div className="flex items-start gap-2">
         {step > WHO && (
-          <button type="button" onClick={() => go(step - 1)} className="min-h-11 min-w-11 shrink-0 cursor-pointer font-semibold underline underline-offset-4">
+          <button type="button" onClick={() => go(step - 1)} className="-ml-2 flex min-h-11 shrink-0 cursor-pointer items-center gap-0.5 rounded-[10px] pl-1 pr-2 text-[0.875rem] font-medium text-muted hover:bg-foil hover:text-ink">
+            <ChevronLeft size={18} aria-hidden />
             Back
           </button>
         )}
         <Progress step={step} />
         {onCancel && (
-          <button type="button" onClick={onCancel} aria-label="Close without saving" className="-mr-3 grid size-11 shrink-0 cursor-pointer place-items-center rounded-[10px] hover:bg-foil">
-            <X size={22} aria-hidden />
+          <button type="button" onClick={onCancel} aria-label="Close without saving" className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-[10px] text-muted hover:bg-foil hover:text-ink">
+            <X size={18} aria-hidden />
           </button>
         )}
       </div>
 
+      <Panel className="flex min-h-0 flex-col overflow-hidden">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={step}
-          className="flex min-h-0 flex-1 flex-col"
+          className="flex min-h-0 flex-col"
           initial={{ opacity: 0, x: reduced ? 0 : 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: reduced ? 0 : -24 }}
@@ -151,6 +154,7 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
           )}
         </motion.div>
       </AnimatePresence>
+      </Panel>
 
       <AnimatePresence>
         {removing && (

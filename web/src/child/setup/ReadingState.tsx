@@ -17,8 +17,8 @@ interface Props {
 export default function ReadingState({ preview, name, error, onRetry, onStartOver }: Props) {
   const reduced = useReducedMotion()
   return (
-    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
-      <div className="relative overflow-hidden rounded-xl border border-line">
+    <div className="min-h-0 space-y-3 overflow-y-auto p-4 sm:px-6 sm:py-5">
+      <div className="relative overflow-hidden rounded-[10px] border border-line">
         {preview ? (
           <img src={preview} alt="Your prescription" className="mx-auto max-h-[38dvh] w-full object-contain" />
         ) : (
@@ -30,7 +30,7 @@ export default function ReadingState({ preview, name, error, onRetry, onStartOve
         {!error && !reduced && (
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 h-20 border-b-4 border-accent"
+            className="pointer-events-none absolute inset-x-0 h-20 border-b border-accent"
             initial={{ top: '-20%' }}
             animate={{ top: '100%' }}
             transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', repeatType: 'reverse' }}

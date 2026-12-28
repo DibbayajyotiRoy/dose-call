@@ -18,7 +18,7 @@ export default function WaitingScreen({ session }: { session: CallSession }) {
   return (
     <>
       <div className="mt-[10vh] flex flex-col gap-2">
-        <p className="text-8xl font-light tracking-tight tabular-nums">
+        <p className="text-8xl font-normal tracking-tight tabular-nums">
           {now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[ap]m$/i, '')}
         </p>
         <p className="text-xl text-white/75">
@@ -28,7 +28,7 @@ export default function WaitingScreen({ session }: { session: CallSession }) {
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
         <motion.div
           aria-hidden
-          className="grid size-28 place-items-center rounded-full bg-white/8 text-call-answer"
+          className="grid size-28 place-items-center rounded-full bg-white/8 text-white/75"
           animate={still ? undefined : { scale: [1, 1.06, 1] }}
           transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
         >

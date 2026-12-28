@@ -34,7 +34,7 @@ export default function ParentApp() {
 
   // Dark status bar to match the call screen.
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#14161a')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#131313')
   }, [])
 
   return (
@@ -51,7 +51,7 @@ export default function ParentApp() {
         >
           {isGuest && (
             // the sample's visitor is playing the parent, and may not read their language
-            <p lang="en" role="status" className="mb-3 w-full rounded-xl bg-white/10 px-4 py-2 text-lg leading-snug text-balance">
+            <p lang="en" role="status" className="mb-3 w-full rounded-[10px] bg-white/10 px-4 py-2 text-lg leading-snug text-balance">
               {session.state === 'ended' ? 'Now go back to the first tab to see the answer.' : `You are ${session.name || 'the parent'}. Say: yes, I took it.`}
             </p>
           )}

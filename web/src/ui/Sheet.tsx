@@ -32,25 +32,25 @@ export default function Sheet({ title, onClose, children }: Props) {
         event.preventDefault()
         onClose()
       }}
-      className="fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none items-end justify-center border-0 bg-transparent p-0 text-ink backdrop:bg-transparent sm:items-center sm:p-6"
+      className="fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none items-end justify-center overflow-clip border-0 bg-transparent p-0 text-ink backdrop:bg-transparent sm:items-center sm:p-6"
     >
       <motion.div
         aria-hidden
-        className="absolute inset-0 bg-ink/55"
+        className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]"
         onClick={onClose}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
       />
       <motion.div
-        className="relative flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-xl bg-white sm:rounded-xl"
+        className="relative flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-2xl bg-white shadow-sheet sm:rounded-2xl"
         initial={reduced ? { opacity: 0 } : { y: '100%' }}
         animate={reduced ? { opacity: 1 } : { y: 0 }}
         exit={reduced ? { opacity: 0 } : { y: '100%', transition: { duration: 0.18 } }}
         transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
       >
-        <header className="mx-5 mb-4 flex items-center justify-between gap-3 border-b border-line py-2">
-          <h2 id={titleId} className="text-xl font-bold leading-tight text-balance">
+        <header className="mx-5 mb-4 flex items-center justify-between gap-3 pt-3">
+          <h2 id={titleId} className="text-lg font-semibold leading-tight text-balance">
             {title}
           </h2>
           <button type="button" autoFocus onClick={onClose} aria-label="Close" className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-[10px] -mr-3 hover:bg-foil">

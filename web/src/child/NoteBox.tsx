@@ -143,16 +143,16 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
     editor = (
       <>
         <p className="flex items-baseline gap-3">
-          <span role="status" className="font-semibold">
+          <span role="status" className="font-medium">
             Recording
           </span>
-          <span className="text-4xl font-bold tabular-nums">0:{String(recorder.seconds).padStart(2, '0')}</span>
+          <span className="text-3xl font-semibold tabular-nums">0:{String(recorder.seconds).padStart(2, '0')}</span>
           <span className="text-muted tabular-nums">of 0:{MAX_SECONDS}</span>
         </p>
         <div aria-hidden className="h-1 bg-foil">
           <div className="h-full bg-ink transition-[width] duration-1000 ease-linear" style={{ width: `${(recorder.seconds / MAX_SECONDS) * 100}%` }} />
         </div>
-        <Button variant="strong" autoFocus className="min-h-14 w-full text-xl" onClick={recorder.stop}>
+        <Button variant="strong" autoFocus className="min-h-14 w-full" onClick={recorder.stop}>
           Stop
         </Button>
         {typeInstead}
@@ -168,8 +168,8 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
   } else if (note && (mode === 'view' || (saving && !draft))) {
     editor = (
       <>
-        <p className="text-muted">{note.delivered_at ? `${name} heard this ${when(note.delivered_at)}.` : `We'll tell ${name} on the next call:`}</p>
-        <p className="text-xl font-semibold leading-snug wrap-break-word">“{note.text}”</p>
+        <p className="text-[0.875rem] text-muted">{note.delivered_at ? `${name} heard this ${when(note.delivered_at)}.` : `We'll tell ${name} on the next call:`}</p>
+        <p className="text-lg font-medium leading-snug wrap-break-word">“{note.text}”</p>
         {error && <Banner>{error}</Banner>}
         {pending ? (
           <div className="flex flex-wrap gap-2">
@@ -191,7 +191,7 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
   } else if (mode === 'edit' || (saving && draft)) {
     editor = (
       <form onSubmit={save} noValidate>
-        <label htmlFor="note" className="mb-1 block font-semibold">
+        <label htmlFor="note" className="mb-1 block font-medium">
           Your note for {name}
         </label>
         <textarea
@@ -206,7 +206,7 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
           className={`${CONTROL_CLASS} block py-2 leading-snug`}
         />
         <div className="mt-1 flex items-start justify-between gap-3">
-          <p id="note-error" role="alert" className="font-medium leading-snug text-problem">
+          <p id="note-error" role="alert" className="text-[0.875rem] font-medium leading-snug text-problem">
             {error}
           </p>
           <span className="shrink-0 text-[0.875rem] text-muted tabular-nums">
@@ -241,7 +241,7 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
     )
   } else {
     row = (
-      <Button variant="secondary" className="w-full justify-start! text-left" aria-haspopup="dialog" onClick={() => (note ? setMode('view') : void record())}>
+      <Button variant="quiet" className="w-full justify-start! px-3! text-left" aria-haspopup="dialog" onClick={() => (note ? setMode('view') : void record())}>
         <Mic size={20} className="shrink-0" aria-hidden />
         <span aria-live="polite" className={note ? 'line-clamp-1 min-w-0 break-all' : 'min-w-0'}>
           {!note ? 'Leave a note' : pending ? `Note: “${note.text}”` : `${name} heard your note ${when(note.delivered_at!)}`}

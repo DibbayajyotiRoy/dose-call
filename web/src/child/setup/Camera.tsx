@@ -56,7 +56,7 @@ export default function Camera({ onPhoto, onClose }: Props) {
           <CameraFallback onPhoto={onPhoto} onClose={onClose} />
         ) : (
           <>
-            <p className="px-4 py-4 text-center font-semibold" aria-live="polite">
+            <p className="px-4 py-4 text-center font-medium" aria-live="polite">
               {shot ? 'Can you read the writing?' : ready ? 'Fit the whole page in the frame' : 'Starting the camera…'}
             </p>
             <div className="relative min-h-0 flex-1">

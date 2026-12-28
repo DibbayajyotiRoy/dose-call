@@ -1,3 +1,4 @@
+import { Camera, Plus, Trash2 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 
@@ -35,17 +36,18 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="-mx-1 min-h-0 flex-1 space-y-3 overflow-y-auto px-1">
+    <div className="flex min-h-0 flex-col">
+      <div className="min-h-0 space-y-3 overflow-y-auto p-4 sm:px-6 sm:py-5">
       <StepHeading title="Check the medicines" text="Compare with the prescription and fix anything that looks wrong." />
-      <div className="flex items-center gap-3 border-y border-line">
-        <p className="min-w-0 flex-1 py-1 font-semibold leading-snug wrap-anywhere">
+      <div className="flex items-center gap-3 rounded-[10px] bg-foil pl-3">
+        <p className="min-w-0 flex-1 py-2 text-[0.875rem] leading-snug wrap-anywhere">
           Calling {parent} {phone ? <span className="whitespace-nowrap">on {phone}</span> : "on their phone page"}
         </p>
-        <Button variant="quiet" className="min-h-11 px-2" aria-label="Edit who to call" onClick={onEditContact}>
+        <Button variant="quiet" className="min-h-11! px-3! text-[0.875rem] hover:bg-line!" aria-label="Edit who to call" onClick={onEditContact}>
           Edit
         </Button>
       </div>
+      <div className="divide-y divide-line">
       <AnimatePresence initial={false}>
         {medicines.map((medicine) => (
           <motion.div
@@ -65,12 +67,15 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
           </motion.div>
         ))}
       </AnimatePresence>
+      </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="secondary" className="min-h-11 px-2" disabled={medicines.length >= MAX_MEDICINES} onClick={() => onChange([...medicines, blankMedicine()])}>
+      <div className="-mx-3 mt-0! flex flex-wrap gap-1 border-t border-line pt-2">
+        <Button variant="quiet" className="min-h-11! px-3! text-[0.875rem]" disabled={medicines.length >= MAX_MEDICINES} onClick={() => onChange([...medicines, blankMedicine()])}>
+          <Plus size={16} aria-hidden />
           Add medicine
         </Button>
-        <Button variant="secondary" className="min-h-11 px-2" onClick={onRescan}>
+        <Button variant="quiet" className="min-h-11! px-3! text-[0.875rem]" onClick={onRescan}>
+          <Camera size={16} aria-hidden />
           New photo
         </Button>
       </div>
@@ -81,7 +86,8 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
       {error && <Banner>{error}</Banner>}
 
       {onRemove && (
-        <Button variant="danger" className="max-w-full px-2!" onClick={onRemove}>
+        <Button variant="danger" className="-mx-3 min-h-11! max-w-full px-3! text-[0.875rem]" onClick={onRemove}>
+          <Trash2 size={16} aria-hidden />
           <span className="truncate">Remove {parent}</span>
         </Button>
       )}

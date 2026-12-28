@@ -13,7 +13,7 @@ export default function PhoneSetup() {
   if (!phone) return null
   return (
     <section className="border-t border-line pt-4">
-      <h2 className="mb-2 text-xl font-bold">Phone calls</h2>
+      <h2 className="mb-2 text-[0.9375rem] font-medium">Phone calls</h2>
       {phone.ready ? (
         <p>All settings are there.</p>
       ) : (

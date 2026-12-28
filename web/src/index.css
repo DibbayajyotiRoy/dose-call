@@ -1,6 +1,6 @@
-/* Anek (Ek Type) is drawn for all the scripts we call in. Each file has a unicode-range,
+/* Geist for Latin; Anek (Ek Type) is drawn for all the Indian scripts we call in. Each file has a unicode-range,
    so a browser downloads only the scripts a page actually shows. */
-@import '@fontsource-variable/anek-latin';
+@import '@fontsource-variable/geist';
 @import '@fontsource-variable/anek-devanagari';
 @import '@fontsource-variable/anek-bangla';
 @import '@fontsource-variable/anek-tamil';
@@ -12,25 +12,31 @@
 @import '@fontsource-variable/anek-odia';
 @import 'tailwindcss';
 
-/* Design tokens. White paper, ink, foil grey; marigold is for a screen's one main action,
-   green and red only for outcomes. */
+/* Design tokens. White panels on a soft page. Ink is for a screen's one main action; marigold only
+   for the logo and what is live now; green and red only for outcomes. */
 @theme {
-  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Tamil Variable', 'Anek Telugu Variable',
+  --font-sans: 'Geist Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Tamil Variable', 'Anek Telugu Variable',
     'Anek Gujarati Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable', 'Anek Gurmukhi Variable', 'Anek Odia Variable', system-ui, sans-serif;
 
-  --color-ink: #14161a;
-  --color-muted: #555b66;
-  --color-foil: #eceff2;
-  --color-line: #d8dce1;
-  --color-edge: #868c96; /* control outlines: 3:1 on white */
+  --color-page: #f6f6f5;
+  --color-ink: #131313;
+  --color-muted: #62625f;
+  --color-foil: #f0f0ee;
+  --color-line: #e6e6e3;
+  --color-edge: #8a8a86; /* control outlines: 3:1 on white */
   --color-accent: #ffb800;
   --color-accent-strong: #eca900;
-  --color-taken: #146c34;
+  --color-taken: #14713a;
+  --color-taken-soft: #e2f3e8;
   --color-problem: #b3261e;
-  --color-unanswered: #6b717c;
+  --color-problem-soft: #fbe6e3;
+  --color-unanswered: #62625f;
+
+  --shadow-panel: 0 0 0 1px rgb(19 19 19 / 0.06), 0 1px 2px rgb(19 19 19 / 0.04);
+  --shadow-sheet: 0 0 0 1px rgb(19 19 19 / 0.06), 0 24px 64px -16px rgb(19 19 19 / 0.28);
 
   /* The parent's call screen looks like a phone's own call app: dark, two colours of button. */
-  --color-call-bg: #14161a;
+  --color-call-bg: #131313;
   --color-call-answer: #16a34a;
   --color-call-end: #dc2626;
 }
@@ -43,11 +49,33 @@ body,
 
 body {
   margin: 0;
-  background: white;
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 1.0625rem; /* Anek runs small */
+  font-size: 1rem;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Indian scripts break when tracked, and Anek runs small beside Geist */
+:lang(bn),
+:lang(hi),
+:lang(mr),
+:lang(ta),
+:lang(te),
+:lang(gu),
+:lang(kn),
+:lang(ml),
+:lang(pa),
+:lang(or),
+:lang(od) {
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.022em;
 }
 
 /* a field brought into view stops above the sticky button */
@@ -58,7 +86,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-ink);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 

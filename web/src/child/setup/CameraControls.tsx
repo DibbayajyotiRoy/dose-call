@@ -16,10 +16,10 @@ export default function CameraControls({ taken, ready, onShoot, onClose, onRetak
     <div className="px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-4">
       {taken ? (
         <div className="grid grid-cols-2 gap-3">
-          <Button variant="secondary" onClick={onRetake}>
+          <Button variant="quiet" className="bg-white/15 text-white!" onClick={onRetake}>
             Retake
           </Button>
-          <Button onClick={onUse}>
+          <Button className="bg-white! text-ink!" onClick={onUse}>
             Use photo
           </Button>
         </div>

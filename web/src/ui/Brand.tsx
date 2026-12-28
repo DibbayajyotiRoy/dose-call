@@ -4,7 +4,7 @@ export default function Brand() {
   return (
     <a href="/" className="flex min-h-11 shrink-0 items-center gap-2">
       <Logo className="size-7" />
-      <span className="text-xl font-bold">Dose Call</span>
+      <span className="text-lg font-semibold tracking-tight">Dose Call</span>
     </a>
   )
 }
