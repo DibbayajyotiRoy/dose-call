@@ -226,6 +226,7 @@ def _wipe(where: str, keep_ids: bool = False) -> None:
         store.current().delete_data(keep_ids=keep_ids)
         notes.delete()
         store.current().delete_record("SUMMARY", where)  # app/summary.py
+        store.current().delete_record("STOP", where)  # app/stops.py
 
 
 def resolve_agent_key(key: str) -> str | None:

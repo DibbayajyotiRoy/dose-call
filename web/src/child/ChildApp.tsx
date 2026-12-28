@@ -142,7 +142,7 @@ export default function ChildApp() {
             </p>
           )}
           {elsewhere && <UrgentElsewhere person={elsewhere} onPick={pick} />}
-          <Home key={who} crowded={Boolean(elsewhere)} setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp === who} onEdit={() => setEditing(true)} messagesOpen={messagesOpen} onMessagesClose={() => setMessagesOpen(false)} />
+          <Home key={who} crowded={Boolean(elsewhere)} setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp === who} onEdit={() => setEditing(true)} onStopped={(stopped) => keep(who, { ...setup, stopped })} messagesOpen={messagesOpen} onMessagesClose={() => setMessagesOpen(false)} />
         </>
       )}
     </div>

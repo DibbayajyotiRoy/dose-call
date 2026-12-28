@@ -108,6 +108,8 @@ def test_no_route_shows_or_changes_anothers_data():
         ("PUT", "/api/note"): ({"text": ""}, 422),
         ("DELETE", "/api/note"): (None, 200),
         ("POST", "/api/note/dictate"): (None, 422),
+        ("PUT", "/api/stop"): ({"days": None}, 200),  # stops bela's own calls only
+        ("DELETE", "/api/stop"): (None, 200),
         ("GET", "/api/metrics"): (None, 200),
         ("GET", "/api/me"): (None, 200),
         ("GET", "/api/agent-key"): (None, 200),

@@ -3,7 +3,7 @@ import asyncio
 import logging
 from datetime import datetime, timedelta
 
-from app import accounts, calls, config, limits
+from app import accounts, calls, config, limits, stops
 
 log = logging.getLogger(__name__)
 
@@ -13,6 +13,7 @@ def tick(now: datetime) -> None:
     calls.expire_unanswered(now)
     if limits.is_guest():  # a sample family is rung only when its visitor taps Call
         return
+    dose_skipped, callback_skipped = stops.skips()
     schedule = calls.dose_schedule()
     saved_at = calls.family()["setup_saved_at"] or ""
     # Oldest first. Looking back covers a busy line, a sleeping laptop or a restart; the date is
@@ -22,9 +23,13 @@ def tick(now: datetime) -> None:
         date, clock = due.date().isoformat(), due.strftime("%H:%M")
         if f"{date} {clock}" < saved_at[:16]:
             continue  # due before there was a schedule
+        if dose_skipped(f"{date} {clock}"):
+            continue
         if clock in schedule and not calls.has_call(date, clock):
             _ring(clock, schedule[clock], date)
     for call in calls.due_callbacks(now):
+        if callback_skipped(call):
+            continue
         # original date: a callback after midnight must not count as tomorrow's dose
         _ring(call["dose_time"], call["items"], call["date"], callback_of=call["id"])
 

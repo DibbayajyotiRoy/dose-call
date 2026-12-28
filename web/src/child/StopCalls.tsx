@@ -1,0 +1,66 @@
+import { AnimatePresence } from 'motion/react'
+import { CirclePause, Play } from 'lucide-react'
+import { useState } from 'react'
+
+import { api, type Stopped } from '../api'
+import Banner from '../ui/Banner'
+import Button from '../ui/Button'
+import Sheet from '../ui/Sheet'
+
+const CHOICES: [string, number | null][] = [
+  ['For today', 1],
+  ['For a week', 7],
+  ['Until I start again', null],
+]
+
+/** Stops the daily calls to one person, or starts them again. */
+export default function StopCalls({ name, stopped, onChange }: { name: string; stopped: Stopped | null; onChange: (stopped: Stopped | null) => void }) {
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function send(work: () => Promise<{ stopped: Stopped | null }>) {
+    setBusy(true)
+    setError('')
+    try {
+      onChange((await work()).stopped)
+      setAsking(false)
+    } catch (failure) {
+      setError((failure as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      {stopped ? (
+        <Button variant="quiet" className="min-h-11 px-0!" disabled={busy} onClick={() => void send(api.startCalls)}>
+          <Play size={18} aria-hidden />
+          Start calls again
+        </Button>
+      ) : (
+        <Button variant="quiet" className="min-h-11 px-0!" onClick={() => setAsking(true)}>
+          <CirclePause size={18} aria-hidden />
+          Stop calls
+        </Button>
+      )}
+      {error && !asking && <Banner>{error}</Banner>}
+      <AnimatePresence>
+        {asking && (
+          <Sheet title={`Stop calls to ${name}?`} onClose={() => setAsking(false)}>
+            <div className="space-y-2">
+              {CHOICES.map(([label, days]) => (
+                <Button key={label} variant="secondary" className="min-h-14 w-full" disabled={busy} onClick={() => void send(() => api.stopCalls(days))}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-muted">We won't call at medicine times. You can still tap Call now.</p>
+            {error && <Banner>{error}</Banner>}
+          </Sheet>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}

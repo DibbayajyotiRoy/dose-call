@@ -1,4 +1,4 @@
-import type { Call } from '../api'
+import type { Call, Stopped } from '../api'
 import { callState } from '../ui/callState'
 import { parseStamp, shortClock } from '../ui/format'
 
@@ -31,4 +31,11 @@ export function headline(name: string, calls: Call[], times: string[], now: Date
     ended_early: `The ${shortClock(call.dose_time)} call ended early.`,
   }
   return { title: reason ? call.message! : (said[callState(call)] ?? `${name} didn't answer at ${shortClock(call.dose_time)}.`), again }
+}
+
+/** When stopped calls come back, in a sentence. */
+export function untilWhen({ until }: Stopped) {
+  if (!until) return 'Until you start them again.'
+  const day = new Date(`${until}T00:00`)
+  return `They start again on ${day.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}.`
 }

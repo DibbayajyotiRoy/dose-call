@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Res
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from app import (
-    accounts, calls, config, diagnosis, limits, live, metrics, notes, phone, sarvam, store, summary, usage,
+    accounts, calls, config, diagnosis, limits, live, metrics, notes, phone, sarvam, stops, store, summary, usage,
 )
 
 log = logging.getLogger(__name__)
@@ -142,7 +142,7 @@ def get_setup() -> dict:
     family = backend.get_family()
     return {
         **family, "relation": relation_of(family), "medicines": backend.get_medicines(),
-        "person": store.person_id(),
+        "person": store.person_id(), "stopped": stops.view(),
     }
 
 
@@ -220,6 +220,24 @@ def remove_person(person_id: str) -> None:
         if store.current().open_calls():
             raise calls.WrongState("Wait for the call to end.")
     accounts.remove_person(person_id)
+
+
+class Stop(BaseModel):
+    days: Annotated[int, Field(ge=1, le=30)] | None  # None: until started again
+
+
+@router.put("/stop")
+def stop_calls(stop: Stop) -> dict:
+    """Stop the scheduled calls to one person. "Call now" still works."""
+    stops.stop(stop.days)
+    return {"stopped": stops.view()}
+
+
+@router.delete("/stop")
+def start_calls() -> dict:
+    """Start the scheduled calls again."""
+    stops.start()
+    return {"stopped": None}
 
 
 @router.post("/calls")

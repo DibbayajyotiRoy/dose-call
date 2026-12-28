@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 
-import type { Setup } from '../api'
+import type { Setup, Stopped } from '../api'
 import Banner from '../ui/Banner'
 import { clock } from '../ui/format'
 import Sheet from '../ui/Sheet'
@@ -24,6 +24,7 @@ interface Props {
   phoneCalls: boolean | null // from /api/health; null until it has loaded
   justSetUp: boolean
   onEdit: () => void
+  onStopped: (stopped: Stopped | null) => void
   messagesOpen: boolean // asked for from the menu
   onMessagesClose: () => void
 }
@@ -32,7 +33,7 @@ type Open = { call: number; play?: boolean } | { day: Date } | 'messages' | null
 
 const LINK = 'inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4 decoration-edge'
 
-export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, messagesOpen, onMessagesClose }: Props) {
+export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, onStopped, messagesOpen, onMessagesClose }: Props) {
   const { calls, loaded, error, refresh } = useWeek()
   const [open, setOpen] = useState<Open>(null)
   const now = useNow(10_000)
@@ -52,7 +53,7 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, me
   return (
     <main className="grid grid-cols-1 items-start gap-6 pt-2 max-md:[@media(max-height:760px)]:gap-3 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-3">
       <div className="min-w-0 space-y-2">
-        <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} />
+        <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} onStopped={onStopped} />
         {error && <Banner>{error}</Banner>}
       </div>
 

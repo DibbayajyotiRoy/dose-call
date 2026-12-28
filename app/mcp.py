@@ -67,6 +67,7 @@ def get_schedule(_: NoArguments) -> dict:
         "language": config.LANGUAGES[saved["lang"]],
         "medicines": saved["medicines"],
         "calls_ring": _rings(saved["phone"]),
+        "calls_stopped": saved["stopped"],
         "phone_calls_left_today": limits.phone_calls_left(saved["phone"]),
     }
 

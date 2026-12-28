@@ -28,6 +28,8 @@
 
 **Speak a note**, like "I'll visit on Sunday". We pass it on in the next call.
 
+**Stop calls** to anyone, for today, a week, or until you start them again.
+
 **In an emergency**, like chest pain or a fall, it says to call 112 and marks the call urgent for you.
 
 It says it is an AI. It never gives medical advice.
@@ -66,7 +68,7 @@ export SARVAM_API_KEY=sk_...
 ./run.sh
 ```
 
-1. Open <http://localhost:8000>, sign up and add someone. Skip the phone number.
+1. Open <http://localhost:8000>, sign up and add someone. The phone number is optional here.
 2. Tap **Try a sample prescription**, then save.
 3. Open <http://localhost:8000/parent> in a second window. Tap **Turn on calls**.
 4. In the first window, tap **Call … now**. Answer in the second.

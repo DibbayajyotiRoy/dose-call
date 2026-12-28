@@ -39,6 +39,11 @@ export interface SetupInput {
 export interface Setup extends SetupInput {
   person?: string // the slot this setup belongs to
   setup_saved_at: string | null // "YYYY-MM-DD HH:MM:SS", server local time
+  stopped?: Stopped | null // no scheduled calls; missing from an older server
+}
+
+export interface Stopped {
+  until: string | null // the first day with calls again, YYYY-MM-DD; null until started by hand
 }
 
 export interface Language {
@@ -348,6 +353,8 @@ export const api = {
   // `add`: a new person, created by this very save
   saveSetup: (setup: SetupInput & { consent: boolean }, add = false) => request<Setup>(add ? '/api/setup?person=new' : '/api/setup', json('PUT', setup)),
   people: () => request<{ max: number; people: Person[] }>('/api/people'),
+  stopCalls: (days: number | null) => request<{ stopped: Stopped | null }>('/api/stop', json('PUT', { days })),
+  startCalls: () => request<{ stopped: null }>('/api/stop', { method: 'DELETE' }),
   removePerson: (id: string) => send(`/api/people/${id}`, { method: 'DELETE' }),
   readPrescription: async (file: Blob, filename: string) =>
     request<{ medicines: Medicine[] }>('/api/prescription', form('file', await shrink(file), filename)),

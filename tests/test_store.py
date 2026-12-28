@@ -153,7 +153,7 @@ def test_events(backend):
 def test_a_call_from_setup_to_callback_on_dynamodb(dynamodb, agent, say, clock):
     client = TestClient(app, headers=AUTH)
     setup = FAMILY | {"medicines": [MEDICINE]}
-    assert client.put("/api/setup", json=setup).json() == setup | {"setup_saved_at": "2026-03-10 08:00:00", "child_phone": "", "relation": "mother", "person": "1"}
+    assert client.put("/api/setup", json=setup).json() == setup | {"setup_saved_at": "2026-03-10 08:00:00", "child_phone": "", "relation": "mother", "person": "1", "stopped": None}
 
     call_id = client.post("/api/calls").json()["call_id"]
     assert client.get("/api/parent/incoming").json()["call"]["id"] == call_id
