@@ -1,7 +1,9 @@
 """Stopping the scheduled calls to one person. Both stores."""
+import re
+
 import pytest
 
-from app import scheduler, store
+from app import api, config, scheduler, store
 from tests.conftest import faked  # noqa: F401
 from tests.test_accounts import NUMBER, User, anyone, both_stores, one_at_a_time  # noqa: F401
 from tests.test_people import OTHER, _add, _get
@@ -92,3 +94,15 @@ def test_a_deleted_person_leaves_no_stop(asha):
     assert asha.client.delete(f"/api/people/{didi}").status_code == 204
     assert _get(asha, f"/api/setup?person={_add(asha, 'Mashi')}")["stopped"] is None
     assert [key for key, _ in store.current().records("STOP")] == []
+
+
+def test_the_site_names_the_person_in_every_request_about_one():
+    """Left out of PER_PERSON, a request silently acts on the account's first person."""
+    source = (config.ROOT / "web/src/api.ts").read_text()
+    per_person = re.search(r"PER_PERSON = /(.+)/$", source, re.M).group(1).replace(r"\/", "/")
+    whole_account = ("/api/health", "/api/languages", "/api/prescription", "/api/people", "/api/phone/")
+    missing = [
+        route.path for route in api.router.routes
+        if not route.path.startswith(whole_account) and not re.search(per_person, route.path)
+    ]
+    assert len(api.router.routes) > 15 and missing == []

@@ -203,7 +203,7 @@ export const setPerson = (id: string) => {
   person = id
 }
 export const currentPerson = () => person
-const PER_PERSON = /\/api\/(setup|calls|parent|week|note|metrics)\b/
+const PER_PERSON = /\/api\/(setup|stop|calls|parent|week|note|metrics|config)\b/
 
 /** The path with its person, unless it names one already or is the whole account's. */
 export const scoped = (path: string, who = person) =>
