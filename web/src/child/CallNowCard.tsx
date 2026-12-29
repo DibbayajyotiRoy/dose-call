@@ -109,7 +109,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       {/* room is always held, so a new sentence does not move the button */}
       <div className={urgent ? '' : 'min-h-[5.5rem] lg:min-h-24'}>
         <h1 aria-live="polite" className={`text-[1.5rem] font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
-          {title}
+          {title.replace(/ (?=[AP]M\b)/g, '\u00a0')}
         </h1>
         {needsNumber && !busy && !urgent && <p className="mt-2 text-[0.875rem] leading-snug text-muted">Then we can call at each medicine time.</p>}
         {!needsNumber && !urgent && (
