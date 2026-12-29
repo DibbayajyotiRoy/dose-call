@@ -55,9 +55,9 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
 
   return (
     <form onSubmit={next} noValidate className="flex min-h-0 flex-col">
-      <div className="min-h-0 space-y-2.5 overflow-y-auto p-4 sm:px-6 sm:py-3">
+      <div className="min-h-0 space-y-1.5 overflow-y-auto px-4 pt-2.5 pb-0.5 sm:space-y-2 sm:px-6 sm:py-3">
       <StepHeading title="Who do we call?" text="We speak their language, and say we're an AI calling for you." wideText />
-      <fieldset aria-describedby={errors.relation ? 'relation-error' : undefined}>
+      <fieldset className="max-sm:-mt-1" aria-describedby={errors.relation ? 'relation-error' : undefined}>
         <legend className="sr-only">They are your</legend>
         <div className="-mx-2 grid grid-cols-[repeat(4,auto)] justify-between gap-y-1 sm:mx-0 sm:grid-cols-[repeat(6,auto)]">
           {RELATIONS.map((relation, i) => (
@@ -74,9 +74,9 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
           </p>
         )}
       </fieldset>
-      <div className="grid grid-cols-2 items-start gap-x-3 gap-y-2 *:min-w-0">
+      <div className="grid grid-cols-2 items-start gap-x-3 gap-y-1.5 *:min-w-0 sm:gap-y-2 [&_input:not([type=checkbox])]:min-h-11 [&_label]:mb-1 [&_p]:mt-0.5 [&_p]:text-[0.875rem] [&_select]:min-h-11">
         <Field label="You call them" error={errors.parent_name}>
-          {(control) => <input {...control} placeholder="Ma, Baba, their name" value={contact.parent_name} maxLength={40} autoComplete="off" autoCapitalize="words" onChange={(e) => onChange({ ...contact, parent_name: e.target.value })} />}
+          {(control) => <input {...control} placeholder="Ma, Baba…" value={contact.parent_name} maxLength={40} autoComplete="off" autoCapitalize="words" onChange={(e) => onChange({ ...contact, parent_name: e.target.value })} />}
         </Field>
         <div>
         <Field label="Language">
@@ -113,7 +113,7 @@ export default function ContactStep({ contact, languages, phoneCalls, checkNow, 
           </div>
         )}
         {contact.phone.trim() && (
-          <div className="col-span-2">
+          <div className="col-span-2 -mt-1">
             <label className="flex min-h-11 cursor-pointer items-center gap-3">
               <input
                 type="checkbox"

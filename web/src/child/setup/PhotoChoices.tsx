@@ -44,7 +44,7 @@ export default function PhotoChoices({ error, onFile, onCamera, onSample, onByHa
       </div>
       <input ref={upload} type="file" accept="image/*,application/pdf" onChange={picked} hidden />
       <input ref={phoneCamera} type="file" accept="image/*" capture="environment" onChange={picked} hidden />
-      <div className="-mx-3 flex flex-col items-start border-t border-line pt-2">
+      <div className="flex flex-col border-t border-line pt-2">
         <Button variant="quiet" className="min-h-11! px-3! text-[0.875rem]" onClick={onSample}>
           <FileText size={16} aria-hidden />
           Try a sample prescription

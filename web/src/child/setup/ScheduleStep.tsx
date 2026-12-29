@@ -37,8 +37,8 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
 
   return (
     <div className="flex min-h-0 flex-col">
-      <div className="min-h-0 space-y-3 overflow-y-auto p-4 sm:px-6 sm:py-5">
-      <StepHeading title="Check the medicines" text="Compare with the prescription and fix anything that looks wrong." />
+      <div className="min-h-0 space-y-3 overflow-y-auto px-4 py-3 sm:px-6 sm:py-5">
+      <StepHeading title="Check the medicines" text="Fix anything that doesn’t match the prescription." />
       <div className="flex items-center gap-3 rounded-[10px] bg-foil pl-3">
         <p className="min-w-0 flex-1 py-2 text-[0.875rem] leading-snug wrap-anywhere">
           Calling {parent} {phone ? <span className="whitespace-nowrap">on {phone}</span> : null}
@@ -69,7 +69,8 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
       </AnimatePresence>
       </div>
 
-      <div className="-mx-3 mt-0! flex flex-wrap gap-1 border-t border-line pt-2">
+      <div className="mt-0! border-t border-line pt-1">
+      <div className="-mx-3 flex flex-wrap justify-between">
         <Button variant="quiet" className="min-h-11! px-3! text-[0.875rem]" disabled={medicines.length >= MAX_MEDICINES} onClick={() => onChange([...medicines, blankMedicine()])}>
           <Plus size={16} aria-hidden />
           Add medicine
@@ -79,6 +80,7 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
           New photo
         </Button>
       </div>
+      </div>
 
       {checked && medicines.length === 0 && <Banner>Add at least one medicine to continue.</Banner>}
       {checked && invalid > 0 && <Banner>Please fix the {invalid === 1 ? 'medicine' : `${invalid} medicines`} marked in red.</Banner>}
@@ -86,7 +88,7 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
       {error && <Banner>{error}</Banner>}
 
       {onRemove && (
-        <Button variant="danger" className="-mx-3 min-h-11! max-w-full px-3! text-[0.875rem]" onClick={onRemove}>
+        <Button variant="danger" className="-mx-3 mt-0! min-h-11! max-w-full px-3! text-[0.875rem]" onClick={onRemove}>
           <Trash2 size={16} aria-hidden />
           <span className="truncate">Remove {parent}</span>
         </Button>

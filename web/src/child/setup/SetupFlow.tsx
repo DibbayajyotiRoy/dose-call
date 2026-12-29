@@ -96,14 +96,15 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
   }
 
   return (
-    <main className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex items-start gap-2">
+    <main className="flex min-h-0 flex-1 flex-col gap-1.5 sm:gap-3">
+      <div className="-mt-2 -mb-0.5 flex min-h-11 items-center gap-2 sm:my-0">
         {step > WHO && (
-          <button type="button" onClick={() => go(step - 1)} className="-ml-2 flex min-h-11 shrink-0 cursor-pointer items-center gap-0.5 rounded-[10px] pl-1 pr-2 text-[0.875rem] font-medium text-muted hover:bg-foil hover:text-ink">
+          <button type="button" onClick={() => go(step - 1)} className="-ml-2 flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center gap-0.5 rounded-[10px] pl-1 pr-2 text-[0.875rem] font-medium text-muted hover:bg-foil hover:text-ink">
             <ChevronLeft size={18} aria-hidden />
-            Back
+            <span className="max-sm:sr-only">Back</span>
           </button>
         )}
+        {step === WHO && onCancel && <span className="-ml-2 w-11 shrink-0" />} {/* the bars stay put between steps */}
         <Progress step={step} />
         {onCancel && (
           <button type="button" onClick={onCancel} aria-label="Close without saving" className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-[10px] text-muted hover:bg-foil hover:text-ink">
