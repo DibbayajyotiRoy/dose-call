@@ -181,7 +181,7 @@ export default function ConnectPage() {
       <h1 className="mt-2 text-2xl font-semibold leading-tight text-balance lg:text-[1.75rem]">Connect your AI agent</h1>
       <p className={`mt-1 ${NOTE} max-sm:[main:has(details[open])_&]:hidden`}>Ask Claude Code or Codex how the calls went, or change the schedule.</p>
 
-      <Panel className="main-panel mt-3">
+      <Panel className="mt-3">
         <ol className="divide-y divide-line">
           <li className={step}>
             {number(1)}

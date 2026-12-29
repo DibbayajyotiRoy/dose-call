@@ -58,8 +58,8 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, on
   return (
     <main className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:gap-4">
       <div className="contents lg:flex lg:shrink-0 lg:gap-4">
-        <div className="contents lg:flex lg:w-[22.5rem] lg:shrink-0 lg:flex-col lg:rounded-2xl lg:bg-white lg:shadow-panel lg:[view-transition-name:main-panel]">
-          <div className={`order-1 space-y-2 p-4 lg:flex-1 lg:p-6 max-lg:[view-transition-name:main-panel] ${PHONE_PANEL}`}>
+        <div className="contents lg:flex lg:w-[22.5rem] lg:shrink-0 lg:flex-col lg:rounded-2xl lg:bg-white lg:shadow-panel">
+          <div className={`order-1 space-y-2 p-4 lg:flex-1 lg:p-6 ${PHONE_PANEL}`}>
             <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} onStopped={onStopped} />
             {error && <Banner>{error}</Banner>}
           </div>

@@ -36,18 +36,19 @@ export default function Sheet({ title, onClose, children }: Props) {
     >
       <motion.div
         aria-hidden
-        className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-ink/35"
         onClick={onClose}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        transition={{ duration: 0.15 }}
       />
       <motion.div
         className="relative flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-2xl bg-white shadow-sheet sm:rounded-2xl"
         initial={reduced ? { opacity: 0 } : { y: '100%' }}
         animate={reduced ? { opacity: 1 } : { y: 0 }}
-        exit={reduced ? { opacity: 0 } : { y: '100%', transition: { duration: 0.18 } }}
-        transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+        exit={reduced ? { opacity: 0 } : { y: '100%', transition: { duration: 0.14 } }}
+        transition={{ type: 'spring', bounce: 0, duration: 0.24 }}
       >
         <header className="mx-5 mb-4 flex items-center justify-between gap-3 pt-3">
           <h2 id={titleId} className="text-lg font-semibold leading-tight text-balance">

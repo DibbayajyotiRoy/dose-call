@@ -94,18 +94,18 @@ textarea {
   outline-color: white;
 }
 
-/* Motion: 150ms for a touch, about 250ms for a change of screen. All of it is here. */
+/* Motion: 100ms for a touch, under 200ms for a change of screen. All of it is here. */
 @layer base {
   button,
   a,
   label,
   summary {
     transition:
-      background-color 0.15s,
-      color 0.15s,
-      box-shadow 0.15s,
-      opacity 0.15s,
-      scale 0.15s;
+      background-color 0.1s,
+      color 0.1s,
+      box-shadow 0.1s,
+      opacity 0.1s,
+      scale 0.1s;
   }
   button:not(:disabled):active {
     scale: 0.97;
@@ -123,44 +123,40 @@ textarea {
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
 }
 .enter {
-  animation: enter 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: enter 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 .late {
   animation: enter 0.2s 0.35s backwards;
 }
 
-/* a change of screen, see ui/smooth.ts: the header stays, the main panel grows or shrinks into the next */
+/* a change of screen, see ui/smooth.ts: the logo and menu glide to their place, the rest fades.
+   Only opacity and position move. Resizing or blurring here drops frames on a slow phone. */
 .stay-brand {
   view-transition-name: brand;
 }
 .stay-menu {
   view-transition-name: menu;
 }
-.main-panel {
-  view-transition-name: main-panel;
-}
 ::view-transition {
   pointer-events: none; /* never swallow a quick second tap */
 }
 ::view-transition-group(*) {
-  animation-duration: 0.28s;
+  animation-duration: 0.18s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-::view-transition-group(main-panel) {
-  overflow: clip;
-  border-radius: 16px;
-  background: white;
-  box-shadow: var(--shadow-panel);
 }
 /* same length both ways, so what is the same in both never dims */
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: 0.2s;
-  animation-timing-function: ease-in-out;
+  animation-duration: 0.14s;
+  animation-timing-function: ease-out;
+}
+/* one movement at a time */
+:root:active-view-transition .enter {
+  animation: none;
 }
 
 /* "Or do it by hand" and the like open to their height instead of jumping */
@@ -171,8 +167,8 @@ details::details-content {
   height: 0;
   overflow: clip;
   transition:
-    height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
-    content-visibility 0.24s allow-discrete;
+    height 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    content-visibility 0.18s allow-discrete;
 }
 details[open]::details-content {
   height: auto;

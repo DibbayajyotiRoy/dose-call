@@ -30,7 +30,7 @@ export default function PeopleRow({ people, max, current, onPick, onAdd }: Props
             <li key={person.id} className={`flex min-w-0 ${alone ? '' : 'flex-1 md:max-w-44 md:flex-initial'}`}>
               <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(person.id)} className={`${item} w-full ${on ? 'font-medium' : 'text-muted hover:bg-foil hover:text-ink'}`}>
                 {/* one white plate, which slides to whoever is picked */}
-                {on && <motion.span aria-hidden layoutId="picked" transition={reduced ? { duration: 0 } : { type: 'spring', bounce: 0, duration: 0.3 }} className="absolute inset-0 -z-10 rounded-[10px] bg-white shadow-panel" />}
+                {on && <motion.span aria-hidden layoutId="picked" transition={reduced ? { duration: 0 } : { type: 'spring', bounce: 0, duration: 0.2 }} className="absolute inset-0 -z-10 rounded-[10px] bg-white shadow-panel" />}
                 <span className="relative flex shrink-0 rounded-full">
                   <Avatar relation={person.relation} size={28} />
                   {urgentNow(person) ? (

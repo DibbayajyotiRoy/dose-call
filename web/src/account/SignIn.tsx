@@ -128,7 +128,7 @@ export default function SignIn({ parent }: { parent: boolean }) {
             </li>
           </ul>
         </div>
-        <Panel className="main-panel p-4 lg:p-6">
+        <Panel className="p-4 lg:p-6">
           {parent ? (
             <p className="mb-3 font-medium leading-snug text-pretty">Sign in on this phone with the same account to answer the calls.</p>
           ) : (

@@ -112,7 +112,7 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
         )}
       </div>
 
-      <Panel className="main-panel flex min-h-0 flex-col overflow-hidden">
+      <Panel className="flex min-h-0 flex-col overflow-hidden">
         {step === WHO && (
           <ContactStep
             contact={contact}
