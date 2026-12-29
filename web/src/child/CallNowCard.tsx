@@ -1,4 +1,4 @@
-import { Phone, PhoneCall, Play } from 'lucide-react'
+import { Phone, PhoneCall, Play, UserRoundPen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { api, isGuest, type Call, type Setup, type Stopped } from '../api'
@@ -79,7 +79,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
     }
   }
 
-  const { title, again } = urgent ? { title: `Call ${name.length > 10 ? 'them' : name} now.\nIt may be urgent.`, again: '' } : busy ? { title: liveLine(name, call, answered, seconds), again: '' } : needsNumber ? { title: `Add ${name}'s phone number.`, again: '' } : setup.stopped ? { title: `Calls to ${name} are stopped.`, again: untilWhen(setup.stopped) } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
+  const { title, again } = urgent ? { title: `Call ${name.length > 10 ? 'them' : name} now.\nIt may be urgent.`, again: '' } : busy ? { title: liveLine(name, call, answered, seconds), again: '' } : needsNumber ? { title: `Set up ${name}'s profile.`, again: '' } : setup.stopped ? { title: `Calls to ${name} are stopped.`, again: untilWhen(setup.stopped) } : loaded ? headline(name, calls, times, now, today) : { title: 'Checking on today…', again: '' }
   // the server's words about the latest call, unless the headline already says them
   // a dose taken needs no more words. Kept, unseen, during a call so nothing below it moves.
   const said = urgent ? (urgent.message ? urgent : undefined) : finished?.status === 'done' && finished.outcome !== 'taken' && finished.message && !title.includes(finished.message) ? finished : undefined
@@ -114,7 +114,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
             {title.replace(/ (?=[AP]M\b)/g, '\u00a0')}
           </span>
         </h1>
-        {needsNumber && !busy && !urgent && <p className="mt-2 text-[0.875rem] leading-snug text-muted">Then we can call at each medicine time.</p>}
+        {needsNumber && !busy && !urgent && <p className="mt-2 text-[0.875rem] leading-snug text-muted">Add a phone number and check the medicines. Then we can call.</p>}
         {!needsNumber && !urgent && (
           <p className="mt-1 text-[0.875rem] leading-snug text-muted text-pretty">
             {busy ? (
@@ -159,8 +159,8 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
           </div>
         ) : needsNumber && !urgent ? (
           <Button className="mt-3 min-h-14 w-full" onClick={onEdit}>
-            <Phone size={20} className="shrink-0" aria-hidden />
-            Add phone number
+            <UserRoundPen size={20} className="shrink-0" aria-hidden />
+            {name.length > 10 ? 'Set up profile' : `Set up ${name}`}
           </Button>
         ) : (
           /* in an emergency, never let the AI's call pass for ringing them yourself */
