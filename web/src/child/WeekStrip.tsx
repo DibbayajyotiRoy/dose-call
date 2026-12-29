@@ -100,7 +100,7 @@ export default function WeekStrip({ setup, now, calls, willCall, onDay }: Props)
             <li key={state} className="flex min-w-0 flex-col items-center gap-0.5">
               <span className="flex h-5 items-center gap-1.5 font-semibold tabular-nums">
                 <Bubble state={state} className="size-3.5" />
-                {COUNTED.includes(state) && states.filter((other) => other === state).length}
+                {COUNTED.includes(state) && <Count n={states.filter((other) => other === state).length} />}
               </span>
               <span className="text-[0.8125rem] leading-tight text-muted">{STATE_LABELS[state]}</span>
             </li>
@@ -116,4 +116,9 @@ function Mark({ dose }: { dose: Dose }) {
   const [first] = useState(dose.state)
   if (!dose.state) return <span aria-hidden className="size-1 rounded-full bg-edge/60" />
   return <Bubble key={dose.state} state={dose.state} className={`size-5 lg:size-6 ${dose.state === 'taken' && first !== 'taken' ? 'pop' : ''}`} />
+}
+
+/** A count that settles in afresh each time it changes. */
+function Count({ n }: { n: number }) {
+  return <span key={n} className="enter">{n}</span>
 }

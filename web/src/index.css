@@ -329,3 +329,57 @@ details[open]::details-content {
     transform: rotate(-14deg);
   }
 }
+
+/* Faces smile when picked or pointed at, and wave: under the pointer, and once when picked. */
+.face-smile,
+.face-hand {
+  opacity: 0;
+}
+:is([aria-current], label:has(:checked)) .face-smile {
+  opacity: 1;
+}
+@media (hover: hover) {
+  :is(button, label):hover .face-smile {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .face-smile {
+    transition: opacity 0.12s;
+  }
+  .face-hand {
+    transform-origin: 9px 38px; /* the elbow */
+  }
+  :is([aria-current], label:has(:checked)) .face-hand {
+    animation: wave 1.1s ease-in-out;
+  }
+  @media (hover: hover) {
+    :is(button, label):hover .face-hand {
+      animation: wave 1.1s ease-in-out infinite;
+    }
+  }
+}
+@keyframes wave {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  18%,
+  82% {
+    opacity: 1;
+    transform: rotate(-14deg);
+  }
+  34%,
+  66% {
+    opacity: 1;
+    transform: rotate(16deg);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(-14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

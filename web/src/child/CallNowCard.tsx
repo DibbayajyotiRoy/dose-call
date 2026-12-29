@@ -48,6 +48,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
   const call = calls.find(isLive)
   const { answered, seconds } = useLive(call)
   const busy = starting || Boolean(call)
+  const ringing = !answered && !ranOut(call, answered, seconds)
   const today = dateKey(daysAgo(0))
   const latest = calls.find((c) => c.date === today)
   const finished = calls.find((c) => c.date === today && !isLive(c))
@@ -103,7 +104,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       {/* room is always held, so a new sentence does not move the button */}
       <div className={urgent ? '' : 'flex min-h-[5.5rem] items-center gap-3 lg:min-h-24'}>
         <div className="min-w-0 flex-1">
-          <h1 aria-live="polite" className={`text-[1.625rem] font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
+          <h1 key={title} aria-live="polite" className={`enter text-[1.625rem] font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
             {/* keyed, so a new answer settles in rather than flicking over */}
             <span key={title} className={`block ${loaded ? 'enter' : 'late'}`}>
               {title.replace(/ (?=[AP]M\b)/g, '\u00a0')}
@@ -118,7 +119,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
           )}
         </div>
         {/* the call, in motion; never beside an emergency */}
-        {!urgent && <Capsule mood={!busy || ranOut(call, answered, seconds) ? 'resting' : answered ? 'talking' : 'ringing'} className="-mr-1 size-18 shrink-0 lg:-mr-2 lg:size-24" />}
+        {!urgent && <Capsule mood={!busy || ranOut(call, answered, seconds) ? 'resting' : answered ? 'talking' : 'ringing'} className={`-mr-1 shrink-0 lg:-mr-2 ${busy ? '-my-2 size-26 lg:-my-3 lg:size-36' : 'size-18 lg:size-24'}`} />}
       </div>
       {/* on a laptop the actions sit at the panel's foot, above the note */}
       <div className="lg:mt-auto">
@@ -131,8 +132,9 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
         {busy ? (
           // the call takes the button's place, at the button's size
           <div ref={status} tabIndex={-1} className={`enter flex items-center justify-center gap-3 rounded-[10px] bg-accent font-medium ${dial ? 'mt-2 h-12' : 'mt-3 h-14'}`}>
-            <PhoneCall size={20} className={`shrink-0 ${answered ? 'motion-safe:animate-pulse' : ranOut(call, answered, seconds) ? '' : 'ring-shake'}`} aria-hidden />
-            {answered ? 'Talking' : ranOut(call, answered, seconds) ? 'Checking' : 'Ringing'}
+            <PhoneCall size={20} className={`shrink-0 ${answered ? 'motion-safe:animate-pulse' : ringing ? 'ring-shake' : ''}`} aria-hidden />
+            {/* each new state slides in */}
+            <span key={answered ? 'talking' : ringing ? 'ringing' : 'checking'} className="enter">{answered ? 'Talking' : ringing ? 'Ringing' : 'Checking'}</span>
             <span role="timer" aria-label={answered ? 'Time on the call' : 'Time since we called'} className="text-xl font-semibold tabular-nums">
               {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
             </span>

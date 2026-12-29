@@ -161,15 +161,28 @@ const DRAWN: Record<Relation, ReactNode> = {
   ),
 }
 
+// where the smile sits: lower on a child's bigger head, and under a moustache
+const MOUTH_Y: Partial<Record<Relation, number>> = { daughter: 25.6, son: 25.6, father: 24.1, grandfather: 24.1, husband: 22.8 }
+
 /** A person's picture, by how they are related. Give `name` only where it is not written beside it.
- *  It blinks and answers to the pointer: the movement is in index.css, under "faces". */
+ *  It blinks, smiles, waves and answers to the pointer: the movement is in index.css, under "faces". */
 export default function Avatar({ relation, name, size }: { relation: Relation; name?: string; size: number }) {
   // each relation starts its blink at its own moment, so a row of them never blinks together
+  const mouthY = MOUTH_Y[relation] ?? 22.4
   const style = { '--blink': `${Object.keys(DRAWN).indexOf(relation) * -1.7}s` } as CSSProperties
   return (
     <svg viewBox="0 0 40 40" width={size} height={size} style={style} className="face shrink-0 rounded-full" {...(name ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}>
       <circle cx="20" cy="20" r="20" fill="#dfe3e8" />
-      <g className="face-person">{DRAWN[relation] ?? DRAWN.other}</g>
+      <g className="face-person">
+        {DRAWN[relation] ?? DRAWN.other}
+        <path className="face-smile" d={`M17.6 ${mouthY}q2.4 2 4.8 0`} fill="none" stroke={relation === 'husband' ? WHITE : INK} strokeWidth=".9" strokeLinecap="round" />
+      </g>
+      {/* a hand that comes up to wave */}
+      <g className="face-hand" fill={SKIN}>
+        <path d="M6.3 40l.9-10h3.2l1.3 10z" />
+        <circle cx="8.7" cy="27.8" r="3.3" />
+        <circle cx="11.7" cy="28.8" r="1.3" />
+      </g>
     </svg>
   )
 }
