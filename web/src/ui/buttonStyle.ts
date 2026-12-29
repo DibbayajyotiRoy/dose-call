@@ -8,4 +8,4 @@ export const VARIANTS = {
   danger: 'text-problem hover:bg-problem-soft',
 }
 
-export const BUTTON_CLASS = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-center font-medium leading-tight active:scale-[0.985]'
+export const BUTTON_CLASS = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-center font-medium leading-tight'

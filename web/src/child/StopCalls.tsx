@@ -38,12 +38,12 @@ export default function StopCalls({ name, stopped, onChange }: { name: string; s
   return (
     <>
       {stopped ? (
-        <Button variant="secondary" className={BESIDE} disabled={busy} aria-label="Start calls again" onClick={() => void send(api.startCalls)}>
+        <Button key="start" variant="secondary" className={`enter ${BESIDE}`} disabled={busy} aria-label="Start calls again" onClick={() => void send(api.startCalls)}>
           <Play size={18} aria-hidden />
           Start calls
         </Button>
       ) : (
-        <Button variant="secondary" className={BESIDE} onClick={() => setAsking(true)}>
+        <Button key="stop" variant="secondary" className={`enter ${BESIDE}`} onClick={() => setAsking(true)}>
           <CirclePause size={18} aria-hidden />
           Stop calls
         </Button>

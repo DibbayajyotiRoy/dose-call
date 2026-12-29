@@ -1,4 +1,5 @@
 import { PhoneCall, Plus } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 
 import type { Person } from '../api'
 import Avatar from '../ui/Avatar'
@@ -17,16 +18,19 @@ const MARK = 'absolute -top-1 -right-1.5 grid size-4 place-items-center rounded-
 /** Who is being looked at, and the others. Under the name of the app on a phone, beside it when wide. */
 export default function PeopleRow({ people, max, current, onPick, onAdd }: Props) {
   const alone = people.length === 1
+  const reduced = useReducedMotion()
   // one person stays small and in a line; more stand avatar over name, so five fit a narrow phone
-  const item = `flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] leading-tight transition-colors duration-150 md:flex-row md:gap-2 md:py-1.5 md:pr-3 md:pl-2 md:text-base ${alone ? 'gap-2 pr-3 pl-2' : 'flex-col gap-0.5 px-1 py-1 text-[0.875rem]'}`
+  const item = `relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] leading-tight md:flex-row md:gap-2 md:py-1.5 md:pr-3 md:pl-2 md:text-base ${alone ? 'gap-2 pr-3 pl-2' : 'flex-col gap-0.5 px-1 py-1 text-[0.875rem]'}`
   return (
-    <nav aria-label="People" className="order-last min-w-0 basis-full md:order-none md:flex-1 md:basis-0">
+    <nav aria-label="People" className="isolate order-last min-w-0 basis-full md:order-none md:flex-1 md:basis-0">
       <ul className="flex gap-1 py-1 md:justify-center">
         {people.map((person) => {
           const on = person.id === current
           return (
             <li key={person.id} className={`flex min-w-0 ${alone ? '' : 'flex-1 md:max-w-44 md:flex-initial'}`}>
-              <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(person.id)} className={`${item} w-full ${on ? 'bg-white font-medium shadow-panel' : 'text-muted hover:bg-foil hover:text-ink'}`}>
+              <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(person.id)} className={`${item} w-full ${on ? 'font-medium' : 'text-muted hover:bg-foil hover:text-ink'}`}>
+                {/* one white plate, which slides to whoever is picked */}
+                {on && <motion.span aria-hidden layoutId="picked" transition={reduced ? { duration: 0 } : { type: 'spring', bounce: 0, duration: 0.3 }} className="absolute inset-0 -z-10 rounded-[10px] bg-white shadow-panel" />}
                 <span className="relative flex shrink-0 rounded-full">
                   <Avatar relation={person.relation} size={28} />
                   {urgentNow(person) ? (
@@ -43,7 +47,7 @@ export default function PeopleRow({ people, max, current, onPick, onAdd }: Props
                     )
                   )}
                 </span>
-                <span className="max-w-full truncate">{person.name || 'New'}</span>
+                <span className="relative max-w-full truncate">{person.name || 'New'}</span>
               </button>
             </li>
           )

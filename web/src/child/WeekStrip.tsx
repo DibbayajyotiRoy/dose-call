@@ -70,7 +70,7 @@ export default function WeekStrip({ setup, now, calls, onDay }: Props) {
             return (
               <li key={dateKey(date)} className="flex min-w-0" aria-current={today ? 'date' : undefined}>
                 {opens ? (
-                  <button type="button" onClick={() => onDay(date)} aria-label={`${longDay(date)}. ${said.join(', ') || 'No calls'}`} className={`${style} cursor-pointer transition-colors duration-150 ${today ? '' : 'hover:bg-page'}`}>
+                  <button type="button" onClick={() => onDay(date)} aria-label={`${longDay(date)}. ${said.join(', ') || 'No calls'}`} className={`${style} cursor-pointer ${today ? '' : 'hover:bg-page'}`}>
                     {column}
                   </button>
                 ) : (

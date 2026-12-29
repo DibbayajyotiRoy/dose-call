@@ -1,5 +1,5 @@
 import { ChevronLeft, X } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 
 import { api, isGuest, type Language, type Medicine, type Setup } from '../../api'
@@ -7,6 +7,7 @@ import Banner from '../../ui/Banner'
 import Button from '../../ui/Button'
 import Panel from '../../ui/Panel'
 import Sheet from '../../ui/Sheet'
+import { smooth } from '../../ui/smooth'
 import { devView } from '../devView'
 import ContactStep from './ContactStep'
 import { blankMedicine, cleanMedicine, contactErrors, toDraft, withCountryCode } from './draft'
@@ -41,12 +42,13 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
   const [error, setError] = useState('')
   const [removing, setRemoving] = useState<'ask' | 'busy' | null>(null)
   const [removeError, setRemoveError] = useState('')
-  const reduced = useReducedMotion()
   const name = contact.parent_name.trim()
 
   function go(next: number) {
-    setError('')
-    setStep(next)
+    smooth(() => {
+      setError('')
+      setStep(next)
+    })
     window.scrollTo(0, 0)
   }
 
@@ -110,50 +112,39 @@ export default function SetupFlow({ saved, languages, phoneCalls, onSaved, onCan
         )}
       </div>
 
-      <Panel className="flex min-h-0 flex-col overflow-hidden">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={step}
-          className="flex min-h-0 flex-col"
-          initial={{ opacity: 0, x: reduced ? 0 : 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: reduced ? 0 : -24 }}
-          transition={{ duration: 0.18 }}
-        >
-          {step === WHO && (
-            <ContactStep
-              contact={contact}
-              languages={languages}
-              phoneCalls={phoneCalls}
-              checkNow={checkContact}
-              refused={refused}
-              adding={adding}
-              onChange={(next) => {
-                setRefused('')
-                setContact(next)
-              }}
-              // someone editing has medicines already: straight back to the check
-              onNext={() => go(medicines.length > 0 ? CHECK : PRESCRIPTION)}
-            />
-          )}
-          {step === PRESCRIPTION && <PrescriptionStep onRead={review} onByHand={byHand} />}
-          {step === CHECK && (
-            <ScheduleStep
-              medicines={medicines}
-              parent={name || 'them'}
-              phone={contact.phone.trim()}
-              saveLabel={onCancel && !adding ? 'Save changes' : name.length > 10 ? 'Save and start calling' : `Save and start calling ${name}`}
-              saving={saving}
-              error={error}
-              onChange={setMedicines}
-              onDone={save}
-              onRescan={() => go(PRESCRIPTION)}
-              onEditContact={() => go(WHO)}
-              onRemove={onRemove && (() => setRemoving('ask'))}
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
+      <Panel className="main-panel flex min-h-0 flex-col overflow-hidden">
+        {step === WHO && (
+          <ContactStep
+            contact={contact}
+            languages={languages}
+            phoneCalls={phoneCalls}
+            checkNow={checkContact}
+            refused={refused}
+            adding={adding}
+            onChange={(next) => {
+              setRefused('')
+              setContact(next)
+            }}
+            // someone editing has medicines already: straight back to the check
+            onNext={() => go(medicines.length > 0 ? CHECK : PRESCRIPTION)}
+          />
+        )}
+        {step === PRESCRIPTION && <PrescriptionStep onRead={review} onByHand={byHand} />}
+        {step === CHECK && (
+          <ScheduleStep
+            medicines={medicines}
+            parent={name || 'them'}
+            phone={contact.phone.trim()}
+            saveLabel={onCancel && !adding ? 'Save changes' : name.length > 10 ? 'Save and start calling' : `Save and start calling ${name}`}
+            saving={saving}
+            error={error}
+            onChange={setMedicines}
+            onDone={save}
+            onRescan={() => go(PRESCRIPTION)}
+            onEditContact={() => go(WHO)}
+            onRemove={onRemove && (() => setRemoving('ask'))}
+          />
+        )}
       </Panel>
 
       <AnimatePresence>

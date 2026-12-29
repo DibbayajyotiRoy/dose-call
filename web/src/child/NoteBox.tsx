@@ -235,7 +235,7 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
         </Button>
       </>
     ) : (
-      <p role="status" className="text-muted">
+      <p role="status" className="late flex min-h-12 items-center px-3 text-muted">
         Loading your note…
       </p>
     )
@@ -256,7 +256,9 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
       <AnimatePresence>
         {editor && (
           <Sheet title={`Note for ${name}`} onClose={cancel}>
-            {editor}
+            <div key={recorder.recording ? 'recording' : mode === 'saving' ? (draft ? 'edit' : 'view') : mode} className="enter space-y-5">
+              {editor}
+            </div>
           </Sheet>
         )}
       </AnimatePresence>

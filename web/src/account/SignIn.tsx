@@ -9,6 +9,7 @@ import Button from '../ui/Button'
 import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
 import Field from '../ui/Field'
 import Panel from '../ui/Panel'
+import { smooth } from '../ui/smooth'
 
 const PRIVACY_NOTICE =
   'We record your username, time zone, device type, what you do here and the last 4 digits of any number you add. Never names, medicines or conversations.'
@@ -45,10 +46,12 @@ export default function SignIn({ parent }: { parent: boolean }) {
   }
 
   function choose(next: boolean) {
-    setJoining(next)
-    setPassword('')
-    setVisible(false)
-    setErrors({})
+    smooth(() => {
+      setJoining(next)
+      setPassword('')
+      setVisible(false)
+      setErrors({})
+    })
     focus('username')
   }
 
@@ -125,7 +128,7 @@ export default function SignIn({ parent }: { parent: boolean }) {
             </li>
           </ul>
         </div>
-        <Panel className="p-4 lg:p-6">
+        <Panel className="main-panel p-4 lg:p-6">
           {parent ? (
             <p className="mb-3 font-medium leading-snug text-pretty">Sign in on this phone with the same account to answer the calls.</p>
           ) : (

@@ -7,11 +7,14 @@ import { usePolling } from '../ui/usePolling'
 const POLL_MS = 5000
 const LIVE_POLL_MS = 2000
 
+// the last answer for each person, so going back to someone shows their week at once
+const seen = new Map<string, Call[]>()
+
 /** The last seven days of calls, newest first, kept fresh while the tab is visible; faster during a call. */
-export function useWeek() {
-  const [calls, setCalls] = useState<Call[]>([])
+export function useWeek(person: string) {
+  const [calls, setCalls] = useState<Call[]>(() => seen.get(person) ?? [])
   const [error, setError] = useState('')
-  const [loaded, setLoaded] = useState(false)
+  const [loaded, setLoaded] = useState(() => seen.has(person))
   const asked = useRef(0)
   const shown = useRef(0)
 
@@ -21,13 +24,14 @@ export function useWeek() {
       const { calls } = await api.week()
       if (mine < shown.current) return // a slower, older answer must not undo a newer one
       shown.current = mine
+      seen.set(person, calls)
       setCalls(calls)
       setError('')
       setLoaded(true)
     } catch (failure) {
       if (mine >= shown.current) setError((failure as Error).message)
     }
-  }, [])
+  }, [person])
 
   usePolling(refresh, calls.some(isLive) ? LIVE_POLL_MS : POLL_MS)
 

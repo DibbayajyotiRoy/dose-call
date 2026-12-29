@@ -50,7 +50,7 @@ export default function AccountMenu({ onEdit, onMessages, phone }: Props) {
 
   return (
     <>
-      <Button variant="quiet" className="-mr-3 size-12 px-0!" aria-haspopup="dialog" aria-label="Menu" onClick={() => setOpen(true)}>
+      <Button variant="quiet" className="stay-menu -mr-3 size-12 px-0!" aria-haspopup="dialog" aria-label="Menu" onClick={() => setOpen(true)}>
         <Menu size={20} aria-hidden />
       </Button>
       <AnimatePresence>

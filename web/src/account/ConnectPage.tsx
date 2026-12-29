@@ -8,6 +8,7 @@ import Button from '../ui/Button'
 import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
 import { parseStamp } from '../ui/format'
 import Panel from '../ui/Panel'
+import { smooth } from '../ui/smooth'
 import { agentPrompt, claudeCommand, codexCommands } from './agentPrompt'
 
 const AGENTS = ['Claude Code', 'Codex', 'Other'] as const
@@ -72,15 +73,19 @@ export default function ConnectPage() {
   const create = () =>
     change(async () => {
       const made = await api.createAgentKey()
-      setKey(made.key)
-      setCreatedAt(made.created_at)
+      smooth(() => {
+        setKey(made.key)
+        setCreatedAt(made.created_at)
+      })
     })
 
   const remove = () =>
     change(async () => {
       await api.removeAgentKey()
-      setKey('')
-      setCreatedAt(null)
+      smooth(() => {
+        setKey('')
+        setCreatedAt(null)
+      })
     })
 
   async function copy(name: string, text: string) {
@@ -176,7 +181,7 @@ export default function ConnectPage() {
       <h1 className="mt-2 text-2xl font-semibold leading-tight text-balance lg:text-[1.75rem]">Connect your AI agent</h1>
       <p className={`mt-1 ${NOTE} max-sm:[main:has(details[open])_&]:hidden`}>Ask Claude Code or Codex how the calls went, or change the schedule.</p>
 
-      <Panel className="mt-3">
+      <Panel className="main-panel mt-3">
         <ol className="divide-y divide-line">
           <li className={step}>
             {number(1)}
@@ -192,14 +197,14 @@ export default function ConnectPage() {
                       <Button variant="strong" className="flex-1" disabled={busy} onClick={() => void create()}>
                         {busy ? 'Making…' : 'Yes, make it'}
                       </Button>
-                      <Button variant="secondary" className="flex-1" autoFocus disabled={busy} onClick={() => setConfirming(false)}>
+                      <Button variant="secondary" className="flex-1" autoFocus disabled={busy} onClick={() => smooth(() => setConfirming(false))}>
                         Cancel
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <div className="-mx-3 flex flex-wrap gap-1">
-                    <Button variant="quiet" className="min-h-11! px-3! text-[0.875rem]" autoFocus={confirming === false} disabled={busy} onClick={() => setConfirming(true)}>
+                    <Button variant="quiet" className="min-h-11! px-3! text-[0.875rem]" autoFocus={confirming === false} disabled={busy} onClick={() => smooth(() => setConfirming(true))}>
                       Make a new key
                     </Button>
                     <Button variant="danger" className="min-h-11! px-3! text-[0.875rem]" disabled={busy} onClick={() => void remove().then(() => setConfirming(false))}>
@@ -240,7 +245,7 @@ export default function ConnectPage() {
                     <div className="inline-flex max-w-full rounded-[10px] bg-foil p-0.5">
                       {AGENTS.map((name) => (
                         <label key={name} className="grid min-h-11 cursor-pointer place-items-center rounded-lg px-3 text-center text-[0.875rem] font-medium text-muted has-checked:bg-white has-checked:text-ink has-checked:shadow-panel has-focus-visible:outline-2 has-focus-visible:outline-ink">
-                          <input type="radio" name="agent" className="sr-only" checked={agent === name} onChange={() => setAgent(name)} />
+                          <input type="radio" name="agent" className="sr-only" checked={agent === name} onChange={() => smooth(() => setAgent(name))} />
                           {name}
                         </label>
                       ))}

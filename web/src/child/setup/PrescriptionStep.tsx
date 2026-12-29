@@ -6,6 +6,7 @@ import Camera from './Camera'
 import PhotoChoices from './PhotoChoices'
 import ReadingState from './ReadingState'
 import StepHeading from './StepHeading'
+import { smooth } from '../../ui/smooth'
 
 interface Props {
   onRead: (medicines: Medicine[]) => void
@@ -51,8 +52,11 @@ export default function PrescriptionStep({ onRead, onByHand }: Props) {
   }
 
   function choose(file: Blob, name: string) {
-    setCamera(false)
-    setChosen({ file, name, preview: file.type === 'application/pdf' ? null : URL.createObjectURL(file) })
+    const preview = file.type === 'application/pdf' ? null : URL.createObjectURL(file)
+    smooth(() => {
+      setCamera(false)
+      setChosen({ file, name, preview })
+    })
     send(file, name)
   }
 
@@ -68,8 +72,10 @@ export default function PrescriptionStep({ onRead, onByHand }: Props) {
 
   function startOver() {
     attempt.current += 1
-    setChosen(null)
-    setError('')
+    smooth(() => {
+      setChosen(null)
+      setError('')
+    })
   }
 
   if (chosen) {

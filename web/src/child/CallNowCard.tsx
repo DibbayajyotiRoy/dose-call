@@ -109,7 +109,10 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       {/* room is always held, so a new sentence does not move the button */}
       <div className={urgent ? '' : 'min-h-[5.5rem] lg:min-h-24'}>
         <h1 aria-live="polite" className={`text-[1.5rem] font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
-          {title.replace(/ (?=[AP]M\b)/g, '\u00a0')}
+          {/* keyed, so a new answer settles in rather than flicking over */}
+          <span key={title} className={`block ${loaded ? 'enter' : 'late'}`}>
+            {title.replace(/ (?=[AP]M\b)/g, '\u00a0')}
+          </span>
         </h1>
         {needsNumber && !busy && !urgent && <p className="mt-2 text-[0.875rem] leading-snug text-muted">Then we can call at each medicine time.</p>}
         {!needsNumber && !urgent && (
@@ -147,7 +150,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
         )}
         {busy ? (
           // the call takes the button's place, at the button's size
-          <div ref={status} tabIndex={-1} className={`flex items-center justify-center gap-3 rounded-[10px] bg-accent font-medium ${dial ? 'mt-2 h-12' : 'mt-3 h-14'}`}>
+          <div ref={status} tabIndex={-1} className={`enter flex items-center justify-center gap-3 rounded-[10px] bg-accent font-medium ${dial ? 'mt-2 h-12' : 'mt-3 h-14'}`}>
             <PhoneCall size={20} className="shrink-0 motion-safe:animate-pulse" aria-hidden />
             {answered ? (
               <span role="timer" aria-label="Time on the call" className="text-xl font-semibold tabular-nums">
@@ -164,7 +167,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
           </Button>
         ) : (
           /* in an emergency, never let the AI's call pass for ringing them yourself */
-          <div className={`flex flex-wrap gap-2 ${dial ? 'mt-2' : 'mt-3'}`}>
+          <div className={`enter flex flex-wrap gap-2 ${dial ? 'mt-2' : 'mt-3'}`}>
             <Button variant={urgent ? 'secondary' : 'primary'} className={`min-w-0 flex-1 px-3! wrap-break-word ${dial ? '' : 'min-h-14'}`} onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
               <Phone size={20} className="shrink-0" aria-hidden />
               {urgent ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}

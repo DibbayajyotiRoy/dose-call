@@ -5,6 +5,8 @@ import { api, isGuest, setPerson, type Setup } from '../api'
 import Banner from '../ui/Banner'
 import Brand from '../ui/Brand'
 import Button from '../ui/Button'
+import Panel from '../ui/Panel'
+import { smooth } from '../ui/smooth'
 import { devView } from './devView'
 import Home from './Home'
 import PeopleRow, { UrgentElsewhere } from './PeopleRow'
@@ -89,9 +91,9 @@ export default function ChildApp() {
     <div className={`mx-auto flex w-full flex-col gap-3 px-3 pt-1 sm:px-6 sm:pt-3 ${inSetup ? 'h-dvh max-w-[36rem] pb-2' : `min-h-full max-w-[36rem] pb-3 lg:max-w-[73rem] lg:pb-6 ${setup ? 'lg:h-dvh lg:min-h-[40rem]' : ''}`}`}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 px-1 lg:px-0">
         <Brand />
-        {people && !inSetup && people.some((person) => person.set_up) && <PeopleRow people={people} max={max} current={who} onPick={pick} onAdd={() => setAdding(true)} />}
+        {people && !inSetup && people.some((person) => person.set_up) && <PeopleRow people={people} max={max} current={who} onPick={pick} onAdd={() => smooth(() => setAdding(true))} />}
         <AccountMenu
-          onEdit={setup && !inSetup ? () => setEditing(true) : undefined}
+          onEdit={setup && !inSetup ? () => smooth(() => setEditing(true)) : undefined}
           onMessages={setup && !inSetup ? () => setMessagesOpen(true) : undefined}
           phone={isGuest || phoneCalls === false ? { href: `/parent?person=${who || '1'}`, name: setup?.parent_name ?? '' } : undefined}
         />
@@ -112,9 +114,13 @@ export default function ChildApp() {
             </Button>
           </Banner>
         ) : (
-          <p role="status" className="py-16 text-center text-muted">
-            Loading…
-          </p>
+          // the shape of what is coming, so switching people does not blank the page
+          <div role="status" className="flex flex-col gap-3 lg:flex-row lg:gap-4">
+            <span className="sr-only">Loading…</span>
+            <Panel className="h-48 lg:h-84 lg:w-[22.5rem]" />
+            <Panel className="h-64 lg:h-84 lg:flex-1" />
+            <Panel className="h-14 lg:hidden" />
+          </div>
         )
       ) : inSetup ? (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -125,9 +131,9 @@ export default function ChildApp() {
             adding={adding}
             languages={languages}
             phoneCalls={phoneCalls}
-            onSaved={finish}
+            onSaved={(saved) => smooth(() => finish(saved))}
             // someone with nothing saved yet can still be left for another
-            onCancel={adding || !firstRun ? close : other ? () => pick(other.id) : undefined}
+            onCancel={adding || !firstRun ? () => smooth(close) : other ? () => smooth(() => pick(other.id)) : undefined}
             onRemove={!adding && people && people.length > 1 ? remove : undefined}
           />
         </div>
@@ -142,7 +148,7 @@ export default function ChildApp() {
             </p>
           )}
           {elsewhere && <UrgentElsewhere person={elsewhere} onPick={pick} />}
-          <Home key={who} crowded={Boolean(elsewhere)} setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp === who} onEdit={() => setEditing(true)} onStopped={(stopped) => keep(who, { ...setup, stopped })} messagesOpen={messagesOpen} onMessagesClose={() => setMessagesOpen(false)} />
+          <Home key={who} crowded={Boolean(elsewhere)} setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp === who} onEdit={() => smooth(() => setEditing(true))} onStopped={(stopped) => keep(who, { ...setup, stopped })} messagesOpen={messagesOpen} onMessagesClose={() => setMessagesOpen(false)} />
         </>
       )}
     </div>

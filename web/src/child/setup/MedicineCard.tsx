@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Button from '../../ui/Button'
 import Field from '../../ui/Field'
 import { clock } from '../../ui/format'
+import { smooth } from '../../ui/smooth'
 import { medicineErrors, type DraftMedicine, type MedicineErrors } from './draft'
 import TimeList from './TimeList'
 
@@ -39,7 +40,7 @@ export default function MedicineCard({ medicine, parent, errors, onChange, onRem
             </span>
           ))}
         </p>
-        <Button variant="quiet" className="-mr-3 min-h-11! px-3! text-[0.875rem]" aria-label={`Edit ${label}`} onClick={() => setOpen(true)}>
+        <Button variant="quiet" className="-mr-3 min-h-11! px-3! text-[0.875rem]" aria-label={`Edit ${label}`} onClick={() => smooth(() => setOpen(true))}>
           Edit
         </Button>
       </div>
@@ -69,7 +70,7 @@ export default function MedicineCard({ medicine, parent, errors, onChange, onRem
       <Field label="Notes">
         {(control) => <input {...control} value={medicine.notes} maxLength={200} autoComplete="off" placeholder="after food" onChange={(e) => set({ notes: e.target.value })} />}
       </Field>
-      <Button variant="secondary" className="w-full" disabled={incomplete} onClick={() => setOpen(false)}>
+      <Button variant="secondary" className="w-full" disabled={incomplete} onClick={() => smooth(() => setOpen(false))}>
         Done
       </Button>
     </div>
