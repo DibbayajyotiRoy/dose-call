@@ -32,7 +32,7 @@ export default function CallSheet({ call, calls, name, play, onOpen, onClose }: 
           <h3 className="mb-2 text-[0.9375rem] font-medium">Every try at this time</h3>
           <div className="flex flex-wrap gap-2">
             {tries.toReversed().map((other) => (
-              <Button key={other.id} variant="quiet" className={`min-h-11 px-3! text-[0.875rem] ${other.id === call.id ? 'bg-foil text-ink!' : ''}`} aria-pressed={other.id === call.id} onClick={() => onOpen(other.id)}>
+              <Button key={other.id} variant="quiet" className={`min-h-11 px-3! text-[0.875rem] tabular-nums ring-1 ring-inset ring-line ${other.id === call.id ? 'bg-foil text-ink!' : ''}`} aria-pressed={other.id === call.id} onClick={() => onOpen(other.id)}>
                 {clock(parseStamp(other.created_at).toTimeString().slice(0, 5))} · {STATE_LABELS[callState(other)]}
               </Button>
             ))}
@@ -48,14 +48,15 @@ function Details({ call, name, play }: { call: Call; name: string; play?: boolea
 
   return (
     <>
+      {/* what happened first; the recording, words and timings after */}
       <div className="space-y-2">
-        <p className="flex flex-wrap items-center gap-x-3">
+        <p className="flex flex-wrap items-center gap-x-3 text-[0.9375rem]">
           <OutcomeTag state={callState(call)} />
+          {moodLine(call) && <span className="text-muted">{moodLine(call)}</span>}
           <PhoneCallTag channel={call.channel} />
         </p>
         <p className="text-xl font-semibold leading-snug text-pretty wrap-break-word">{call.message ?? 'The call is still going on.'}</p>
-        {moodLine(call) && <p>{moodLine(call)}</p>}
-        <p className="text-[0.875rem] text-muted">{call.medicines}</p>
+        <p className="text-[0.875rem] text-muted wrap-break-word">{call.medicines}</p>
       </div>
       {call.has_recording && <Recording id={call.id} start={play} />}
       {error && <Banner>{error}</Banner>}

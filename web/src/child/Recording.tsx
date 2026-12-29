@@ -49,13 +49,13 @@ export default function Recording({ id, start = false }: { id: number; start?: b
 
   return (
     <section aria-label="Recording" className="space-y-3">
-      <p role="alert" className="text-[0.875rem] leading-snug text-muted">
-        Refreshing or closing this page removes the recording. You can load it again from here.
-      </p>
       {error && <Banner>{error}</Banner>}
       {url ? (
-        // autoplay only after a tap just now; if the browser refuses, the controls are there
-        <audio controls autoPlay={tapped} src={url} aria-label="Call recording" className="w-full" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+        <>
+          {/* autoplay only after a tap just now; if the browser refuses, the controls are there */}
+          <audio controls autoPlay={tapped} src={url} aria-label="Call recording" className="w-full" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+          <p className="text-[0.8125rem] leading-snug text-muted">Closing or refreshing the page removes it. You can load it again.</p>
+        </>
       ) : wanted ? (
         <p role="status" className="text-muted">
           Loading the recording…

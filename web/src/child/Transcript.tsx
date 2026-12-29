@@ -9,8 +9,8 @@ export default function Transcript({ lines, name }: { lines: TranscriptLine[]; n
       ) : (
         <ol className="space-y-3">
           {lines.map((line, index) => (
-            <li key={index} className={line.role === 'parent' ? '' : 'text-muted'}>
-              <span className="block text-[0.875rem] font-medium">{line.role === 'parent' ? name : 'Dose Call'}</span>
+            <li key={index} className={line.role === 'parent' ? 'rounded-xl bg-foil px-3 py-2' : 'px-3 text-[0.9375rem] text-muted'}>
+              <span className="block text-[0.8125rem] font-medium text-muted">{line.role === 'parent' ? name : 'Dose Call'}</span>
               <p className="leading-relaxed wrap-break-word">{line.text || <em>(said nothing)</em>}</p>
               {line.role === 'parent' && line.en && (
                 <p className="text-[0.875rem] text-muted text-pretty">

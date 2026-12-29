@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react'
+
 import type { CallEvent } from '../api'
 import { seconds } from '../ui/format'
 
@@ -31,8 +33,12 @@ export default function TurnSpeeds({ events }: { events: CallEvent[] }) {
   if (turns.length === 0) return null
 
   return (
-    <section aria-label="How fast it answered" className="border-t border-line pt-4">
-      <h3 className="mb-1 text-[0.9375rem] font-medium">How fast it answered</h3>
+    <section aria-label="How fast it answered" className="border-t border-line pt-1">
+      <details className="group">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-[0.9375rem] font-medium [&::-webkit-details-marker]:hidden">
+        How fast it answered
+        <ChevronDown size={18} className="text-muted group-open:rotate-180" aria-hidden />
+      </summary>
       <ul className="divide-y divide-line">
         {turns.map(({ turn, total, parts, failed }) => (
           <li key={turn} className="py-3">
@@ -52,6 +58,7 @@ export default function TurnSpeeds({ events }: { events: CallEvent[] }) {
           </li>
         ))}
       </ul>
+      </details>
     </section>
   )
 }
