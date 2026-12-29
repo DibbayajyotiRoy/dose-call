@@ -1,4 +1,4 @@
-import { LogOut, Menu, MessageSquare, Pencil, Plug, Smartphone } from 'lucide-react'
+import { CalendarClock, LogOut, Menu, MessagesSquare, Smartphone, Sparkles } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useState, type FormEvent } from 'react'
 
@@ -7,7 +7,7 @@ import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Sheet from '../ui/Sheet'
 
-const ITEM = '-mx-2 flex min-h-12 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[10px] px-2 text-left font-medium hover:bg-foil [&>svg]:shrink-0 [&>svg]:text-muted'
+const ITEM = '-mx-2 flex min-h-13 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-[10px] px-2 text-left font-medium hover:bg-foil [&>svg]:box-content [&>svg]:shrink-0 [&>svg]:rounded-[10px] [&>svg]:bg-foil [&>svg]:p-2 [&>svg]:text-ink'
 
 interface Props {
   onEdit?: () => void
@@ -61,7 +61,7 @@ export default function AccountMenu({ onEdit, onMessages, phone }: Props) {
               {onEdit && (
                 <li>
                   <button type="button" className={ITEM} onClick={() => (close(), onEdit())}>
-                    <Pencil size={18} aria-hidden />
+                    <CalendarClock size={18} strokeWidth={1.75} aria-hidden />
                     Edit schedule
                   </button>
                 </li>
@@ -69,28 +69,28 @@ export default function AccountMenu({ onEdit, onMessages, phone }: Props) {
               {onMessages && (
                 <li>
                   <button type="button" className={ITEM} onClick={() => (close(), onMessages())}>
-                    <MessageSquare size={18} aria-hidden />
+                    <MessagesSquare size={18} strokeWidth={1.75} aria-hidden />
                     Messages
                   </button>
                 </li>
               )}
               <li>
                 <a href="/connect" className={ITEM}>
-                  <Plug size={18} aria-hidden />
+                  <Sparkles size={18} strokeWidth={1.75} aria-hidden />
                   Connect your AI agent
                 </a>
               </li>
               {phone && (
                 <li>
                   <a href={phone.href} target="_blank" rel="noopener" className={`${ITEM} wrap-anywhere`}>
-                    <Smartphone size={18} aria-hidden />
+                    <Smartphone size={18} strokeWidth={1.75} aria-hidden />
                     Open {phone.name ? `${phone.name}'s` : 'the'} phone page
                   </a>
                 </li>
               )}
               <li>
                 <button type="button" className={ITEM} onClick={() => void api.logOut()}>
-                  <LogOut size={18} aria-hidden />
+                  <LogOut size={18} strokeWidth={1.75} aria-hidden />
                   {isGuest ? 'Leave the sample' : 'Log out'}
                 </button>
               </li>

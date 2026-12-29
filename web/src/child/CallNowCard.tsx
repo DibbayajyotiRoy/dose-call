@@ -5,13 +5,14 @@ import { api, isGuest, type Call, type Setup, type Stopped } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
 import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
+import Bubble from '../ui/Bubble'
 import Capsule from '../ui/Capsule'
-import { isLive } from '../ui/callState'
-import { dateKey, daysAgo } from '../ui/format'
+import { isLive, STATE_LABELS } from '../ui/callState'
+import { clock, dateKey, daysAgo } from '../ui/format'
 import { headline, liveLine, ranOut, untilWhen } from './headline'
 import StopCalls from './StopCalls'
 import { useLive } from './useLive'
-import { nextTime, scheduleTimes } from './week'
+import { dayDoses, dueAt, nextTime, scheduleTimes } from './week'
 
 // one tab for the sample's phone, reused from call to call
 const PHONE_TAB = 'dose-call-phone'
@@ -104,7 +105,7 @@ export default function CallNowCard({ setup, phoneCalls, now, calls, loaded, urg
       {/* room is always held, so a new sentence does not move the button */}
       <div className={urgent ? '' : 'flex items-center gap-3 lg:min-h-24'}>
         <div className="min-w-0 flex-1">
-          <h1 key={title} aria-live="polite" className={`enter text-xl font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
+          <h1 key={title} aria-live="polite" className={`enter text-xl leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'font-semibold whitespace-pre-line text-problem' : 'font-medium text-ink/80 max-lg:text-center'} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
             {/* keyed, so a new answer settles in rather than flicking over */}
             <span key={title} className={`block ${loaded ? 'enter' : 'late'}`}>
               {title.replace(/ (?=[AP]M\b)/g, '\u00a0')}
@@ -121,6 +122,21 @@ export default function CallNowCard({ setup, phoneCalls, now, calls, loaded, urg
         {/* the call, in motion; never beside an emergency */}
         {!urgent && busy && !ranOut(call, answered, seconds) && <Capsule mood={answered ? 'talking' : 'ringing'} className="-my-2 -mr-1 size-26 shrink-0 lg:-my-3 lg:-mr-2 lg:size-36" />}
       </div>
+      {/* a laptop has the room: today, dose by dose */}
+      {!busy && !urgent && !needsNumber && (
+        <ul aria-label="Today's doses" className="enter mt-5 hidden divide-y divide-line border-y border-line lg:block">
+          {dayDoses(setup, calls, now, now)
+            .filter((dose) => !dose.other)
+            .map((dose) => (
+              <li key={dose.time} className="flex h-11 items-center gap-3 text-[0.9375rem]">
+                {dose.state ? <Bubble state={dose.state} className="size-5" /> : <span aria-hidden className="size-5 rounded-full border-2 border-line" />}
+                <span className="w-16 shrink-0 font-medium tabular-nums">{clock(dose.time)}</span>
+                <span className="min-w-0 flex-1 truncate text-muted first-letter:uppercase">{dueAt(setup, dose.time)}</span>
+                <span className="shrink-0 text-[0.8125rem] text-muted">{dose.state ? STATE_LABELS[dose.state] : 'Later'}</span>
+              </li>
+            ))}
+        </ul>
+      )}
       {/* on a laptop the actions sit at the panel's foot, above the note */}
       <div className="max-lg:order-1 lg:mt-auto">
         {dial && (

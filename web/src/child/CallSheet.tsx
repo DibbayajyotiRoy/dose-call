@@ -50,13 +50,13 @@ function Details({ call, name, play }: { call: Call; name: string; play?: boolea
     <>
       {/* what happened first; the recording, words and timings after */}
       <div className="space-y-2">
-        <p className="flex flex-wrap items-center gap-x-3 text-[0.9375rem]">
+        <p className="text-xl font-semibold leading-snug text-pretty wrap-break-word">{call.message ?? 'The call is still going on.'}</p>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem]">
           <OutcomeTag state={callState(call)} />
           {moodLine(call) && <span className="text-muted">{moodLine(call)}</span>}
           <PhoneCallTag channel={call.channel} />
+          <span className="min-w-0 text-[0.875rem] text-muted wrap-break-word">{call.medicines}</span>
         </p>
-        <p className="text-xl font-semibold leading-snug text-pretty wrap-break-word">{call.message ?? 'The call is still going on.'}</p>
-        <p className="text-[0.875rem] text-muted wrap-break-word">{call.medicines}</p>
       </div>
       {call.has_recording && <Recording id={call.id} start={play} />}
       {error && <Banner>{error}</Banner>}

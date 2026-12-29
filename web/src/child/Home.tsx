@@ -54,7 +54,7 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, on
   }
 
   return (
-    <main className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:gap-4">
+    <main className="flex flex-col gap-5 max-lg:pt-3 lg:min-h-0 lg:flex-1 lg:gap-4">
       <div className="contents lg:flex lg:shrink-0 lg:gap-4">
         {/* on a phone the answer sits on the page itself; the week is the one panel */}
         <div className="max-lg:contents lg:flex lg:w-[22.5rem] lg:shrink-0 lg:flex-col lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-panel">
