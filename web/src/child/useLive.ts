@@ -28,5 +28,5 @@ export function useLive(call: Call | undefined) {
     return () => clearInterval(timer)
   }, [key, stamp])
 
-  return { answered, seconds: mark.key === key ? Math.max(0, Math.floor((now - mark.from) / 1000)) : 0 }
+  return { answered, seconds: key && mark.key === key ? Math.max(0, Math.floor((now - mark.from) / 1000)) : 0 }
 }
