@@ -12,6 +12,7 @@ interface Props {
   calls: Call[]
   willCall: boolean // false when stopped or there is no number: nothing is "next"
   onDay: (date: Date) => void
+  onOpen: (id: number) => void // a count opens the latest call it counts
 }
 
 // the week's tally, which also says what the marks mean; "coming up" and "on now" go without saying
@@ -19,13 +20,15 @@ const TALLY: TagState[] = ['taken', 'not_yet', 'problem', 'unanswered', 'ended_e
 const COUNTED: TagState[] = ['taken', 'not_yet', 'problem', 'unanswered', 'ended_early']
 
 /** The week as a schedule: a row a dose time, a column a day. Tapping a day opens it. */
-export default function WeekStrip({ setup, now, calls, willCall, onDay }: Props) {
+export default function WeekStrip({ setup, now, calls, willCall, onDay, onOpen }: Props) {
   const times = scheduleTimes(setup)
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = daysAgo(6 - i)
     return { date, today: i === 6, doses: dayDoses(setup, calls, now, date) }
   })
   const hasOthers = days.some((day) => day.doses.some((dose) => dose.other))
+  // never fewer than three rows, so going from one person to the next does not move the page
+  const spare = Array.from({ length: Math.max(0, 3 - times.length - (hasOthers ? 1 : 0)) }, (_, i) => i)
   const states = days.flatMap((day) => day.doses.map((dose) => dose.state))
   const tally = TALLY.filter((state) => states.includes(state))
   const next = willCall ? nextTime(times, now) : undefined
@@ -46,6 +49,7 @@ export default function WeekStrip({ setup, now, calls, willCall, onDay }: Props)
             </p>
           ))}
           {hasOthers && <p className={`${row} text-muted`}>Other</p>}
+          {spare.map((i) => <p key={i} aria-hidden className={row} />)}
         </div>
         <ol className="grid min-w-0 flex-1 grid-cols-7">
           {days.map(({ date, today, doses }) => {
@@ -74,6 +78,7 @@ export default function WeekStrip({ setup, now, calls, willCall, onDay }: Props)
                     {others.length > 1 && <span className="text-[0.875rem] text-muted">+{others.length - 1}</span>}
                   </span>
                 )}
+                {spare.map((i) => <span key={i} aria-hidden className={row} />)}
               </>
             )
             const style = `flex w-full flex-col rounded-[10px] ${today ? 'bg-foil' : ''}`
@@ -96,15 +101,30 @@ export default function WeekStrip({ setup, now, calls, willCall, onDay }: Props)
       </div>
       {tally.length > 0 && (
         <ul aria-label="What the marks mean" className="mt-2 grid auto-cols-fr grid-flow-col gap-1 border-t border-line pt-3 text-center">
-          {tally.map((state) => (
-            <li key={state} className="flex min-w-0 flex-col items-center gap-0.5">
-              <span className="flex h-5 items-center gap-1.5 font-semibold tabular-nums">
-                <Bubble state={state} className="size-3.5" />
-                {COUNTED.includes(state) && <Count n={states.filter((other) => other === state).length} />}
-              </span>
-              <span className="text-[0.8125rem] leading-tight text-muted">{STATE_LABELS[state]}</span>
-            </li>
-          ))}
+          {tally.map((state) => {
+            const latest = days.flatMap((day) => day.doses).findLast((dose) => dose.state === state && dose.call)?.call
+            const count = (
+              <>
+                <span className="flex h-5 items-center gap-1.5 font-semibold tabular-nums">
+                  <Bubble state={state} className="size-3.5" />
+                  {COUNTED.includes(state) && <Count n={states.filter((other) => other === state).length} />}
+                </span>
+                <span className="text-[0.8125rem] leading-tight text-muted">{STATE_LABELS[state]}</span>
+              </>
+            )
+            const look = 'flex min-w-0 flex-col items-center gap-0.5'
+            return (
+              <li key={state} className="flex min-w-0 justify-center">
+                {latest ? (
+                  <button type="button" onClick={() => onOpen(latest.id)} className={`${look} -my-1 cursor-pointer rounded-lg px-1 py-1 hover:bg-page`}>
+                    {count}
+                  </button>
+                ) : (
+                  <span className={look}>{count}</span>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
     </>

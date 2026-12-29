@@ -79,7 +79,7 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, on
           </div>
           {loaded ? (
             <div className="enter">
-              <WeekStrip setup={setup} now={now} calls={calls} willCall={!setup.stopped && !(phoneCalls && !isGuest && !setup.phone)} onDay={(day) => setOpen({ day })} />
+              <WeekStrip setup={setup} now={now} calls={calls} willCall={!setup.stopped && !(phoneCalls && !isGuest && !setup.phone)} onDay={(day) => setOpen({ day })} onOpen={openCall} />
               {/* an urgent call leaves no room, or attention, for the week's summary on a phone */}
               <div className={urgent || crowded ? 'max-lg:hidden' : scheduleTimes(setup).length > 4 ? 'max-lg:[@media(max-height:760px)]:hidden' : ''}>
                 <Summary finished={finished} />
