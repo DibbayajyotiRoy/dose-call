@@ -13,6 +13,9 @@ const CHOICES: [string, number | null][] = [
   ['Until I start again', null],
 ]
 
+// beside the Call button, at its height
+const BESIDE = 'min-h-14 shrink-0 px-4! whitespace-nowrap'
+
 /** Stops the daily calls to one person, or starts them again. */
 export default function StopCalls({ name, stopped, onChange }: { name: string; stopped: Stopped | null; onChange: (stopped: Stopped | null) => void }) {
   const [asking, setAsking] = useState(false)
@@ -35,17 +38,21 @@ export default function StopCalls({ name, stopped, onChange }: { name: string; s
   return (
     <>
       {stopped ? (
-        <Button variant="quiet" className="min-h-11 px-3! text-[0.875rem]" disabled={busy} onClick={() => void send(api.startCalls)}>
-          <Play size={16} aria-hidden />
-          Start calls again
+        <Button variant="secondary" className={BESIDE} disabled={busy} aria-label="Start calls again" onClick={() => void send(api.startCalls)}>
+          <Play size={18} aria-hidden />
+          Start calls
         </Button>
       ) : (
-        <Button variant="quiet" className="min-h-11 px-3! text-[0.875rem]" onClick={() => setAsking(true)}>
-          <CirclePause size={16} aria-hidden />
+        <Button variant="secondary" className={BESIDE} onClick={() => setAsking(true)}>
+          <CirclePause size={18} aria-hidden />
           Stop calls
         </Button>
       )}
-      {error && !asking && <Banner>{error}</Banner>}
+      {error && !asking && (
+        <div className="basis-full">
+          <Banner>{error}</Banner>
+        </div>
+      )}
       <AnimatePresence>
         {asking && (
           <Sheet title={`Stop calls to ${name}?`} onClose={() => setAsking(false)}>

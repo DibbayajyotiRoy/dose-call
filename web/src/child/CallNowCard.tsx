@@ -164,14 +164,17 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
           </Button>
         ) : (
           /* in an emergency, never let the AI's call pass for ringing them yourself */
-          <Button variant={urgent ? 'secondary' : 'primary'} className={`w-full wrap-break-word ${dial ? 'mt-2' : 'mt-3 min-h-14'}`} onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
-            <Phone size={20} className="shrink-0" aria-hidden />
-            {urgent ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
-          </Button>
+          <div className={`flex flex-wrap gap-2 ${dial ? 'mt-2' : 'mt-3'}`}>
+            <Button variant={urgent ? 'secondary' : 'primary'} className={`min-w-0 flex-1 px-3! wrap-break-word ${dial ? '' : 'min-h-14'}`} onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
+              <Phone size={20} className="shrink-0" aria-hidden />
+              {urgent ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
+            </Button>
+            {!isGuest && !urgent && <StopCalls name={name} stopped={setup.stopped ?? null} onChange={onStopped} />}
+          </div>
         )}
         {!(needsNumber && !urgent) && (
-          <div className={`-mx-3 mt-1 flex min-h-11 flex-wrap items-center justify-between gap-x-2 ${urgent || isGuest ? 'empty:hidden' : ''}`}>
-            {busy ? (
+          <div className={`-mx-3 mt-1 flex min-h-11 flex-wrap items-center justify-between gap-x-2 ${busy && finished?.has_recording ? '' : 'empty:hidden'}`}>
+            {busy ? (urgent || (isGuest && !answered)) && (
               <p className="px-3 text-[0.875rem] leading-snug text-muted text-pretty">
                 {urgent && (
                   <>
@@ -187,7 +190,6 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
               </p>
             ) : (
               <>
-                {!isGuest && !urgent && <StopCalls name={name} stopped={setup.stopped ?? null} onChange={onStopped} />}
                 {heard?.has_recording && (
                   <Button variant="quiet" className="min-h-11 px-3! text-[0.875rem]" onClick={() => onHear(heard.id)}>
                     <Play size={16} aria-hidden />
