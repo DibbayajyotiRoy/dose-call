@@ -52,7 +52,7 @@ export default function PeopleRow({ people, max, current, onPick, onAdd, onEdit 
               </button>
               {/* the picked one can be edited: beside the button and over its plate, never inside it */}
               {on && (
-                <button type="button" onClick={onEdit} aria-label={`Edit ${person.name || 'them'}`} className={`enter absolute inset-y-0 right-0 flex min-h-11 w-7 cursor-pointer justify-center rounded-[10px] text-muted hover:text-ink md:items-center md:justify-center md:p-0 ${alone ? 'items-center' : 'items-start justify-end! pt-1 pr-0.5 md:justify-center!'}`}>
+                <button type="button" onClick={onEdit} aria-label={`Edit ${person.name || 'them'}`} className={`enter absolute inset-y-0 right-0 flex min-h-11 w-11 cursor-pointer md:w-7 justify-center rounded-[10px] text-muted hover:text-ink md:items-center md:justify-center md:p-0 ${alone ? 'items-center' : 'items-start justify-end! pt-1 pr-0.5 md:justify-center!'}`}>
                   <Pencil size={14} aria-hidden />
                 </button>
               )}
