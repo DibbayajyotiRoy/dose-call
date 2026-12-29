@@ -1,9 +1,9 @@
 import type { Call } from '../api'
 import Banner from '../ui/Banner'
+import Bubble from '../ui/Bubble'
 import Button from '../ui/Button'
 import { callState, moodLine, STATE_LABELS } from '../ui/callState'
 import { clock, dayName, parseStamp } from '../ui/format'
-import OutcomeTag from '../ui/OutcomeTag'
 import Sheet from '../ui/Sheet'
 import { useTrace } from '../ui/useTrace'
 import PhoneCallTag from './PhoneCallTag'
@@ -49,13 +49,17 @@ function Details({ call, name, play }: { call: Call; name: string; play?: boolea
   return (
     <>
       {/* what happened first; the recording, words and timings after */}
-      <div className="space-y-2">
-        <p className="text-xl font-semibold leading-snug text-pretty wrap-break-word">{call.message ?? 'The call is still going on.'}</p>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem]">
-          <OutcomeTag state={callState(call)} />
-          {moodLine(call) && <span className="text-muted">{moodLine(call)}</span>}
+      <div className="space-y-1.5">
+        {/* the mark says how it went; the sentence says the rest */}
+        <p className="flex gap-2.5 text-xl font-semibold leading-snug wrap-break-word">
+          <Bubble state={callState(call)} className="mt-0.5 size-6" />
+          <span className="sr-only">{STATE_LABELS[callState(call)]}. </span>
+          <span className="min-w-0">{call.message ?? 'The call is still going on.'}</span>
+        </p>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-8.5 text-[0.875rem] text-muted">
+          <span className="min-w-0 wrap-break-word">{call.medicines}</span>
+          {moodLine(call) && <span>{moodLine(call)}</span>}
           <PhoneCallTag channel={call.channel} />
-          <span className="min-w-0 text-[0.875rem] text-muted wrap-break-word">{call.medicines}</span>
         </p>
       </div>
       {call.has_recording && <Recording id={call.id} start={play} />}
