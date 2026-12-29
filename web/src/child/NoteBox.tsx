@@ -152,7 +152,7 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
         <div aria-hidden className="h-1 bg-foil">
           <div className="h-full bg-ink transition-[width] duration-1000 ease-linear" style={{ width: `${(recorder.seconds / MAX_SECONDS) * 100}%` }} />
         </div>
-        <Button variant="strong" autoFocus className="min-h-14 w-full" onClick={recorder.stop}>
+        <Button variant="strong" autoFocus className="min-h-12 w-full" onClick={recorder.stop}>
           Stop
         </Button>
         {typeInstead}

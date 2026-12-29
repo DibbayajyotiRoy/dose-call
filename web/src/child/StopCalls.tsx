@@ -14,7 +14,7 @@ const CHOICES: [string, number | null][] = [
 ]
 
 // beside the Call button, at its height
-const BESIDE = 'min-h-11! min-w-0 flex-auto gap-1.5! px-2.5! text-[0.875rem] whitespace-nowrap'
+const BESIDE = 'min-h-10! min-w-0 flex-auto gap-1.5! px-2.5! text-[0.875rem] whitespace-nowrap'
 
 /** Stops the daily calls to one person, or starts them again. */
 export default function StopCalls({ name, stopped, onChange }: { name: string; stopped: Stopped | null; onChange: (stopped: Stopped | null) => void }) {
@@ -59,7 +59,7 @@ export default function StopCalls({ name, stopped, onChange }: { name: string; s
             <p className="text-pretty text-muted">No calls at medicine times. Call now still works.</p>
             <div className="space-y-2 p-px">
               {CHOICES.map(([label, days]) => (
-                <Button key={label} variant="secondary" className="min-h-14 w-full" disabled={busy} onClick={() => void send(() => api.stopCalls(days))}>
+                <Button key={label} variant="secondary" className="min-h-12 w-full" disabled={busy} onClick={() => void send(() => api.stopCalls(days))}>
                   {label}
                 </Button>
               ))}

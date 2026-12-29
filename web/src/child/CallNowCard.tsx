@@ -140,14 +140,14 @@ export default function CallNowCard({ setup, phoneCalls, now, calls, loaded, urg
       {/* on a laptop the actions sit at the panel's foot, above the note */}
       <div className="max-lg:order-1 lg:mt-auto">
         {dial && (
-          <a href={`tel:${dial.replace(/[ -]/g, '')}`} className={`${BUTTON_CLASS} mt-3 min-h-14 w-full wrap-break-word ${VARIANTS.primary}`}>
+          <a href={`tel:${dial.replace(/[ -]/g, '')}`} className={`${BUTTON_CLASS} mt-3 min-h-12 w-full wrap-break-word ${VARIANTS.primary}`}>
             <Phone size={20} className="shrink-0" aria-hidden />
             {name.length > 10 ? 'Phone them yourself' : `Phone ${name} yourself`}
           </a>
         )}
         {busy ? (
           // the call takes the button's place, at the button's size
-          <div ref={status} tabIndex={-1} className={`enter flex items-center justify-center gap-3 rounded-[10px] bg-accent font-medium ${dial ? 'mt-2 h-12' : 'mt-3 h-14'}`}>
+          <div ref={status} tabIndex={-1} className={`enter flex items-center justify-center gap-3 rounded-[10px] bg-accent font-medium ${dial ? 'mt-2 h-12' : 'mt-3 h-12'}`}>
             <PhoneCall size={20} className={`shrink-0 ${answered ? 'motion-safe:animate-pulse' : ringing ? 'ring-shake' : ''}`} aria-hidden />
             {/* each new state slides in */}
             <span key={answered ? 'talking' : ringing ? 'ringing' : 'checking'} className="enter">{answered ? 'Talking' : ringing ? 'Ringing' : 'Checking'}</span>
@@ -156,12 +156,12 @@ export default function CallNowCard({ setup, phoneCalls, now, calls, loaded, urg
             </span>
           </div>
         ) : onlyLooking ? (
-          <Button className="mt-3 min-h-14 w-full" onClick={() => void api.logOut()}>
+          <Button className="mt-3 min-h-12 w-full" onClick={() => void api.logOut()}>
             <Phone size={20} className="shrink-0" aria-hidden />
             Sign up to call your family
           </Button>
         ) : needsNumber && !urgent ? (
-          <Button className="mt-3 min-h-14 w-full" onClick={onEdit}>
+          <Button className="mt-3 min-h-12 w-full" onClick={onEdit}>
             <UserRoundPen size={20} className="shrink-0" aria-hidden />
             {name.length > 10 ? 'Set up profile' : `Set up ${name}`}
           </Button>
@@ -169,7 +169,7 @@ export default function CallNowCard({ setup, phoneCalls, now, calls, loaded, urg
           /* in an emergency, never let the AI's call pass for ringing them yourself */
           /* call, stop and note: one slim row */
           <div className={`enter flex flex-wrap gap-2 ${dial ? 'mt-2' : 'mt-3'}`}>
-            <Button variant={urgent ? 'secondary' : 'primary'} className="min-h-11! min-w-0 flex-[2_1_auto] gap-1.5! px-2.5! text-[0.875rem] whitespace-nowrap" onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
+            <Button variant={urgent ? 'secondary' : 'primary'} className="min-h-10! min-w-0 flex-[2_1_auto] gap-1.5! px-2.5! text-[0.875rem] whitespace-nowrap" onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
               <Phone size={16} className="shrink-0" aria-hidden />
               {urgent ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
             </Button>
@@ -181,7 +181,7 @@ export default function CallNowCard({ setup, phoneCalls, now, calls, loaded, urg
         <div className="-mx-3 mt-1 flex flex-wrap items-center gap-x-2 empty:hidden lg:-mb-3">
           {(busy || onlyLooking || (needsNumber && !urgent)) && <div className="min-w-0 flex-1">{children}</div>}
           {!busy && !(needsNumber && !urgent) && heard?.has_recording && (
-            <Button variant="quiet" className="min-h-11 px-3! text-[0.875rem]" onClick={() => onHear(heard.id)}>
+            <Button variant="quiet" className="mx-3 mt-1 min-h-9! basis-full gap-1.5! text-[0.875rem] ring-1 ring-inset ring-line lg:mb-3" onClick={() => onHear(heard.id)}>
               <Play size={16} aria-hidden />
               Hear the call
             </Button>

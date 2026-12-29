@@ -16,7 +16,7 @@ export default function RecentCalls({ calls }: { calls: Call[] }) {
         const open = call.id === openId
         return (
           <li key={call.id}>
-            <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? 0 : call.id)} className="flex min-h-14 w-full cursor-pointer items-center gap-3 py-2 text-left text-sm">
+            <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? 0 : call.id)} className="flex min-h-12 w-full cursor-pointer items-center gap-3 py-2 text-left text-sm">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium tabular-nums">
                   Call {call.id} · {call.date} {call.dose_time}

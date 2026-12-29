@@ -1,10 +1,13 @@
-import { Play } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Pause, Play } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 import { token } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
 import { hasRecording, loadRecording } from './recordingCache'
+
+const BAR = 'flex h-12 items-center gap-3 rounded-full bg-foil pr-4 pl-1.5'
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 
 /** Play a phone call's recording. Nothing is fetched until the tap. */
 export default function Recording({ id, start = false }: { id: number; start?: boolean }) {
@@ -51,13 +54,11 @@ export default function Recording({ id, start = false }: { id: number; start?: b
     <section aria-label="Recording" className="space-y-3">
       {error && <Banner>{error}</Banner>}
       {url ? (
-        <>
-          {/* autoplay only after a tap just now; if the browser refuses, the controls are there */}
-          <audio controls autoPlay={tapped} src={url} aria-label="Call recording" className="w-full" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
-          <p className="text-[0.8125rem] leading-snug text-muted">Closing or refreshing the page removes it. You can load it again.</p>
-        </>
+        <Player url={url} autoPlay={tapped} onPlaying={setPlaying} />
       ) : wanted ? (
-        <p role="status" className="text-muted">
+        // the player's own shape while it loads, so nothing jumps when the sound arrives
+        <p role="status" className={`${BAR} text-[0.875rem] text-muted motion-safe:animate-pulse`}>
+          <span aria-hidden className="size-9 shrink-0 rounded-full bg-line" />
           Loading the recording…
         </p>
       ) : (
@@ -67,5 +68,50 @@ export default function Recording({ id, start = false }: { id: number; start?: b
         </Button>
       )}
     </section>
+  )
+}
+
+/** Our own player: one round button, a line to drag, the time. The browser's differs on every phone. */
+function Player({ url, autoPlay, onPlaying }: { url: string; autoPlay: boolean; onPlaying: (playing: boolean) => void }) {
+  const audio = useRef<HTMLAudioElement>(null)
+  const [on, setOn] = useState(false)
+  const [at, setAt] = useState(0)
+  const [length, setLength] = useState(0) // 0 until known: some recordings only say once played through
+  const playing = (now: boolean) => (setOn(now), onPlaying(now))
+  const Icon = on ? Pause : Play
+
+  return (
+    <div role="group" aria-label="Call recording" className={BAR}>
+      {/* autoplay only after a tap just now; if the browser refuses, the button is there */}
+      <audio
+        ref={audio}
+        autoPlay={autoPlay}
+        src={url}
+        onPlay={() => playing(true)}
+        onPause={() => playing(false)}
+        onEnded={() => playing(false)}
+        onTimeUpdate={(event) => setAt(event.currentTarget.currentTime)}
+        onDurationChange={(event) => setLength(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
+      />
+      <button type="button" aria-label={on ? 'Pause' : 'Play'} onClick={() => (on ? audio.current?.pause() : void audio.current?.play())} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-ink text-white hover:bg-ink/85">
+        <Icon size={16} fill="currentColor" aria-hidden />
+      </button>
+      <input
+        type="range"
+        aria-label="Position"
+        min={0}
+        max={length || Math.max(at, 1)}
+        step={0.1}
+        value={at}
+        onChange={(event) => {
+          if (audio.current) audio.current.currentTime = Number(event.target.value)
+        }}
+        className="h-1 min-w-0 flex-1 cursor-pointer accent-ink"
+      />
+      <span className="shrink-0 text-[0.8125rem] text-muted tabular-nums">
+        {clock(at)}
+        {length > 0 && ` / ${clock(length)}`}
+      </span>
+    </div>
   )
 }
