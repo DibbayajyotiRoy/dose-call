@@ -241,10 +241,10 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
     )
   } else {
     row = (
-      <Button variant="quiet" className="min-h-11 max-w-full justify-start! px-3! text-left text-[0.875rem]" aria-haspopup="dialog" onClick={() => (note ? setMode('view') : void record())}>
+      <Button variant="quiet" className="min-h-11 max-w-full justify-start! px-3! text-left text-[0.875rem]" aria-haspopup="dialog" aria-label={note ? undefined : 'Leave a note'} onClick={() => (note ? setMode('view') : void record())}>
         <Mic size={16} className="shrink-0" aria-hidden />
         <span aria-live="polite" className={note ? 'line-clamp-1 min-w-0 break-all' : 'min-w-0'}>
-          {!note ? 'Leave a note' : pending ? `Note: “${note.text}”` : `${name} heard your note ${when(note.delivered_at!)}`}
+          {!note ? 'Note' : pending ? `Note: “${note.text}”` : `${name} heard your note ${when(note.delivered_at!)}`}
         </span>
       </Button>
     )
@@ -257,6 +257,7 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
         {editor && (
           <Sheet title={`Note for ${name}`} onClose={cancel}>
             <div key={recorder.recording ? 'recording' : mode === 'saving' ? (draft ? 'edit' : 'view') : mode} className="enter space-y-5">
+              {mode !== 'view' && <p className="text-pretty text-muted">Say or type a message. The AI tells {name} on the next call.</p>}
               {editor}
             </div>
           </Sheet>

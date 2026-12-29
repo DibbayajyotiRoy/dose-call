@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useState } from 'react'
 
@@ -25,9 +24,8 @@ export default function Summary({ finished }: { finished: string }) {
   if (!summary) return null
   return (
     <>
-      <Button variant="quiet" className="enter mt-1 min-h-11 w-full justify-between! px-2! text-[0.875rem]" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button variant="secondary" className="enter mx-auto mt-2 flex! w-fit min-h-11! px-5! text-[0.875rem]" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         Week summary
-        <ChevronRight size={16} aria-hidden />
       </Button>
       <AnimatePresence>
         {open && (

@@ -180,7 +180,23 @@ export function setMood(next: Mood) {
 }
 
 /** Shows the capsule in `box`. Returns what takes it out again. */
+// One canvas, so one place at a time: the newest box has it, and gets it back when a newer one goes.
+const boxes: HTMLElement[] = []
+let leave = () => {}
+
 export function show(box: HTMLElement): () => void {
+  boxes.push(box)
+  leave()
+  leave = place(box)
+  return () => {
+    boxes.splice(boxes.indexOf(box), 1)
+    leave()
+    const last = boxes.at(-1)
+    leave = last ? place(last) : () => {}
+  }
+}
+
+function place(box: HTMLElement): () => void {
   const fit = () => {
     if (!box.clientWidth) return
     renderer.setSize(box.clientWidth, box.clientHeight)

@@ -33,7 +33,7 @@ interface Props {
 }
 
 /** The answer in a sentence, then the one big action: ring the parent now. During a call, the call. */
-export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, loaded, urgent, onCalled, onHear, onOpen, onEdit, onStopped, children }: Props) {
+export default function CallNowCard({ setup, phoneCalls, now, calls, loaded, urgent, onCalled, onHear, onOpen, onEdit, onStopped, children }: Props) {
   const name = setup.parent_name
   const phoneRings = setup.phone !== '' && phoneCalls !== false
   const times = scheduleTimes(setup)
@@ -99,12 +99,12 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
   }
 
   return (
-    <section aria-label="Today" className="flex h-full flex-col">
-      {justSetUp && !urgent && <p className="mb-2 font-medium leading-snug">All set.</p>}
+    // on a phone its two halves stand apart: the answer above the week, the buttons under it
+    <section aria-label="Today" className="flex h-full flex-col max-lg:contents">
       {/* room is always held, so a new sentence does not move the button */}
-      <div className={urgent ? '' : 'flex min-h-[5.5rem] items-center gap-3 lg:min-h-24'}>
+      <div className={urgent ? '' : 'flex items-center gap-3 lg:min-h-24'}>
         <div className="min-w-0 flex-1">
-          <h1 key={title} aria-live="polite" className={`enter text-[1.625rem] font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
+          <h1 key={title} aria-live="polite" className={`enter text-xl font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
             {/* keyed, so a new answer settles in rather than flicking over */}
             <span key={title} className={`block ${loaded ? 'enter' : 'late'}`}>
               {title.replace(/ (?=[AP]M\b)/g, '\u00a0')}
@@ -119,10 +119,10 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
           )}
         </div>
         {/* the call, in motion; never beside an emergency */}
-        {!urgent && <Capsule mood={!busy || ranOut(call, answered, seconds) ? 'resting' : answered ? 'talking' : 'ringing'} className={`-mr-1 shrink-0 lg:-mr-2 ${busy ? '-my-2 size-26 lg:-my-3 lg:size-36' : 'size-18 lg:size-24'}`} />}
+        {!urgent && busy && !ranOut(call, answered, seconds) && <Capsule mood={answered ? 'talking' : 'ringing'} className="-my-2 -mr-1 size-26 shrink-0 lg:-my-3 lg:-mr-2 lg:size-36" />}
       </div>
       {/* on a laptop the actions sit at the panel's foot, above the note */}
-      <div className="lg:mt-auto">
+      <div className="max-lg:order-1 lg:mt-auto">
         {dial && (
           <a href={`tel:${dial.replace(/[ -]/g, '')}`} className={`${BUTTON_CLASS} mt-3 min-h-14 w-full wrap-break-word ${VARIANTS.primary}`}>
             <Phone size={20} className="shrink-0" aria-hidden />
@@ -151,17 +151,19 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
           </Button>
         ) : (
           /* in an emergency, never let the AI's call pass for ringing them yourself */
-          <div className={`enter grid grid-cols-2 gap-2 [&>div]:col-span-2 ${dial ? 'mt-2' : 'mt-3'}`}>
-            <Button variant={urgent ? 'secondary' : 'primary'} className={`min-w-0 px-3! wrap-break-word only:col-span-2 ${dial ? '' : 'min-h-14'}`} onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
-              <Phone size={20} className="shrink-0" aria-hidden />
+          /* call, stop and note: one slim row */
+          <div className={`enter flex flex-wrap gap-2 ${dial ? 'mt-2' : 'mt-3'}`}>
+            <Button variant={urgent ? 'secondary' : 'primary'} className="min-h-11! min-w-0 flex-[2_1_auto] gap-1.5! px-2.5! text-[0.875rem] whitespace-nowrap" onClick={callNow} aria-label={urgent ? undefined : `Call ${name} now`}>
+              <Phone size={16} className="shrink-0" aria-hidden />
               {urgent ? 'Send the AI call' : name.length > 10 ? 'Call now' : `Call ${name} now`}
             </Button>
             {!isGuest && !urgent && <StopCalls name={name} stopped={setup.stopped ?? null} onChange={onStopped} />}
+            <div className="min-w-0 flex-auto *:w-full [&>section>button]:w-full [&>section>button]:justify-center! [&>section>button]:ring-1 [&>section>button]:ring-inset [&>section>button]:ring-line">{children}</div>
           </div>
         )}
         {/* the small things, in one quiet row */}
-        <div className="-mx-3 mt-1 flex min-h-11 flex-wrap items-center gap-x-2 lg:-mb-3">
-          <div className="min-w-0 flex-1">{children}</div>
+        <div className="-mx-3 mt-1 flex flex-wrap items-center gap-x-2 empty:hidden lg:-mb-3">
+          {(busy || onlyLooking || (needsNumber && !urgent)) && <div className="min-w-0 flex-1">{children}</div>}
           {!busy && !(needsNumber && !urgent) && heard?.has_recording && (
             <Button variant="quiet" className="min-h-11 px-3! text-[0.875rem]" onClick={() => onHear(heard.id)}>
               <Play size={16} aria-hidden />

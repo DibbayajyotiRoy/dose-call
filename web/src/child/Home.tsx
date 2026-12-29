@@ -57,8 +57,8 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, on
     <main className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:gap-4">
       <div className="contents lg:flex lg:shrink-0 lg:gap-4">
         {/* on a phone the answer sits on the page itself; the week is the one panel */}
-        <div className="space-y-2 lg:flex lg:w-[22.5rem] lg:shrink-0 lg:flex-col lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-panel">
-          <div className="lg:flex-1">
+        <div className="max-lg:contents lg:flex lg:w-[22.5rem] lg:shrink-0 lg:flex-col lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-panel">
+          <div className="max-lg:contents lg:flex-1">
             <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} onStopped={onStopped}>
               <NoteBox name={name} finished={finished} />
             </CallNowCard>

@@ -14,7 +14,7 @@ const CHOICES: [string, number | null][] = [
 ]
 
 // beside the Call button, at its height
-const BESIDE = 'min-h-14 shrink-0 px-4! whitespace-nowrap'
+const BESIDE = 'min-h-11! min-w-0 flex-auto gap-1.5! px-2.5! text-[0.875rem] whitespace-nowrap'
 
 /** Stops the daily calls to one person, or starts them again. */
 export default function StopCalls({ name, stopped, onChange }: { name: string; stopped: Stopped | null; onChange: (stopped: Stopped | null) => void }) {
@@ -39,17 +39,17 @@ export default function StopCalls({ name, stopped, onChange }: { name: string; s
     <>
       {stopped ? (
         <Button key="start" variant="secondary" className={`enter ${BESIDE}`} disabled={busy} aria-label="Start calls again" onClick={() => void send(api.startCalls)}>
-          <Play size={18} aria-hidden />
-          Start calls
+          <Play size={16} aria-hidden />
+          Start
         </Button>
       ) : (
-        <Button key="stop" variant="secondary" className={`enter ${BESIDE}`} onClick={() => setAsking(true)}>
-          <CirclePause size={18} aria-hidden />
-          Stop calls
+        <Button key="stop" variant="secondary" className={`enter ${BESIDE}`} aria-label="Stop calls" onClick={() => setAsking(true)}>
+          <CirclePause size={16} aria-hidden />
+          Stop
         </Button>
       )}
       {error && !asking && (
-        <div className="basis-full">
+        <div className="order-last basis-full">
           <Banner>{error}</Banner>
         </div>
       )}

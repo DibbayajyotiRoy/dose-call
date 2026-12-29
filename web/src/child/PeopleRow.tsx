@@ -24,12 +24,13 @@ export default function PeopleRow({ people, max, current, onPick, onAdd, onEdit 
   const item = `relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] leading-tight md:flex-row md:gap-2 md:py-1.5 md:pl-2 md:text-base ${alone ? 'gap-2 pr-8 pl-2 md:pr-8' : 'flex-col gap-0.5 px-1 py-1 text-[0.875rem] md:pr-7'}`
   return (
     <nav aria-label="People" className="isolate order-last min-w-0 basis-full md:order-none md:flex-1 md:basis-0">
-      <ul className="flex gap-1 py-1 md:justify-center">
+      {/* on a phone two and a bit fit: the cut-off one says there are more, and the row slides */}
+      <ul className="slim-scroll flex gap-1 overflow-x-auto py-1 md:justify-center md:overflow-visible">
         {people.map((person) => {
           const on = person.id === current
           return (
-            <li key={person.id} className={`relative flex min-w-0 ${alone ? '' : 'flex-1 md:max-w-44 md:flex-initial'}`}>
-              <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(person.id)} className={`${item} w-full ${on ? 'font-medium' : 'text-muted hover:bg-foil hover:text-ink'}`}>
+            <li key={person.id} className={`relative flex min-w-0 ${alone ? '' : 'min-w-[36%] flex-1 md:max-w-44 md:min-w-0 md:flex-initial'}`}>
+              <button type="button" aria-current={on ? 'true' : undefined} onClick={(event) => (event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }), onPick(person.id))} className={`${item} w-full ${on && !alone ? 'pr-[34%]! md:pr-7!' : ''} ${on ? 'font-medium' : 'text-muted hover:bg-foil hover:text-ink'}`}>
                 {/* one white plate, which slides to whoever is picked */}
                 {on && <motion.span aria-hidden layoutId="picked" transition={reduced ? { duration: 0 } : { type: 'spring', bounce: 0, duration: 0.2 }} className="absolute inset-0 -z-10 rounded-[10px] bg-white shadow-panel" />}
                 <span className="relative flex shrink-0 rounded-full">
@@ -52,8 +53,8 @@ export default function PeopleRow({ people, max, current, onPick, onAdd, onEdit 
               </button>
               {/* the picked one can be edited: beside the button and over its plate, never inside it */}
               {on && (
-                <button type="button" onClick={onEdit} aria-label={`Edit ${person.name || 'them'}`} className={`enter absolute inset-y-0 right-0 flex min-h-11 w-11 cursor-pointer md:w-7 justify-center rounded-[10px] text-muted hover:text-ink md:items-center md:justify-center md:p-0 ${alone ? 'items-center' : 'items-start justify-end! pt-1 pr-0.5 md:justify-center!'}`}>
-                  <Pencil size={14} aria-hidden />
+                <button type="button" onClick={onEdit} aria-label={`Edit ${person.name || 'them'}`} className={`enter absolute inset-y-0 right-0 flex min-h-11 cursor-pointer items-center justify-center rounded-r-[10px] text-muted hover:bg-foil hover:text-ink md:w-7 md:rounded-[10px] md:border-0 md:hover:bg-transparent ${alone ? 'w-11' : 'my-1.5 w-1/3 min-w-11 border-l border-line md:my-0 md:min-w-0'}`}>
+                  <Pencil size={16} aria-hidden />
                 </button>
               )}
             </li>

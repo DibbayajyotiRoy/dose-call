@@ -93,7 +93,7 @@ export default function ChildApp() {
   return (
     <div className={`mx-auto flex w-full flex-col gap-3 px-3 pt-1 sm:px-6 sm:pt-3 ${inSetup ? 'h-dvh max-w-[36rem] pb-2' : `min-h-full max-w-[36rem] pb-3 lg:max-w-[73rem] lg:pb-6 ${setup ? 'lg:h-dvh lg:min-h-[40rem]' : ''}`}`}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 px-1 lg:px-0">
-        <Brand />
+        <Brand alive />
         {people && !inSetup && people.some((person) => person.set_up) && <PeopleRow people={people} max={max} current={who} onPick={pick} onAdd={() => smooth(() => setAdding(true))} onEdit={() => smooth(() => setEditing(true))} />}
         <AccountMenu
           onEdit={setup && !inSetup ? () => smooth(() => setEditing(true)) : undefined}

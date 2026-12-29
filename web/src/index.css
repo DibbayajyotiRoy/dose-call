@@ -327,37 +327,42 @@ details[open]::details-content {
   }
 }
 
-/* Every face smiles. The picked one waves every few seconds. */
+/* Every face smiles. The picked one holds a hand up and keeps waving. */
 .face-hand {
   opacity: 0;
+  transform-origin: 9px 38px; /* the elbow */
+  transition: opacity 0.16s;
+}
+:is([aria-current], label:has(:checked)) .face-hand {
+  opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .face-hand {
-    transform-origin: 9px 38px; /* the elbow */
-  }
   :is([aria-current], label:has(:checked)) .face-hand {
-    animation: wave 4.4s ease-in-out infinite;
+    animation: wave 0.55s ease-in-out infinite alternate;
   }
 }
 @keyframes wave {
-  0%,
-  25%,
-  100% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  4.5%,
-  20.5% {
-    opacity: 1;
+  from {
     transform: rotate(-14deg);
   }
-  8.5%,
-  16.5% {
-    opacity: 1;
+  to {
     transform: rotate(16deg);
   }
-  12.5% {
-    opacity: 1;
-    transform: rotate(-14deg);
-  }
+}
+
+/* A row that slides sideways: a hairline bar, not the browser's thick one. */
+.slim-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-edge) transparent;
+  scroll-snap-type: x proximity;
+}
+.slim-scroll > * {
+  scroll-snap-align: start;
+}
+.slim-scroll::-webkit-scrollbar {
+  height: 3px;
+}
+.slim-scroll::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--color-edge);
 }

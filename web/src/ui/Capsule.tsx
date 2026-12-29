@@ -43,6 +43,7 @@ export default function Capsule({ mood, className, room }: Props) {
 
   useLayoutEffect(() => {
     if (drawn) loaded?.setMood(mood)
+    return () => loaded?.setMood('resting') // whoever is left turns quietly
   }, [drawn, mood])
 
   if (!shown) return null
