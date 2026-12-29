@@ -5,6 +5,7 @@ import { api, isGuest, type Call, type Setup, type Stopped } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
 import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
+import Capsule from '../ui/Capsule'
 import { isLive } from '../ui/callState'
 import { clock, dateKey, daysAgo } from '../ui/format'
 import { headline, liveLine, ranOut, untilWhen } from './headline'
@@ -109,6 +110,8 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
       {justSetUp && !urgent && <p className="mb-2 font-medium leading-snug">All set.</p>}
       {/* room is always held, so a new sentence does not move the button */}
       <div className={urgent ? '' : 'min-h-[5.5rem] lg:min-h-24'}>
+        {/* the call, in motion; never beside an emergency */}
+        {!urgent && <Capsule mood={!busy || ranOut(call, answered, seconds) ? 'resting' : answered ? 'talking' : 'ringing'} className="float-right -mt-1 -mr-1 ml-2 size-18 lg:-mt-2 lg:-mr-2 lg:size-24" />}
         <h1 aria-live="polite" className={`text-[1.5rem] font-semibold leading-tight text-balance wrap-break-word lg:text-[1.875rem] ${urgent ? 'whitespace-pre-line text-problem' : ''} ${title.length > 48 ? 'line-clamp-3' : ''}`}>
           {/* keyed, so a new answer settles in rather than flicking over */}
           <span key={title} className={`block ${loaded ? 'enter' : 'late'}`}>
