@@ -80,6 +80,18 @@ An API tool run `on_start`, so the website shows the call as answered before the
 
 An agent version without it works as before: the call shows as ringing until the result arrives. If a tunnel or proxy limits paths, let this one through too.
 
+## How soon the site knows
+
+Measured on live calls, December 2026:
+
+| What happened | Reported after |
+|---|---|
+| Picked up | about 3 seconds (the `on_start` tool) |
+| Hung up | about 2 seconds (the webhook) |
+| Declined (`busy`) or not answered (`no_answer`) | about 2 minutes after dialling (the webhook; nothing is sent earlier) |
+
+So the site says "Ringing", then "No answer yet" after 50 seconds, until the webhook settles it.
+
 ## Setup
 
 1. Complete KYC on the Sarvam Voice Agents dashboard.

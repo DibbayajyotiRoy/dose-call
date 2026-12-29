@@ -583,6 +583,8 @@ def _phone_changes(call: dict, parent_name: str, result: dict) -> dict:
         return {**changes, "interaction_id": result["interaction_id"]}
     if result["status"] == "failed":
         message = f"The call to {parent_name} could not be placed."
+    elif result["status"] == "busy":  # what a declined call is reported as
+        message = f"{parent_name} declined the call, or was busy."
     else:
         message = f"{parent_name} didn't answer the {call['dose_time']} call."
     return _unanswered(config.now(), message)

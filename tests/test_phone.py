@@ -182,7 +182,7 @@ def test_a_connected_call_is_done(sarvam_phone, clock):
 
 @pytest.mark.parametrize("status, message", [
     ("no_answer", "Ma didn't answer the 08:00 call."),
-    ("busy", "Ma didn't answer the 08:00 call."),
+    ("busy", "Ma declined the call, or was busy."),
     ("failed", "The call to Ma could not be placed."),
 ])
 def test_a_call_that_did_not_connect(sarvam_phone, status, message):

@@ -5,9 +5,9 @@ import { api, isGuest, type Call, type Setup, type Stopped } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
 import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
-import { isLive, STATE_LABELS } from '../ui/callState'
+import { isLive } from '../ui/callState'
 import { clock, dateKey, daysAgo } from '../ui/format'
-import { headline, liveLine, untilWhen } from './headline'
+import { headline, liveLine, ranOut, untilWhen } from './headline'
 import StopCalls from './StopCalls'
 import { useLive } from './useLive'
 
@@ -96,7 +96,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
   ) : !call ? (
     'Starting the call.'
   ) : call.channel === 'phone' ? (
-    `On ${name}'s phone. The answer shows here.`
+    ranOut(call, answered, seconds) ? 'Checking with the phone network. This takes up to 2 minutes.' : answered ? 'The answer shows here when they hang up.' : 'If they decline, it can take 2 minutes to show here.'
   ) : (
     <>
       Keep this page open. {name} answers on {page}.
@@ -152,13 +152,10 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
           // the call takes the button's place, at the button's size
           <div ref={status} tabIndex={-1} className={`enter flex items-center justify-center gap-3 rounded-[10px] bg-accent font-medium ${dial ? 'mt-2 h-12' : 'mt-3 h-14'}`}>
             <PhoneCall size={20} className="shrink-0 motion-safe:animate-pulse" aria-hidden />
-            {answered ? (
-              <span role="timer" aria-label="Time on the call" className="text-xl font-semibold tabular-nums">
-                {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
-              </span>
-            ) : (
-              STATE_LABELS.calling
-            )}
+            {answered ? 'Talking' : ranOut(call, answered, seconds) ? 'Checking' : 'Ringing'}
+            <span role="timer" aria-label={answered ? 'Time on the call' : 'Time since we called'} className="text-xl font-semibold tabular-nums">
+              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+            </span>
           </div>
         ) : needsNumber && !urgent ? (
           <Button className="mt-3 min-h-14 w-full" onClick={onEdit}>
