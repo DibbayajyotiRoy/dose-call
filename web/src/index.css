@@ -214,7 +214,10 @@ details[open]::details-content {
   .face-eyes {
     transform-box: fill-box;
     transform-origin: center;
-    animation: blink 5.2s var(--blink, 0s) infinite;
+  }
+  /* only the picked face is alive: it blinks, breathes, smiles and waves; the others rest */
+  :is([aria-current], label:has(:checked)) .face-eyes {
+    animation: blink 5.2s infinite;
   }
   :is([aria-current], label:has(:checked)) .face-person {
     animation: breathe 2s ease-in-out infinite alternate;
@@ -224,12 +227,6 @@ details[open]::details-content {
     animation: settle 0.36s ease-out;
   }
   @media (hover: hover) {
-    :is(button, label):hover .face {
-      scale: 1.08;
-    }
-    :is(button, label):hover .face-person {
-      transform: rotate(5deg) scale(1.06);
-    }
     button:hover .add-mark {
       scale: 1.08;
     }
@@ -330,56 +327,37 @@ details[open]::details-content {
   }
 }
 
-/* Faces smile when picked or pointed at, and wave: under the pointer, and once when picked. */
-.face-smile,
+/* Every face smiles. The picked one waves every few seconds. */
 .face-hand {
   opacity: 0;
 }
-:is([aria-current], label:has(:checked)) .face-smile {
-  opacity: 1;
-}
-@media (hover: hover) {
-  :is(button, label):hover .face-smile {
-    opacity: 1;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .face-smile {
-    transition: opacity 0.12s;
-  }
   .face-hand {
     transform-origin: 9px 38px; /* the elbow */
   }
   :is([aria-current], label:has(:checked)) .face-hand {
-    animation: wave 1.1s ease-in-out;
-  }
-  @media (hover: hover) {
-    :is(button, label):hover .face-hand {
-      animation: wave 1.1s ease-in-out infinite;
-    }
+    animation: wave 4.4s ease-in-out infinite;
   }
 }
 @keyframes wave {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  18%,
-  82% {
-    opacity: 1;
-    transform: rotate(-14deg);
-  }
-  34%,
-  66% {
-    opacity: 1;
-    transform: rotate(16deg);
-  }
-  50% {
-    opacity: 1;
-    transform: rotate(-14deg);
-  }
+  0%,
+  25%,
   100% {
     opacity: 0;
     transform: translateY(8px);
+  }
+  4.5%,
+  20.5% {
+    opacity: 1;
+    transform: rotate(-14deg);
+  }
+  8.5%,
+  16.5% {
+    opacity: 1;
+    transform: rotate(16deg);
+  }
+  12.5% {
+    opacity: 1;
+    transform: rotate(-14deg);
   }
 }
