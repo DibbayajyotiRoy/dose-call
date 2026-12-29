@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react'
+import { ChevronDown, Play } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 
 import { api, ApiError } from '../api'
@@ -96,20 +96,21 @@ export default function SignIn({ parent }: { parent: boolean }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-full max-w-md flex-col gap-2 px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 sm:pt-4 lg:max-w-5xl lg:px-8">
+    <main className="mx-auto flex min-h-full max-w-md flex-col px-5 pb-[env(safe-area-inset-bottom)] pt-1 sm:pt-4 lg:max-w-5xl lg:px-8">
       <header className="flex items-center justify-between gap-x-3">
         <Brand />
-        <a href="/demo.mp4" className={`${QUIET} -mr-3`}>
+        <a href="/demo-video.mp4" className={`${QUIET} -mr-3`}>
           <Play size={16} aria-hidden />
           Demo video
         </a>
       </header>
-      <div className="grid grid-cols-1 gap-x-16 gap-y-3 lg:my-auto lg:grid-cols-[minmax(0,1fr)_25rem]">
-        <div className="flex min-w-0 flex-col justify-center gap-10">
+      {/* phone: the hero takes the spare height, so the air sits around it */}
+      <div className="flex flex-1 flex-col lg:my-auto lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-center lg:gap-x-16">
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-10 py-2 text-center lg:py-0 lg:text-left">
           <div>
-            {!parent && <Capsule mood="greeting" room={CAPSULE_ROOM} className="h-18 w-full [@media(min-height:52rem)]:h-32 lg:-ml-14 lg:h-48! lg:w-80" />}
-            <h1 className="text-[1.5rem] font-semibold leading-tight text-balance lg:text-[2.5rem]">Did Ma take her medicine?</h1>
-            <p className="mt-1 leading-snug text-muted text-pretty lg:mt-3 lg:text-lg">We phone your family at each medicine time, in their language, and tell you what they said.</p>
+            {!parent && <Capsule mood="greeting" room={CAPSULE_ROOM} className="h-20 w-full [@media(min-height:52rem)]:mb-5 [@media(min-height:52rem)]:h-36 lg:-ml-20 lg:mb-4! lg:h-44! lg:w-72" />}
+            <h1 className="text-[1.625rem] font-semibold leading-tight text-balance lg:text-[2.5rem]">Did Ma take her medicine?</h1>
+            <p className="mx-auto mt-2 max-w-80 leading-snug text-muted text-balance lg:mx-0 lg:mt-3 lg:max-w-md lg:text-lg">We phone your family at each medicine time, in their language, and tell you what they said.</p>
           </div>
           <ul aria-label="An example call" className="divide-y divide-line border-t border-line max-lg:hidden">
             {EXCHANGE.map(({ who, said, english }) => (
@@ -132,17 +133,21 @@ export default function SignIn({ parent }: { parent: boolean }) {
             </li>
           </ul>
         </div>
-        <Panel className="p-4 lg:self-center lg:p-6">
+        {/* a card only beside the hero; on a phone the page itself is the surface */}
+        <Panel className="max-lg:bg-transparent max-lg:shadow-none lg:px-6 lg:pb-2 lg:pt-6">
           {parent ? (
-            <p className="mb-3 font-medium leading-snug text-pretty">Sign in on this phone with the same account to answer the calls.</p>
+            <p className="mb-4 text-center font-medium leading-snug text-pretty">Sign in on this phone with the same account to answer the calls.</p>
           ) : (
-            <div className="mb-3 space-y-2 border-b border-line pb-3 text-center">
-              <Button className="w-full" disabled={trying || busy} onClick={trySample}>
-                {trying ? 'Please wait…' : 'Try a sample family'}
-              </Button>
-              <p className="text-[0.875rem] leading-tight text-muted">No sign-up. Nobody gets called.</p>
-              {tryError && <Banner>{tryError}</Banner>}
-            </div>
+            <>
+              <div className="space-y-2 text-center">
+                <Button className="w-full" disabled={trying || busy} onClick={trySample}>
+                  {trying ? 'Please wait…' : 'Try a sample family'}
+                </Button>
+                <p className="text-[0.875rem] leading-tight text-muted">No sign-up. Nobody gets called.</p>
+                {tryError && <Banner>{tryError}</Banner>}
+              </div>
+              <p className="my-3 flex items-center gap-3 text-[0.8125rem] text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{joining ? 'or sign up' : 'or log in'}</p>
+            </>
           )}
           <form ref={form} onSubmit={submit} noValidate aria-label={joining ? 'Sign up' : 'Log in'} className="space-y-3">
             <Field label="Username" error={errors.username}>
@@ -173,9 +178,8 @@ export default function SignIn({ parent }: { parent: boolean }) {
             <Button type="submit" variant={parent ? 'primary' : 'secondary'} className="w-full" disabled={busy || trying}>
               {busy ? 'Please wait…' : joining ? 'Create my account' : 'Log in'}
             </Button>
-            <p className="text-[0.875rem] leading-snug text-muted text-pretty">{PRIVACY_NOTICE}</p>
           </form>
-          <div className="-mx-3 -mb-2 mt-1 flex flex-wrap justify-between">
+          <div className="-mx-3 mt-1 flex flex-wrap justify-between">
             <button type="button" onClick={() => choose(!joining)} className={QUIET}>
               {joining ? 'Log in' : 'Sign up'}
             </button>
@@ -183,6 +187,13 @@ export default function SignIn({ parent }: { parent: boolean }) {
               Connect your AI agent
             </a>
           </div>
+          <details className="group text-center text-[0.8125rem] text-muted">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1 rounded-[10px] hover:text-ink [&::-webkit-details-marker]:hidden">
+              We never record names or medicines
+              <ChevronDown size={14} aria-hidden className="group-open:rotate-180" />
+            </summary>
+            <p className="pb-2 leading-snug text-pretty">{PRIVACY_NOTICE}</p>
+          </details>
         </Panel>
       </div>
     </main>
