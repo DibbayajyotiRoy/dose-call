@@ -23,7 +23,10 @@ export default function ChildApp() {
   // someone removed (here or elsewhere) gives way to the first
   const who = people ? ((people.find((person) => person.id === chosen) ?? people[0])?.id ?? '1') : ''
   setPerson(who) // during render, so it is right before any child asks for anything
-  const { setup, keep, forget, languages, error: setupError, reload } = useSetup(who)
+  const { setup, keep, forget, languages, error: setupError, reload } = useSetup(
+    who,
+    (people ?? []).filter((person) => person.set_up && person.id !== who).map((person) => person.id),
+  )
   const [adding, setAdding] = useState(false)
   const [justSetUp, setJustSetUp] = useState('') // the person just set up
   const [editing, setEditing] = useState(devView === 'schedule' || devView === 'contact')

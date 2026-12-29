@@ -10,6 +10,15 @@ const LIVE_POLL_MS = 2000
 // the last answer for each person, so going back to someone shows their week at once
 const seen = new Map<string, Call[]>()
 
+/** Ask ahead for someone not on screen. A failure is silent: their page asks again when opened. */
+export function prepareWeek(person: string) {
+  if (seen.has(person)) return
+  api.week(person).then(
+    ({ calls }) => void (seen.has(person) || seen.set(person, calls)),
+    () => {},
+  )
+}
+
 /** The last seven days of calls, newest first, kept fresh while the tab is visible; faster during a call. */
 export function useWeek(person: string) {
   const [calls, setCalls] = useState<Call[]>(() => seen.get(person) ?? [])

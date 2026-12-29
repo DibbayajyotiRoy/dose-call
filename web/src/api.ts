@@ -349,7 +349,8 @@ export const api = {
   health: () => request<Health>('/api/health'),
   languages: () => request<Language[]>('/api/languages'),
 
-  getSetup: () => request<Setup>('/api/setup'),
+  /** `who`: someone other than the person on screen. */
+  getSetup: (who?: string) => request<Setup>(who ? `/api/setup?person=${who}` : '/api/setup'),
   // `add`: a new person, created by this very save
   saveSetup: (setup: SetupInput & { consent: boolean }, add = false) => request<Setup>(add ? '/api/setup?person=new' : '/api/setup', json('PUT', setup)),
   people: () => request<{ max: number; people: Person[] }>('/api/people'),
@@ -359,7 +360,7 @@ export const api = {
   readPrescription: async (file: Blob, filename: string) =>
     request<{ medicines: Medicine[] }>('/api/prescription', form('file', await shrink(file), filename)),
 
-  week: () => request<{ calls: Call[] }>('/api/week'),
+  week: (who?: string) => request<{ calls: Call[] }>(who ? `/api/week?person=${who}` : '/api/week'),
   callNow: () => request<{ call_id: number }>('/api/calls', json('POST')),
 
   incoming: () => request<{ call: IncomingCall | null }>('/api/parent/incoming'),
