@@ -4,7 +4,7 @@
 
 **An AI calls your family at medicine time, in their language, and tells you what they said.**
 
-**[Try it](https://preview-5tqt--dose-call.amplify.app)** · **[Watch the launch film](https://preview-5tqt--dose-call.amplify.app/demo.mp4)** (38 s) · **[Full demo](https://preview-5tqt--dose-call.amplify.app/demo-full.mp4)** (5 min, with two real calls)
+**[Try it](https://preview-5tqt--dose-call.amplify.app)** · **[Watch the demo](https://preview-5tqt--dose-call.amplify.app/demo-video.mp4)** (3 min, with the real call to Ma) · [Launch film](https://preview-5tqt--dose-call.amplify.app/demo.mp4) (38 s) · [Both calls, uncut](https://preview-5tqt--dose-call.amplify.app/demo-full.mp4) (5 min)
 
 [![Home page: Ma took the medicine, the week, and what Ma said](docs/images/home-laptop.png)](https://preview-5tqt--dose-call.amplify.app)
 
