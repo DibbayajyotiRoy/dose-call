@@ -10,6 +10,7 @@ import { BUTTON_CLASS, VARIANTS } from '../ui/buttonStyle'
 import Field from '../ui/Field'
 import Panel from '../ui/Panel'
 import { smooth } from '../ui/smooth'
+import RingingCapsule from './RingingCapsule'
 
 const PRIVACY_NOTICE =
   'We record your username, time zone, device type, what you do here and the last 4 digits of any number you add. Never names, medicines or conversations.'
@@ -104,6 +105,7 @@ export default function SignIn({ parent }: { parent: boolean }) {
       <div className="grid grid-cols-1 gap-x-16 gap-y-3 lg:my-auto lg:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="flex min-w-0 flex-col justify-center gap-10">
           <div>
+            {!parent && <RingingCapsule />}
             <h1 className="text-[1.5rem] font-semibold leading-tight text-balance lg:text-[2.5rem]">Did Ma take her medicine?</h1>
             <p className="mt-1 leading-snug text-muted text-pretty lg:mt-3 lg:text-lg">We phone your family at each medicine time, in their language, and tell you what they said.</p>
           </div>
@@ -128,7 +130,7 @@ export default function SignIn({ parent }: { parent: boolean }) {
             </li>
           </ul>
         </div>
-        <Panel className="p-4 lg:p-6">
+        <Panel className="p-4 lg:self-center lg:p-6">
           {parent ? (
             <p className="mb-3 font-medium leading-snug text-pretty">Sign in on this phone with the same account to answer the calls.</p>
           ) : (
