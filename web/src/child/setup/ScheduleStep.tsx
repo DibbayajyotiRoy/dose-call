@@ -41,7 +41,7 @@ export default function ScheduleStep({ medicines, parent, phone, saveLabel, savi
       <StepHeading title="Check the medicines" text="Compare with the prescription and fix anything that looks wrong." />
       <div className="flex items-center gap-3 rounded-[10px] bg-foil pl-3">
         <p className="min-w-0 flex-1 py-2 text-[0.875rem] leading-snug wrap-anywhere">
-          Calling {parent} {phone ? <span className="whitespace-nowrap">on {phone}</span> : "on their phone page"}
+          Calling {parent} {phone ? <span className="whitespace-nowrap">on {phone}</span> : null}
         </p>
         <Button variant="quiet" className="min-h-11! px-3! text-[0.875rem] hover:bg-line!" aria-label="Edit who to call" onClick={onEditContact}>
           Edit

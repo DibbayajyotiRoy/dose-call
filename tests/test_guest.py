@@ -88,7 +88,7 @@ def test_a_sample_family_has_a_week_already_in_it():
     ma = [call["outcome"] for call in guest.get("/api/week")["calls"]]
     assert {"taken", "not_yet", "unanswered", "problem"} <= set(ma) and ma.count("taken") > len(ma) / 2
     assert "Monday morning" in guest.get("/api/week/summary")["summary"]
-    # the line is free: "Call Ma" works, in the browser
+    # the line is free: on a server without phone calls "Call Ma" works, in the browser
     assert guest.get("/api/parent/incoming")["call"] is None
     assert guest.call().status_code == 200
     assert guest.get("/api/parent/incoming")["call"]["parent_name"] == "Ma"
@@ -124,16 +124,14 @@ def test_a_guest_never_dials_whatever_is_stored(sarvam_phone, clock):  # noqa: F
         store.current().save_setup(
             family | {"phone": NUMBER, "child_phone": "+91 98765 43210"}, store.current().get_medicines(), None,
         )
-    assert guest.call().status_code == 200
+    before = len(guest.get("/api/week")["calls"])
+    refused = guest.call()
+    assert (refused.status_code, refused.json()) == (409, SIGN_UP)
     key = guest.client.post("/api/agent-key").json()["key"]
-    with store.as_account(guest.id):
-        assert calls.ringing()["channel"] == "browser"
-        calls.hang_up(calls.ringing()["id"])
     asked = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "call_parent_now", "arguments": {"person": "Ma"}}}
     answer = anyone.post("/mcp", json=asked, headers={"Authorization": f"Bearer {key}"}).json()
-    assert "the browser page" in answer["result"]["content"][0]["text"], answer
-    with store.as_account(guest.id):
-        assert calls.ringing()["channel"] == "browser"
+    assert SIGN_UP["detail"] in answer["result"]["content"][0]["text"], answer
+    assert len(guest.get("/api/week")["calls"]) == before  # nothing rang in the browser either
     assert sarvam_phone["requests"] == []
 
 

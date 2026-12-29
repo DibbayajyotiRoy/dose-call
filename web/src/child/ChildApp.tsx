@@ -98,7 +98,7 @@ export default function ChildApp() {
         <AccountMenu
           onEdit={setup && !inSetup ? () => smooth(() => setEditing(true)) : undefined}
           onMessages={setup && !inSetup ? () => setMessagesOpen(true) : undefined}
-          phone={isGuest || phoneCalls === false ? { href: `/parent?person=${who || '1'}`, name: setup?.parent_name ?? '' } : undefined}
+          phone={phoneCalls === false ? { href: `/parent?person=${who || '1'}`, name: setup?.parent_name ?? '' } : undefined}
         />
       </div>
 
@@ -144,10 +144,7 @@ export default function ChildApp() {
         <>
           {isGuest && (
             <p className="px-1 text-[0.875rem] leading-snug text-muted text-pretty">
-              Sample family. Tap {setup.parent_name.length > 10 ? 'Call now' : `Call ${setup.parent_name} now`}, answer as {setup.parent_name}, and see the answer here.{' '}
-              <button type="button" onClick={() => void api.logOut()} className="-my-3 min-h-11 min-w-11 cursor-pointer font-medium text-ink underline underline-offset-4 decoration-edge">
-                Sign up
-              </button>
+              This is a sample family, with made-up calls.
             </p>
           )}
           {elsewhere && <UrgentElsewhere person={elsewhere} onPick={pick} />}

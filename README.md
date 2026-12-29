@@ -8,7 +8,7 @@
 
 [![Home page: Ma took the medicine, the week, and what Ma said](docs/images/home-laptop.png)](https://preview-5tqt--dose-call.amplify.app)
 
-**Try it in one minute, no sign-up:** open the [live app](https://preview-5tqt--dose-call.amplify.app), tap **Try a sample family**, then **Call Ma now**. Answer as Ma. No real phone rings.
+**Get a real call:** open the [live app](https://preview-5tqt--dose-call.amplify.app), sign up, add your own mobile number, tap **Call now** and pick up. **Just looking?** Tap **Try a sample family**. No sign-up.
 
 ## In short
 
@@ -54,6 +54,8 @@ It says it is an AI. It never gives medical advice.
 | Spot emergencies, mood and intent | Prism | [feelings.py](app/feelings.py) |
 | Block unsafe notes | Prism | [notes.py](app/notes.py) |
 | Sum up the week | Token Factory (Gemma 4) | [summary.py](app/summary.py) |
+
+On a phone call, Voice Agents hears, understands and speaks by itself. With no phone line, as when you run it locally, Saaras, Sarvam 105B and Bulbul run the call.
 
 [Diagram and what we learned](docs/sarvam.md)
 

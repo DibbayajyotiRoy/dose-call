@@ -44,6 +44,7 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
   const times = [...new Set(setup.medicines.flatMap((medicine) => medicine.times))].sort()
   const next = nextCall(times, now)
   const needsNumber = Boolean(phoneCalls) && !isGuest && !setup.phone
+  const onlyLooking = isGuest && phoneCalls !== false // calls ring real phones, and a sample has none
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState('')
   const [left, setLeft] = useState<number | null>(null)
@@ -157,6 +158,11 @@ export default function CallNowCard({ setup, phoneCalls, justSetUp, now, calls, 
               {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
             </span>
           </div>
+        ) : onlyLooking ? (
+          <Button className="mt-3 min-h-14 w-full" onClick={() => void api.logOut()}>
+            <Phone size={20} className="shrink-0" aria-hidden />
+            Sign up to call your family
+          </Button>
         ) : needsNumber && !urgent ? (
           <Button className="mt-3 min-h-14 w-full" onClick={onEdit}>
             <UserRoundPen size={20} className="shrink-0" aria-hidden />

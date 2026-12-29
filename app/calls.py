@@ -53,14 +53,16 @@ def start(
 
     Where phone calls are set up only the telephone rings. If it cannot (no number, a limit), a
     `manual` call raises, and a scheduled one is kept as unanswered with the reason.
-    The browser page rings for a sample family, and on a server without phone calls.
+    The browser page rings only on a server without phone calls; a sample family is not called.
     With `callback_of`, that call's pending callback is used up in the same transaction.
     """
     now = config.now()
     stamp = now.strftime(config.TIMESTAMP)
     parent = family()
     number, taken, refused, reason = None, [], "", ""
-    by_phone = config.phone_enabled() and not limits.is_guest()  # a guest never dials
+    by_phone = config.phone_enabled()
+    if by_phone and limits.is_guest():  # a guest never dials, and only telephones ring here
+        raise WrongState("Sign up to call a real phone.")
     if by_phone:
         number = limits.mobile(parent["phone"])
         if not number:

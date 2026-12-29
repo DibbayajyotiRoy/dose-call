@@ -116,7 +116,7 @@ def call_parent_now(_: NoArguments) -> dict:
 
 
 def _rings(phone: str) -> str:
-    if limits.is_guest() or not config.phone_enabled():
+    if not config.phone_enabled():
         return "the browser page"
     return "their telephone" if limits.mobile(phone) else "nothing until a phone number is added on the website"
 
