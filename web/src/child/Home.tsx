@@ -2,7 +2,7 @@ import { Pencil } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 
-import type { Setup, Stopped } from '../api'
+import { isGuest, type Setup, type Stopped } from '../api'
 import Banner from '../ui/Banner'
 import Button from '../ui/Button'
 import Panel from '../ui/Panel'
@@ -33,8 +33,6 @@ interface Props {
 
 type Open = { call: number; play?: boolean } | { day: Date } | 'messages' | null
 
-// below lg each part of the left column is its own panel; from lg they share one
-const PHONE_PANEL = 'max-lg:rounded-2xl max-lg:bg-white max-lg:shadow-panel'
 const TITLE = 'text-[0.9375rem] font-medium'
 const TOOL = 'min-h-11 px-3! text-[0.875rem]'
 
@@ -56,19 +54,19 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, on
   }
 
   return (
-    <main className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:gap-4">
+    <main className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:gap-4">
       <div className="contents lg:flex lg:shrink-0 lg:gap-4">
-        <div className="contents lg:flex lg:w-[22.5rem] lg:shrink-0 lg:flex-col lg:rounded-2xl lg:bg-white lg:shadow-panel">
-          <div className={`order-1 space-y-2 p-4 lg:flex-1 lg:p-6 ${PHONE_PANEL}`}>
-            <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} onStopped={onStopped} />
-            {error && <Banner>{error}</Banner>}
+        {/* on a phone the answer sits on the page itself; the week is the one panel */}
+        <div className="space-y-2 lg:flex lg:w-[22.5rem] lg:shrink-0 lg:flex-col lg:rounded-2xl lg:bg-white lg:p-6 lg:shadow-panel">
+          <div className="lg:flex-1">
+            <CallNowCard setup={setup} phoneCalls={phoneCalls} justSetUp={justSetUp} now={now} calls={calls} loaded={loaded} urgent={urgent} onCalled={refresh} onOpen={openCall} onHear={(id) => setOpen({ call: id, play: true })} onEdit={onEdit} onStopped={onStopped}>
+              <NoteBox name={name} finished={finished} />
+            </CallNowCard>
           </div>
-          <div className={`order-3 p-1 lg:border-t lg:border-line lg:p-3 ${PHONE_PANEL}`}>
-            <NoteBox name={name} finished={finished} />
-          </div>
+          {error && <Banner>{error}</Banner>}
         </div>
 
-        <Panel aria-labelledby="week-title" className="order-2 p-2 lg:flex-1 lg:px-5 lg:pt-3 lg:pb-4">
+        <Panel aria-labelledby="week-title" className="px-2 py-3 lg:flex-1 lg:px-5 lg:pb-3">
           {/* on a phone the grid needs no heading, and editing is in the menu */}
           <div className="sr-only lg:not-sr-only lg:mb-1 lg:flex lg:items-center lg:justify-between lg:gap-3">
             <h2 id="week-title" className={TITLE}>
@@ -81,7 +79,7 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, on
           </div>
           {loaded ? (
             <div className="enter">
-              <WeekStrip setup={setup} now={now} calls={calls} onDay={(day) => setOpen({ day })} />
+              <WeekStrip setup={setup} now={now} calls={calls} willCall={!setup.stopped && !(phoneCalls && !isGuest && !setup.phone)} onDay={(day) => setOpen({ day })} />
               {/* an urgent call leaves no room, or attention, for the week's summary on a phone */}
               <div className={urgent || crowded ? 'max-lg:hidden' : scheduleTimes(setup).length > 4 ? 'max-lg:[@media(max-height:760px)]:hidden' : ''}>
                 <Summary finished={finished} />
@@ -96,7 +94,7 @@ export default function Home({ setup, crowded, phoneCalls, justSetUp, onEdit, on
       </div>
 
       {/* on a wide screen there is room for these; on a phone they are in the menu */}
-      <Panel aria-labelledby="messages-title" className={`order-4 hidden flex-col px-5 py-3 lg:flex ${loaded ? 'min-h-0' : 'min-h-64'}`}>
+      <Panel aria-labelledby="messages-title" className={`hidden flex-col px-5 py-3 lg:flex lg:flex-1 ${loaded ? 'min-h-0' : 'min-h-64'}`}>
         <div className="flex min-h-11 items-center justify-between gap-3">
           <h2 id="messages-title" className={TITLE}>
             What {name} said

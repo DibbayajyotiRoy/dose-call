@@ -4,30 +4,33 @@ import type { Call, Setup } from '../api'
 import Bubble from '../ui/Bubble'
 import { STATE_LABELS, type TagState } from '../ui/callState'
 import { clock, dateKey, daysAgo, shortClock } from '../ui/format'
-import { dayDoses, dueAt, longDay, scheduleTimes, type Dose } from './week'
+import { dayDoses, dueAt, longDay, nextTime, scheduleTimes, type Dose } from './week'
 
 interface Props {
   setup: Setup
   now: Date
   calls: Call[]
+  willCall: boolean // false when stopped or there is no number: nothing is "next"
   onDay: (date: Date) => void
 }
 
-// what goes without saying: the tick and the empty ring are not explained
-const LEGEND: TagState[] = ['not_yet', 'problem', 'unanswered', 'ended_early', 'calling', 'none', 'starts_tomorrow']
+// the week's tally, which also says what the marks mean; "coming up" and "on now" go without saying
+const TALLY: TagState[] = ['taken', 'not_yet', 'problem', 'unanswered', 'ended_early', 'none', 'starts_tomorrow']
+const COUNTED: TagState[] = ['taken', 'not_yet', 'problem', 'unanswered', 'ended_early']
 
 /** The week as a schedule: a row a dose time, a column a day. Tapping a day opens it. */
-export default function WeekStrip({ setup, now, calls, onDay }: Props) {
+export default function WeekStrip({ setup, now, calls, willCall, onDay }: Props) {
   const times = scheduleTimes(setup)
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = daysAgo(6 - i)
     return { date, today: i === 6, doses: dayDoses(setup, calls, now, date) }
   })
   const hasOthers = days.some((day) => day.doses.some((dose) => dose.other))
-  const shown = new Set(days.flatMap((day) => day.doses.map((dose) => dose.state)))
-  const legend = LEGEND.filter((state) => shown.has(state))
+  const states = days.flatMap((day) => day.doses.map((dose) => dose.state))
+  const tally = TALLY.filter((state) => states.includes(state))
+  const next = willCall ? nextTime(times, now) : undefined
   // labels and marks share these heights, which is what keeps the rows level
-  const row = `flex items-center ${times.length > 4 ? 'h-7 max-lg:[@media(max-height:760px)]:h-6 lg:h-9' : 'h-9 lg:h-11'}`
+  const row = `flex items-center ${times.length > 4 ? 'h-7 max-lg:[@media(max-height:760px)]:h-6 lg:h-9' : 'h-9 lg:h-11 [@media(min-height:800px)]:h-11'}`
 
   return (
     <>
@@ -35,7 +38,10 @@ export default function WeekStrip({ setup, now, calls, onDay }: Props) {
         <div className="shrink-0 pt-12 pr-1 pl-1 text-[0.875rem] lg:w-52 lg:pr-3">
           {times.map((time) => (
             <p key={time} className={`${row} gap-2 whitespace-nowrap`}>
-              <span className="font-medium tabular-nums lg:w-[4.25rem] lg:shrink-0">{shortClock(time)}</span>
+              <span className="flex flex-col font-medium leading-none tabular-nums lg:w-[4.25rem] lg:shrink-0">
+                {shortClock(time)}
+                {time === next?.time && <span className="mt-0.5 text-[0.6875rem] font-normal text-muted">{next.today ? 'next' : 'tomorrow'}</span>}
+              </span>
               <span className="hidden min-w-0 truncate text-muted first-letter:uppercase lg:block">{dueAt(setup, time)}</span>
             </p>
           ))}
@@ -46,6 +52,8 @@ export default function WeekStrip({ setup, now, calls, onDay }: Props) {
             const others = doses.filter((dose) => dose.other)
             const latest = others.at(-1)
             const said = doses.filter((dose) => dose.state).map((dose) => `${clock(dose.time)} ${STATE_LABELS[dose.state!]}`)
+            const nextAt = today && next?.today ? next.time : ''
+            if (nextAt) said.push(`Next call, ${clock(nextAt)}`)
             const opens = today || doses.some((dose) => dose.call)
             const column = (
               <>
@@ -55,7 +63,9 @@ export default function WeekStrip({ setup, now, calls, onDay }: Props) {
                 </span>
                 {times.map((time) => (
                   <span key={time} className={`${row} justify-center`}>
-                    <Mark dose={doses.find((dose) => !dose.other && dose.time === time)!} />
+                    <span {...(time === nextAt && { role: 'img', 'aria-label': `Next call, ${clock(time)}` })} className={`flex ${time === nextAt ? '*:border-2! *:border-ink!' : ''}`}>
+                      <Mark dose={doses.find((dose) => !dose.other && dose.time === time)!} />
+                    </span>
                   </span>
                 ))}
                 {hasOthers && (
@@ -84,12 +94,15 @@ export default function WeekStrip({ setup, now, calls, onDay }: Props) {
           })}
         </ol>
       </div>
-      {legend.length > 0 && (
-        <ul aria-label="What the marks mean" className="mt-2 flex flex-wrap gap-x-3 px-1 text-[0.875rem] leading-snug text-muted">
-          {legend.map((state) => (
-            <li key={state} className="flex items-center gap-1.5">
-              <Bubble state={state} className="size-3.5" />
-              {STATE_LABELS[state]}
+      {tally.length > 0 && (
+        <ul aria-label="What the marks mean" className="mt-2 grid auto-cols-fr grid-flow-col gap-1 border-t border-line pt-3 text-center">
+          {tally.map((state) => (
+            <li key={state} className="flex min-w-0 flex-col items-center gap-0.5">
+              <span className="flex h-5 items-center gap-1.5 font-semibold tabular-nums">
+                <Bubble state={state} className="size-3.5" />
+                {COUNTED.includes(state) && states.filter((other) => other === state).length}
+              </span>
+              <span className="text-[0.8125rem] leading-tight text-muted">{STATE_LABELS[state]}</span>
             </li>
           ))}
         </ul>

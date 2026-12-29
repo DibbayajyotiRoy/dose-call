@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import type { Relation } from '../api'
 
@@ -16,7 +16,7 @@ const small = (fill: string) => <path d="M10 40c1-7 5-9.5 10-9.5s9 2.5 10 9.5z" 
 const head = <circle cx="20" cy="18" r="8.5" fill={SKIN} />
 const childHead = <circle cx="20" cy="21" r="9" fill={SKIN} />
 const eyes = (y = 18) => (
-  <g fill={INK}>
+  <g className="face-eyes" fill={INK}>
     <circle cx="16.8" cy={y} r="1" />
     <circle cx="23.2" cy={y} r="1" />
   </g>
@@ -161,12 +161,15 @@ const DRAWN: Record<Relation, ReactNode> = {
   ),
 }
 
-/** A person's picture, by how they are related. Give `name` only where it is not written beside it. */
+/** A person's picture, by how they are related. Give `name` only where it is not written beside it.
+ *  It blinks and answers to the pointer: the movement is in index.css, under "faces". */
 export default function Avatar({ relation, name, size }: { relation: Relation; name?: string; size: number }) {
+  // each relation starts its blink at its own moment, so a row of them never blinks together
+  const style = { '--blink': `${Object.keys(DRAWN).indexOf(relation) * -1.7}s` } as CSSProperties
   return (
-    <svg viewBox="0 0 40 40" width={size} height={size} className="shrink-0 rounded-full" {...(name ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}>
+    <svg viewBox="0 0 40 40" width={size} height={size} style={style} className="face shrink-0 rounded-full" {...(name ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}>
       <circle cx="20" cy="20" r="20" fill="#dfe3e8" />
-      {DRAWN[relation] ?? DRAWN.other}
+      <g className="face-person">{DRAWN[relation] ?? DRAWN.other}</g>
     </svg>
   )
 }

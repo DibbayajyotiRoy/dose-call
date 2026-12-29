@@ -1,8 +1,12 @@
+import { ChevronRight } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
 import { useEffect, useState } from 'react'
 
 import { api } from '../api'
+import Button from '../ui/Button'
+import Sheet from '../ui/Sheet'
 
-/** A line about the week, asked for again only when a call has finished. Silent when there is none. */
+/** The week in words, a tap away, asked for again only when a call has finished. Silent when there is none. */
 export default function Summary({ finished }: { finished: string }) {
   const [summary, setSummary] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -20,8 +24,18 @@ export default function Summary({ finished }: { finished: string }) {
 
   if (!summary) return null
   return (
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="enter mt-1 block min-h-11 w-full cursor-pointer rounded-lg px-1 text-left text-[0.875rem] leading-snug text-muted hover:text-ink">
-      <span className={open ? 'block' : 'line-clamp-2'}>{summary}</span>
-    </button>
+    <>
+      <Button variant="quiet" className="enter mt-1 min-h-11 w-full justify-between! px-2! text-[0.875rem]" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        Week summary
+        <ChevronRight size={16} aria-hidden />
+      </Button>
+      <AnimatePresence>
+        {open && (
+          <Sheet title="This week" onClose={() => setOpen(false)}>
+            <p className="leading-relaxed text-pretty">{summary}</p>
+          </Sheet>
+        )}
+      </AnimatePresence>
+    </>
   )
 }

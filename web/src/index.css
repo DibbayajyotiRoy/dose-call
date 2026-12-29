@@ -197,3 +197,135 @@ details[open]::details-content {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Faces (ui/Avatar.tsx): they blink, the picked one breathes, and they answer to the pointer.
+   All of it is movement, so none of it exists for someone who asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .face,
+  .add-mark {
+    transition:
+      scale 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+      rotate 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .face-person {
+    transform-origin: 20px 40px; /* from the shoulders, so no gap opens under them */
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .face-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5.2s var(--blink, 0s) infinite;
+  }
+  :is([aria-current], label:has(:checked)) .face-person {
+    animation: breathe 2s ease-in-out infinite alternate;
+  }
+  /* just picked: a springy settle */
+  :is([aria-current], label:has(:checked)) .face {
+    animation: settle 0.36s ease-out;
+  }
+  @media (hover: hover) {
+    :is(button, label):hover .face {
+      scale: 1.08;
+    }
+    :is(button, label):hover .face-person {
+      transform: rotate(5deg) scale(1.06);
+    }
+    button:hover .add-mark {
+      scale: 1.08;
+    }
+    button:hover .add-mark svg {
+      rotate: 90deg;
+    }
+  }
+  /* pressed: the disc gives and the head nods */
+  :is(button, label):active .face {
+    scale: 0.94 0.88;
+    transition-duration: 0.08s;
+  }
+  :is(button, label):active .face-person {
+    transform: translateY(2px);
+    transition-duration: 0.08s;
+  }
+  button:active .add-mark {
+    scale: 0.86;
+    transition-duration: 0.08s;
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  98%,
+  100% {
+    scale: 1;
+  }
+  96% {
+    scale: 1 0.1;
+  }
+}
+@keyframes breathe {
+  to {
+    scale: 1.035;
+  }
+}
+@keyframes settle {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.1);
+  }
+  80% {
+    transform: scale(0.98);
+  }
+}
+
+/* Every button and link: its icon leans in a little. Only movement, so none of it under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a) svg.lucide {
+    transition:
+      transform 0.12s ease-out,
+      translate 0.12s ease-out,
+      rotate 0.12s ease-out,
+      scale 0.12s ease-out;
+  }
+  @media (hover: hover) {
+    :is(button:not(:disabled), a[href]):hover svg.lucide {
+      scale: 1.1;
+    }
+  }
+  :is(button:not(:disabled), a[href]):active svg.lucide {
+    scale: 0.9;
+  }
+
+  /* a ringing phone: two short bursts, then quiet, in time with the capsule */
+  .ring-shake {
+    animation: ring-shake 2.6s linear infinite;
+  }
+}
+@keyframes ring-shake {
+  0%,
+  16%,
+  22%,
+  38%,
+  100% {
+    transform: rotate(0);
+  }
+  2%,
+  6%,
+  10%,
+  14%,
+  24%,
+  28%,
+  32%,
+  36% {
+    transform: rotate(14deg);
+  }
+  4%,
+  8%,
+  12%,
+  26%,
+  30%,
+  34% {
+    transform: rotate(-14deg);
+  }
+}

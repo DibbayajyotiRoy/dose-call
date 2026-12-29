@@ -224,7 +224,7 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
     )
   }
 
-  // one row on the page; everything else is in the sheet
+  // one quiet control on the page; everything else is in the sheet
   let row
   if (note === undefined) {
     row = loadError ? (
@@ -235,14 +235,14 @@ export default function NoteBox({ name, finished }: { name: string; finished: st
         </Button>
       </>
     ) : (
-      <p role="status" className="late flex min-h-12 items-center px-3 text-muted">
+      <p role="status" className="late flex min-h-11 items-center px-3 text-[0.875rem] text-muted">
         Loading your note…
       </p>
     )
   } else {
     row = (
-      <Button variant="quiet" className="w-full justify-start! px-3! text-left" aria-haspopup="dialog" onClick={() => (note ? setMode('view') : void record())}>
-        <Mic size={20} className="shrink-0" aria-hidden />
+      <Button variant="quiet" className="min-h-11 max-w-full justify-start! px-3! text-left text-[0.875rem]" aria-haspopup="dialog" onClick={() => (note ? setMode('view') : void record())}>
+        <Mic size={16} className="shrink-0" aria-hidden />
         <span aria-live="polite" className={note ? 'line-clamp-1 min-w-0 break-all' : 'min-w-0'}>
           {!note ? 'Leave a note' : pending ? `Note: “${note.text}”` : `${name} heard your note ${when(note.delivered_at!)}`}
         </span>

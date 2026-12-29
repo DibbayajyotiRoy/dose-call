@@ -13,6 +13,13 @@ export interface Dose {
 
 export const scheduleTimes = (setup: Setup) => [...new Set(setup.medicines.flatMap((medicine) => medicine.times))].sort()
 
+/** The next scheduled call after `now`: today's, or else tomorrow's first. None with no daily times. `times` are sorted. */
+export function nextTime(times: string[], now: Date) {
+  const later = times.find((time) => time > now.toTimeString().slice(0, 5))
+  const time = later ?? times[0]
+  return time ? { time, today: Boolean(later) } : undefined
+}
+
 export const dueAt = (setup: Setup, time: string) => setup.medicines.filter((m) => m.times.includes(time)).map((m) => m.purpose || m.name).join(', ')
 
 export const longDay = (date: Date) => date.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
